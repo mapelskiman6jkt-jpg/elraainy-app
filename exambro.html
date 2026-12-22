@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Exambro Ujian Terkunci - EL-RAAINY</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+    h2 { margin: 0 0 8px; font-size: 1.2rem; }
+    input, textarea, select {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #475569;
+      background: #0f172a; color: #f8fafc; margin-top: 6px; font-size: 1rem;
+      user-select: text; -webkit-user-select: text;
+    }
+    button {
+      background: #2563eb; color: #fff; border: none; padding: 11px 18px;
+      border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.95rem;
+    }
+    button:hover { background: #1d4ed8; }
+    .btn-danger { background: #dc2626; }
+    .btn-ok { background: #059669; }
+    .topbar {
+      position: sticky; top: 0; z-index: 50; background: #020617;
+      border-bottom: 1px solid #334155; padding: 10px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+    .b-warn { background: #b45309; color: #fff; }
+    .b-time { background: #1d4ed8; color: #fff; }
+    .opsi { display: block; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; margin-top: 8px; cursor: pointer; }
+    .opsi input { width: auto; margin-right: 8px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" onpaste="return false;">
+
+  <div class="topbar">
+    <div><strong id="hdrMapel">EXAMBRO TERKUNCI</strong></div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <span class="badge b-warn" id="badgeCurang">Pelanggaran: 0 / 3</span>
+      <span class="badge b-time" id="badgeTimer">--:--</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- FORM LOGIN SISWA EXAMBRO -->
+    <div class="card" id="boxMasuk">
+      <h2>Masuk Ruang Ujian Terkunci</h2>
+      <p style="font-size:0.88rem; color:#94a3b8; margin-top:0;">
+        Mode anti-curang aktif. Jangan keluar dari aplikasi, membuka tab lain, atau meminimalkan layar.
+      </p>
+      <label>Nama Lengkap Siswa</label>
+      <input type="text" id="inNama" placeholder="Ketik nama lengkap...">
+      <label style="display:block; margin-top:12px;">Kelas</label>
+      <input type="text" id="inKelas" placeholder="Contoh: X-1">
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button onclick="mulaiUjian()">Mulai Ujian (Layar Penuh)</button>
+      </div>
+    </div>
+
+    <!-- AREA SOAL -->
+    <div id="boxSoal" class="hidden"></div>
+
+    <!-- TOMBOL KIRIM -->
+    <div class="card hidden" id="boxKirim">
+      <button class="btn-ok" style="width:100%;" onclick="kirimUjian(false)">Kumpulkan Jawaban Sekarang</button>
+    </div>
+
+    <!-- HASIL -->
+    <div class="card hidden" id="boxSelesai">
+      <h2>Ujian Selesai</h2>
+      <p id="txtSelesai" style="color:#cbd5e1;"></p>
+    </div>
+  </div>
+
+<script>
+  // Baca parameter URL (?sch=...&ujian=...)
+  var params = new URLSearchParams(window.location.search);
+  var ID_SEKOLAH = params.get('sch') || 'SCH-10304050';
+  var ID_UJIAN = params.get('ujian') || '<?= typeof ujianIdExambro !== "undefined" ? ujianIdExambro : "" ?>';
+
+  var DATA_UJIAN = null;
+  var sedangUjian = false;
+  var pelanggaran = 0;
+  var maksPelanggaran = 3;
+  var logPelanggaran = [];
+  var sisaDetik = 0;
+  var timerInt = null;
+
+  // ==================== PROTEKSI ANTI-CURANG ====================
+  function catatPelanggaran(alasan) {
+    if (!sedangUjian) return;
+    pelanggaran++;
+    var waktu = new Date().toLocaleTimeString('id-ID');
+    logPelanggaran.push(alasan + ' (' + waktu + ')');
+    document.getElementById('badgeCurang').textContent = 'Pelanggaran: ' + pelanggaran + ' / ' + maksPelanggaran;
+
+    if (pelanggaran >= maksPelanggaran) {
+      alert('Batas pelanggaran tercapai (' + pelanggaran + 'x). Ujian otomatis dikumpulkan!');
+      kirimUjian(true);
+    } else {
+      alert('PERINGATAN ANTI-CURANG (' + pelanggaran + '/' + maksPelanggaran + '): ' + alasan);
+    }
+  }
+
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden && sedangUjian) catatPelanggaran('Pindah tab / aplikasi');
+  });
+  window.addEventListener('blur', function() {
+    if (sedangUjian) catatPelanggaran('Keluar fokus layar');
+  });
+  document.addEventListener('keydown', function(e) {
+    if (!sedangUjian) return;
+    if ((e.ctrlKey || e.metaKey) && ['c', 'v', 'x', 'u', 'p', 's'].indexOf(e.key.toLowerCase()) !== -1) {
+      e.preventDefault();
+      catatPelanggaran('Shortcut terlarang (' + e.key + ')');
+    }
+    if (e.key === 'F12' || e.key === 'PrintScreen') {
+      e.preventDefault();
+      catatPelanggaran('Tombol terlarang (' + e.key + ')');
+    }
+  });
+
+  function mintaLayarPenuh() {
+    var el = document.documentElement;
+    if (el.requestFullscreen) el.requestFullscreen().catch(function(){});
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  }
+
+  // ==================== MULAI & MUAT SOAL ====================
+  function mulaiUjian() {
+    var nama = document.getElementById('inNama').value.trim();
+    var kelas = document.getElementById('inKelas').value.trim();
+    if (!nama || !kelas) { alert('Nama dan Kelas wajib diisi!'); return; }
+    if (!ID_UJIAN) { alert('ID Ujian tidak ditemukan di link.'); return; }
+
+    mintaLayarPenuh();
+    google.script.run.withSuccessHandler(function(res) {
+      if (!res || res.status !== 'success') {
+        alert((res && res.message) || 'Gagal memuat soal.');
+        return;
+      }
+      DATA_UJIAN = res;
+      maksPelanggaran = res.maksPelanggaran || 3;
+      document.getElementById('hdrMapel').textContent = res.mapel + ' (' + res.kategori + ')';
+      document.getElementById('badgeCurang').textContent = 'Pelanggaran: 0 / ' + maksPelanggaran;
+      renderSoal(res.soal || []);
+      document.getElementById('boxMasuk').classList.add('hidden');
+      document.getElementById('boxSoal').classList.remove('hidden');
+      document.getElementById('boxKirim').classList.remove('hidden');
+      sedangUjian = true;
+      mulaiTimer((res.durasiMenit || 60) * 60);
+    }).exambroAmbilSoalAman(ID_SEKOLAH, ID_UJIAN);
+  }
+
+  function renderSoal(list) {
+    var box = document.getElementById('boxSoal');
+    box.innerHTML = '';
+    list.forEach(function(s) {
+      var div = document.createElement('div');
+      div.className = 'card';
+      var html = '<div><strong>' + s.no + '.</strong> ' + escapeHtml(s.tanya) + '</div>';
+      if (s.jenis === 'PG' && s.opsi && Object.keys(s.opsi).length) {
+        ['A','B','C','D','E'].forEach(function(h) {
+          if (s.opsi[h]) {
+            html += '<label class="opsi"><input type="radio" name="q_' + s.no + '" value="' + h + '"> <b>' + h + '.</b> ' + escapeHtml(s.opsi[h]) + '</label>';
+          }
+        });
+      } else {
+        html += '<textarea rows="4" id="e_' + s.no + '" placeholder="Ketik jawaban uraian di sini..."></textarea>';
+      }
+      div.innerHTML = html;
+      box.appendChild(div);
+    });
+  }
+
+  function mulaiTimer(detik) {
+    sisaDetik = detik;
+    timerInt = setInterval(function() {
+      sisaDetik--;
+      var m = Math.floor(Math.max(0, sisaDetik) / 60);
+      var d = Math.max(0, sisaDetik) % 60;
+      document.getElementById('badgeTimer').textContent = ('0' + m).slice(-2) + ':' + ('0' + d).slice(-2);
+      if (sisaDetik <= 0) {
+        clearInterval(timerInt);
+        kirimUjian(true);
+      }
+    }, 1000);
+  }
+
+  function kirimUjian(otomatis) {
+    if (!otomatis && !confirm('Yakin ingin mengumpulkan jawaban?')) return;
+    sedangUjian = false;
+    clearInterval(timerInt);
+
+    var baris = [];
+    (DATA_UJIAN.soal || []).forEach(function(s) {
+      if (s.jenis === 'PG') {
+        var sel = document.querySelector('input[name="q_' + s.no + '"]:checked');
+        baris.push(s.no + '. ' + (sel ? sel.value : '-'));
+      } else {
+        var el = document.getElementById('e_' + s.no);
+        baris.push(s.no + '. ' + (el ? el.value.trim() : '-'));
+      }
+    });
+
+    var payload = {
+      idUjian: ID_UJIAN,
+      namaSiswa: document.getElementById('inNama').value.trim(),
+      kelas: document.getElementById('inKelas').value.trim(),
+      mapel: DATA_UJIAN.mapel,
+      kategori: DATA_UJIAN.kategori,
+      jumlahSoal: (DATA_UJIAN.soal || []).length,
+      jawabanTeks: baris.join('\n'),
+      pelanggaranAntiCheat: pelanggaran,
+      logPelanggaran: logPelanggaran.join('; ')
+    };
+
+    google.script.run.withSuccessHandler(function(res) {
+      document.getElementById('boxSoal').classList.add('hidden');
+      document.getElementById('boxKirim').classList.add('hidden');
+      document.getElementById('boxSelesai').classList.remove('hidden');
+      document.getElementById('txtSelesai').textContent = (res && res.message) || 'Jawaban berhasil dikirim.';
+    }).exambroKirimJawaban(ID_SEKOLAH, payload);
+  }
+
+  function escapeHtml(t) {
+    return String(t || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+</script>
+</body>
+</html>
