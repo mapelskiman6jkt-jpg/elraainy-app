@@ -1,0 +1,559 @@
+<!-- ==========================================================================
+     MODUL TERISOLASI: PORTAL ORANG TUA SISWA (SESUAI DESAIN HALAMAN 9 & 14)
+     PRINSIP: MENDUKUNG LEBIH DARI 1 ANAK + READ-ONLY MIRROR DASHBOARD SISWA
+     ========================================================================== -->
+<div id="portal-ortu" class="portal-view min-h-screen bg-gradient-to-br from-slate-200 via-amber-50 to-orange-100 p-3 sm:p-6 text-slate-800 <?= (portalAwal === 'ortu') ? '' : 'hidden' ?>">
+  <div class="max-w-7xl mx-auto space-y-4">
+    <!-- HEADER iOS 27 CRYSTAL GLASS -->
+    <header class="ios-glass p-3.5 sm:p-4 rounded-3xl flex flex-wrap justify-between items-center shadow-sm gap-3">
+      <div class="flex items-center space-x-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center text-xl font-black shadow">
+          <i class="fa-solid fa-people-roof"></i>
+        </div>
+        <div>
+          <div class="text-sm sm:text-base font-black text-slate-900 tracking-tight">EL-RAAINY <span class="text-amber-600">APPS</span> &bull; <span class="pdk-lbl-nama-sekolah">MAN 2 Padang</span></div>
+          <p class="text-[11px] text-slate-600 font-semibold">Portal Orang Tua / Wali: <b class="pdk-nama-user">Orang Tua / Wali</b> &bull; Mode Pantau Anak (Read-Only) &bull; T.A. <span class="pdk-lbl-ta-sekolah">2026-2027</span></p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold"><i class="fa-solid fa-arrow-left mr-1"></i>Kembali</button>
+        <button type="button" onclick="kembaliKeBerandaPortal()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black"><i class="fa-solid fa-house mr-1"></i>Beranda</button>
+        <button type="button" onclick="keluarKeHalamanSekolah()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"><i class="fa-solid fa-right-from-bracket mr-1"></i>Keluar</button>
+      </div>
+    </header>
+
+    <!-- KARTU PEMILIHAN AKUN ANAK (MENDUKUNG LEBIH DARI 1 ANAK TERHUBUNG) -->
+    <div class="ios-card p-3.5 rounded-3xl border-amber-300 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="px-2.5 py-1 bg-amber-100 text-amber-950 rounded-xl font-black text-[11px]"><i class="fa-solid fa-children mr-1"></i>Pilih Akun Anak Anda:</span>
+        <div id="ort-list-pilihan-anak" class="flex flex-wrap gap-2"></div>
+      </div>
+      <span class="text-[10px] font-bold text-slate-500"><i class="fa-solid fa-eye mr-1 text-amber-600"></i>Seluruh data akademik anak bersifat Read-Only (Pantauan Resmi Orang Tua)</span>
+    </div>
+
+    <!-- LAYOUT UTAMA SIMETRIS (KIRI: PROFIL FOTO ANAK | KANAN: 8 KARTU PANTAUAN READ-ONLY SAMA PERSIS DENGAN SISWA) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+      <!-- KOLOM KIRI (3 KOLOM): PROFIL & FOTO ANAK + SALDO POIN + RESPON ORANG TUA -->
+      <div class="lg:col-span-3 flex flex-col">
+        <div class="ios-card p-5 rounded-3xl flex-1 flex flex-col justify-between items-center text-center border-amber-300 space-y-3">
+          <div class="w-full flex flex-col items-center space-y-3">
+            <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 bg-gradient-to-tr from-amber-500 to-orange-400 shadow-lg">
+              <div class="w-full h-full rounded-full bg-slate-100 overflow-hidden flex items-center justify-center">
+                <img id="ort-anak-avatar-img" src="" alt="Foto Profil Anak" class="hidden w-full h-full object-cover">
+                <div id="ort-anak-avatar-placeholder" class="flex flex-col items-center justify-center text-slate-400">
+                  <i class="fa-solid fa-user-graduate text-4xl"></i>
+                  <span class="text-[9px] font-bold mt-1">Foto Profil Anak</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <span class="px-2 py-0.5 bg-emerald-100 text-emerald-900 rounded-full text-[9px] font-black uppercase">Terhubung ke Dasbor Anak</span>
+              <h2 id="ort-anak-nama" class="text-base sm:text-lg font-black text-slate-900 mt-1">Peserta Didik</h2>
+              <p id="ort-anak-kelas" class="text-xs font-extrabold text-amber-800 mt-0.5">Kelas XI-1</p>
+              <p id="ort-anak-nisn" class="text-[11px] font-mono text-slate-500 mt-0.5">NIS/NISN: -</p>
+              <p class="text-[10px] font-bold text-slate-400 mt-0.5"><span class="pdk-lbl-nama-sekolah">MAN 2 Padang</span></p>
+            </div>
+
+            <!-- SALDO POIN KEDISIPLINAN ANAK (SESUAI KETENTUAN KESISWAAN) -->
+            <div class="w-full p-3 rounded-2xl bg-rose-50 border border-rose-200 text-left space-y-1">
+              <span class="text-[10px] font-black uppercase text-rose-700 block">Status Kedisiplinan Anak</span>
+              <b id="ort-teks-poin-anak" class="text-xs text-slate-900 block leading-snug">Jumlah point anak anda s/d tanggal hari ini: 0 Poin</b>
+            </div>
+          </div>
+
+          <!-- LAYANAN INTERAKSI ORANG TUA (UNDANGAN HUMAS, ASPIRASI & KONFIRMASI PANGGILAN) -->
+          <div class="w-full pt-2 border-t space-y-1.5">
+            <span class="text-[10px] font-black text-slate-500 uppercase block text-left">Komunikasi &amp; Respon Orang Tua:</span>
+            <button type="button" onclick="hms_bukaAksesLintasPeran(&apos;Orang Tua&apos;)" class="w-full py-2 px-3 bg-sky-700 hover:bg-sky-800 text-white rounded-xl font-black text-[11px] shadow"><i class="fa-solid fa-envelope-open-text mr-1"></i>Undangan, Pengumuman &amp; Aspirasi Humas</button>
+            <button type="button" onclick="ort_bukaNotifikasiAnak()" class="w-full py-1.5 px-3 bg-rose-100 hover:bg-rose-200 text-rose-950 rounded-xl font-bold text-[10px]"><i class="fa-solid fa-file-signature mr-1"></i>Konfirmasi Surat Panggilan &amp; Alpa</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KOLOM KANAN (9 KOLOM): 8 KARTU MENU PANTAUAN ANAK (READ-ONLY MIRROR SISWA) -->
+      <div class="lg:col-span-9 space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="font-black text-sm text-slate-900">Pantauan Akademik, Penugasan &amp; Kehadiran Anak</h3>
+          <span class="text-[10px] font-bold text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-full">Read-Only &bull; Real-Time</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- KARTU 1: JADWAL PELAJARAN & PENUGASAN ANAK -->
+          <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-sky-300">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center"><i class="fa-solid fa-book-open"></i></span>
+                <h4 class="font-black text-xs sm:text-sm text-slate-900">1. Jadwal Pelajaran &amp; Tugas Anak</h4>
+              </div>
+              <div id="ort-mini-jadwal-hari-ini" class="text-[11px] text-slate-600 space-y-0.5 pl-1">
+                <div>&bull; Memuat jadwal pelajaran anak hari ini...</div>
+              </div>
+            </div>
+            <button type="button" onclick="ort_bukaJadwalDanTugasAnak()" class="mt-3 w-full py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+          </div>
+
+          <!-- KARTU 2: STATUS UJIAN & PENILAIAN HARIAN (PH) YANG BELUM DIKERJAKAN ANAK -->
+          <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-indigo-300">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center"><i class="fa-solid fa-laptop-file"></i></span>
+                <h4 class="font-black text-xs sm:text-sm text-slate-900">2. Pantauan Ujian &amp; PH Belum Dikerjakan</h4>
+              </div>
+              <p id="ort-mini-info-ujian" class="text-[11px] text-slate-600">Pantau jadwal ujian aktif anak serta daftar Penilaian Harian (PH) yang belum dikerjakan.</p>
+            </div>
+            <button type="button" onclick="ort_bukaPantauanUjianAnak()" class="mt-3 w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+          </div>
+
+          <!-- KARTU 3: PRESENSI KEHADIRAN ANAK (3 JALUR + ALERT ALPA 3/5/7/10) -->
+          <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-emerald-300">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-clipboard-check"></i></span>
+                <h4 class="font-black text-xs sm:text-sm text-slate-900">3. Presensi Kehadiran Anak</h4>
+              </div>
+              <p id="ort-mini-presensi" class="text-[11px] text-slate-600">Rekap kehadiran harian, bulanan &amp; akumulasi Alpa anak (3/5/7/10).</p>
+            </div>
+            <button type="button" onclick="ort_bukaPresensiAnak()" class="mt-3 w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+          </div>
+
+          <!-- KARTU 4: STATUS REMEDIAL ANAK -->
+          <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-amber-300">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-rotate"></i></span>
+                <h4 class="font-black text-xs sm:text-sm text-slate-900">4. Status Remedial Anak</h4>
+              </div>
+              <p id="ort-mini-remedial" class="text-[11px] text-slate-600">Indikator mata pelajaran anak di bawah KKTP &amp; pembaruan nilai remedial.</p>
+            </div>
+            <button type="button" onclick="ort_bukaStatusRemedialAnak()" class="mt-3 w-full py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+          </div>
+
+          <!-- KARTU 5: TRANSKRIP NILAI ANAK (T.A. BERJALAN — SETIAP PH + ATS & ASAS + PH BELUM DIKERJAKAN) -->
+          <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-cyan-300">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-xl bg-cyan-100 text-cyan-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-file-invoice"></i></span>
+                  <h4 class="font-black text-xs sm:text-sm text-slate-900">5. Transkrip Nilai Anak (T.A. Berjalan)</h4>
+                </div>
+                <span id="ort-badge-total-mapel-tr" class="text-[9px] font-black text-cyan-900 bg-cyan-100 px-2 py-0.5 rounded-full">Adaptif Mapel</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-[10px]">
+                  <thead class="bg-cyan-50 font-black text-cyan-950">
+                    <tr><th class="p-1.5 border">Mata Pelajaran</th><th class="p-1.5 border text-center">PH</th><th class="p-1.5 border text-center">ATS</th><th class="p-1.5 border text-center">ASAS</th></tr>
+                  </thead>
+                  <tbody id="ort-tbody-sampling-transkrip" class="divide-y font-semibold">
+                    <tr><td colspan="4" class="p-2 text-center text-slate-400">Menyesuaikan daftar mapel sekolah...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <button type="button" onclick="ort_bukaTranskripAnak()" class="mt-3 w-full py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+          </div>
+
+          <!-- KARTU 6: RIWAYAT NILAI 3 TAHUN ANAK (ASAS GANJIL & GENAP + KOLOM PANAH NAIK/TURUN/TETAP) -->
+          <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-indigo-300">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-chart-line"></i></span>
+                  <h4 class="font-black text-xs sm:text-sm text-slate-900">6. Riwayat Nilai 3 Tahun Anak (ASAS)</h4>
+                </div>
+                <span class="text-[9px] font-black text-indigo-900 bg-indigo-100 px-2 py-0.5 rounded-full">&uarr; Naik &bull; &darr; Turun &bull; &rarr; Tetap</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-[9px]">
+                  <thead class="bg-indigo-50 font-black text-indigo-950">
+                    <tr>
+                      <th class="p-1 border" rowspan="2">Mapel</th>
+                      <th class="p-1 border text-center" colspan="2">Th1 Gjl</th>
+                      <th class="p-1 border text-center" colspan="2">Th1 Gnp</th>
+                      <th class="p-1 border text-center" colspan="2">Th2 Gjl</th>
+                      <th class="p-1 border text-center" colspan="2">Th2 Gnp</th>
+                      <th class="p-1 border text-center" colspan="2">Th3 Gjl</th>
+                      <th class="p-1 border text-center" colspan="2">Th3 Gnp</th>
+                    </tr>
+                    <tr>
+                      <th class="p-0.5 border text-center">Nil</th><th class="p-0.5 border text-center bg-amber-50">Tren</th>
+                      <th class="p-0.5 border text-center">Nil</th><th class="p-0.5 border text-center bg-amber-50">Tren</th>
+                      <th class="p-0.5 border text-center">Nil</th><th class="p-0.5 border text-center bg-amber-50">Tren</th>
+                      <th class="p-0.5 border text-center">Nil</th><th class="p-0.5 border text-center bg-amber-50">Tren</th>
+                      <th class="p-0.5 border text-center">Nil</th><th class="p-0.5 border text-center bg-amber-50">Tren</th>
+                      <th class="p-0.5 border text-center">Nil</th><th class="p-0.5 border text-center bg-amber-50">Tren</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ort-tbody-transkrip-3thn" class="divide-y font-semibold">
+                    <tr><td colspan="13" class="p-2 text-center text-slate-400">Menyesuaikan daftar mapel sekolah...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <button type="button" onclick="ort_bukaRiwayat3TahunAnak()" class="mt-3 w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+          </div>
+
+          <!-- KARTU 7: CATATAN KEDISIPLINAN POIN & SERTIFIKAT PRESTASI ANAK -->
+          <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-purple-300">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center"><i class="fa-solid fa-award"></i></span>
+                <h4 class="font-black text-xs sm:text-sm text-slate-900">7. Kedisiplinan Poin &amp; Sertifikat Anak</h4>
+              </div>
+              <p class="text-[11px] text-slate-600">Pantau riwayat poin pelanggaran/pengurangan &amp; sertifikat prestasi anak (Read-Only).</p>
+            </div>
+            <div class="mt-3 grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="ort_bukaRiwayatPoinAnak()" class="py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-[11px] cursor-pointer">Riwayat Poin</button>
+              <button type="button" onclick="ort_bukaSertifikatAnak()" class="py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold text-[11px] cursor-pointer">Sertifikat &gt;</button>
+            </div>
+          </div>
+
+          <!-- KARTU 8: PUSAT NOTIFIKASI, PENUGASAN & PEMANGGILAN ORANG TUA -->
+          <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-pink-300">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center"><i class="fa-solid fa-bell"></i></span>
+                <h4 class="font-black text-xs sm:text-sm text-slate-900">8. Notifikasi, Tugas &amp; Panggilan Ortu</h4>
+              </div>
+              <p class="text-[11px] text-slate-600">Seluruh notifikasi penugasan siswa, peringatan Alpa (3/5/7/10), poin &amp; surat panggilan.</p>
+            </div>
+            <button type="button" onclick="ort_bukaNotifikasiAnak()" class="mt-3 w-full py-2 bg-pink-600 hover:bg-pink-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     CONTROLLER JAVASCRIPT PORTAL ORANG TUA (MULTI-ANAK + READ-ONLY MIRROR SISWA)
+     ========================================================================== -->
+<script>
+  var ort_daftarAnakList = [], ort_anakAktifObj = null, ort_bundleAnak = null;
+
+  function ort_initPortalOrtu(uInfo) {
+    var uName = (uInfo && uInfo.username) || '';
+    var nOrtu = (uInfo && uInfo.nama) || 'Orang Tua / Wali';
+    var tgsDef = (uInfo && uInfo.tugas) || '';
+
+    // Tampilkan anak pertama secara instan dari tugas login jika tersedia
+    var namaAwal = String(tgsDef || 'Peserta Didik').split(/[,;|]/)[0].replace(/\([^)]*\)/g, '').trim() || 'Peserta Didik';
+    var mKlsAwal = String(tgsDef || '').match(/\(([^)]+)\)/);
+    ort_daftarAnakList = [{ nama: namaAwal, kelas: mKlsAwal ? mKlsAwal[1] : 'XI-1', nisn: '-', fotoUrl: '' }];
+    ort_renderTombolPilihAnak();
+    ort_pilihAnakIndex(0);
+
+    // Muat daftar lengkap seluruh anak yang terhubung dengan akun orang tua ini
+    elrRun().withSuccessHandler(function(res) {
+      if (res && res.daftarAnak && res.daftarAnak.length > 0) {
+        ort_daftarAnakList = res.daftarAnak;
+        ort_renderTombolPilihAnak();
+        ort_pilihAnakIndex(0);
+      }
+    }).ortuGetDaftarAnak(GLOBAL_SCH_ID, uName, nOrtu, tgsDef);
+  }
+
+  function ort_renderTombolPilihAnak() {
+    var box = document.getElementById('ort-list-pilihan-anak');
+    if (!box) return;
+    box.innerHTML = (ort_daftarAnakList || []).map(function(ak, idx) {
+      var isSel = ort_anakAktifObj && ort_anakAktifObj.nama === ak.nama;
+      var cls = isSel
+        ? 'bg-amber-500 text-slate-950 border-amber-600 font-black shadow'
+        : 'bg-white hover:bg-amber-50 text-slate-800 border-slate-200 font-bold';
+      return '<button type="button" onclick="ort_pilihAnakIndex(' + idx + ')" class="px-3 py-1.5 rounded-xl border text-xs transition-all cursor-pointer ' + cls + '">' +
+        '<i class="fa-solid fa-user-graduate mr-1"></i>' + ak.nama + ' (' + ak.kelas + ')' +
+      '</button>';
+    }).join('');
+  }
+
+  function ort_pilihAnakIndex(idx) {
+    var ak = (ort_daftarAnakList || [])[idx];
+    if (!ak) return;
+    ort_anakAktifObj = ak;
+    ort_renderTombolPilihAnak();
+
+    if (document.getElementById('ort-anak-nama')) document.getElementById('ort-anak-nama').innerText = ak.nama;
+    if (document.getElementById('ort-anak-kelas')) document.getElementById('ort-anak-kelas').innerText = 'Kelas ' + (ak.kelas || 'XI-1');
+    if (document.getElementById('ort-anak-nisn')) document.getElementById('ort-anak-nisn').innerText = 'NISN: ' + (ak.nisn || '-');
+
+    var img = document.getElementById('ort-anak-avatar-img');
+    var ph = document.getElementById('ort-anak-avatar-placeholder');
+    if (img && ph) {
+      if (ak.fotoUrl && ak.fotoUrl.length > 5) {
+        img.src = ak.fotoUrl;
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        ph.classList.remove('hidden');
+      }
+    }
+
+    var tgl = new Date().toLocaleDateString('id-ID');
+    document.getElementById('ort-teks-poin-anak').innerText = 'Jumlah point anak anda (' + ak.nama + ' — ' + ak.kelas + ') s/d tanggal ' + tgl + ': 0 Poin';
+
+    // Muat data lengkap anak dari server (sama persis dengan sumber data portal siswa)
+    elrRun().withSuccessHandler(function(res) {
+      if (res && res.status === 'success') {
+        ort_bundleAnak = res;
+        if (res.profil) {
+          if (document.getElementById('ort-anak-kelas')) document.getElementById('ort-anak-kelas').innerText = 'Kelas ' + (res.profil.kelas || ak.kelas);
+          if (document.getElementById('ort-anak-nisn')) document.getElementById('ort-anak-nisn').innerText = 'NIS/NISN: ' + (res.profil.nis || '-') + ' / ' + (res.profil.nisn || ak.nisn || '-');
+        }
+        ort_renderRingkasanAnak_();
+      }
+    }).getPipelineMasterBundle(GLOBAL_SCH_ID, ak.nama);
+
+    elrRun().withSuccessHandler(function(fRes) {
+      if (fRes && fRes.fotoUrl && img && ph) {
+        img.src = fRes.fotoUrl;
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
+      }
+    }).siswaCekFotoProfil(GLOBAL_SCH_ID, ak.nama);
+
+    elrRun().withSuccessHandler(function(kRes) {
+      var tot = (kRes && kRes.akumulasiPoin && kRes.akumulasiPoin[ak.nama]) ? kRes.akumulasiPoin[ak.nama].totalPoin : 0;
+      var al = (kRes && kRes.akumulasiAlpa && kRes.akumulasiAlpa[ak.nama]) || { totalAlpa: 0 };
+      document.getElementById('ort-teks-poin-anak').innerText = 'Jumlah point anak anda (' + ak.nama + ' — ' + ak.kelas + ') s/d tanggal ' + tgl + ': ' + tot + ' Poin (Total Alpa: ' + (al.totalAlpa || 0) + 'x)';
+      if (document.getElementById('ort-mini-presensi')) {
+        document.getElementById('ort-mini-presensi').innerHTML = 'Akumulasi Alpa Anak Tahun Ini: <b class="' + ((al.totalAlpa || 0) >= 3 ? 'text-rose-700' : 'text-emerald-700') + '">' + (al.totalAlpa || 0) + ' Kali</b> &bull; Klik untuk rincian harian.';
+      }
+    }).kesiswaanGetMasterPelanggaranDanKelas(GLOBAL_SCH_ID);
+  }
+
+  function ort_renderRingkasanAnak_() {
+    if (!ort_bundleAnak || !ort_anakAktifObj) return;
+    var prof = ort_bundleAnak.profil || ort_anakAktifObj;
+    var nList = ort_bundleAnak.nilaiBerjalan || [];
+    var ujianAll = ort_bundleAnak.ujianAktif || [];
+    var terbitPeriods = ort_bundleAnak.raporTerbitPeriods || [];
+    var daftarMapelSekolah = (typeof sis_getDaftarMapelAdaptif_ === 'function') ? sis_getDaftarMapelAdaptif_() : (ort_bundleAnak.daftarMapel || []);
+
+    if (document.getElementById('ort-badge-total-mapel-tr')) {
+      document.getElementById('ort-badge-total-mapel-tr').innerText = daftarMapelSekolah.length + ' Mapel Sekolah';
+    }
+
+    // 1. Jadwal hari ini
+    var hariIni = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][new Date().getDay()];
+    var jdwKelas = (ort_bundleAnak.jadwal || []).filter(function(j) {
+      return String(j.kelas || '').toLowerCase() === String(prof.kelas || '').toLowerCase() && String(j.hari || '').toLowerCase() === hariIni.toLowerCase();
+    });
+    if (!jdwKelas.length) jdwKelas = (ort_bundleAnak.jadwal || []).filter(function(j) { return String(j.kelas || '').toLowerCase() === String(prof.kelas || '').toLowerCase(); }).slice(0, 4);
+    var boxJdw = document.getElementById('ort-mini-jadwal-hari-ini');
+    if (boxJdw) {
+      boxJdw.innerHTML = jdwKelas.slice(0, 4).map(function(j) {
+        return '<div>&bull; <b>' + j.mapel + '</b> (' + j.waktu + ')</div>';
+      }).join('') || '<div>&bull; Tidak ada jadwal KBM hari ini</div>';
+    }
+
+    // 2. Pantauan Ujian & PH Belum Dikerjakan
+    var belumPhCount = 0;
+    daftarMapelSekolah.forEach(function(mp) {
+      var slots = sis_getDaftarStatusPhMapel_(nList, ujianAll, mp, prof.kelas);
+      slots.forEach(function(sl) { if (sl.status === 'BELUM') belumPhCount++; });
+    });
+    var boxUjn = document.getElementById('ort-mini-info-ujian');
+    if (boxUjn) {
+      boxUjn.innerHTML = belumPhCount > 0
+        ? ('<span class="text-rose-700 font-black"><i class="fa-solid fa-circle-exclamation mr-1"></i>Terdapat ' + belumPhCount + ' Penilaian Harian (PH) yang belum dikerjakan anak!</span>')
+        : '<span class="text-emerald-700 font-bold">Seluruh Penilaian Harian (PH) aktif sudah dikerjakan anak.</span>';
+    }
+
+    // 4. Status Remedial
+    var remCount = nList.filter(function(n) { return Number(n.nilai || 0) < 75; }).length;
+    var boxRem = document.getElementById('ort-mini-remedial');
+    if (boxRem) {
+      boxRem.innerHTML = nList.length
+        ? ('<b>' + nList.length + ' Nilai Tercatat</b> &bull; ' + (remCount > 0 ? ('<span class="text-rose-700 font-black">' + remCount + ' Perlu Remedial</span>') : '<span class="text-emerald-700 font-bold">Semua Tuntas (&ge; KKTP)</span>'))
+        : 'Menunggu hasil PH / ATS / ASAS semester berjalan.';
+    }
+
+    // 5. Sampling Transkrip Nilai Anak
+    var hasAts = terbitPeriods.indexOf('ATS Ganjil') !== -1 || terbitPeriods.indexOf('ATS Genap') !== -1;
+    var hasAsas = terbitPeriods.indexOf('ASAS Ganjil') !== -1 || terbitPeriods.indexOf('ASAS Genap') !== -1;
+    var tbSampling = document.getElementById('ort-tbody-sampling-transkrip');
+    if (tbSampling) {
+      tbSampling.innerHTML = daftarMapelSekolah.slice(0, 4).map(function(mp) {
+        var phSlots = sis_getDaftarStatusPhMapel_(nList, ujianAll, mp, prof.kelas);
+        var phLabel = phSlots.length
+          ? phSlots.map(function(sl, idx) {
+              return sl.status === 'SELESAI'
+                ? ('<span class="text-emerald-800 font-black">PH' + (idx + 1) + ':' + sl.nilai + '</span>')
+                : ('<span class="text-rose-600 font-bold">PH' + (idx + 1) + ':Belum</span>');
+            }).join(' | ')
+          : '-';
+        var atsVal = hasAts ? sis_cariNilaiMapelKategori_(nList, mp, 'ATS', terbitPeriods.indexOf('ATS Genap') !== -1 ? 'Genap' : 'Ganjil') : '-';
+        var asasVal = hasAsas ? sis_cariNilaiMapelKategori_(nList, mp, 'ASAS', terbitPeriods.indexOf('ASAS Genap') !== -1 ? 'Genap' : 'Ganjil') : '-';
+        return '<tr><td class="p-1.5 border truncate max-w-[125px]">' + mp + '</td><td class="p-1.5 border text-center">' + phLabel + '</td><td class="p-1.5 border text-center font-bold text-indigo-800">' + atsVal + '</td><td class="p-1.5 border text-center font-black text-emerald-800">' + asasVal + '</td></tr>';
+      }).join('');
+    }
+
+    // 6. Sampling Riwayat 3 Tahun Anak
+    var tb3 = document.getElementById('ort-tbody-transkrip-3thn');
+    if (tb3) {
+      tb3.innerHTML = daftarMapelSekolah.slice(0, 4).map(function(mp) {
+        var row3 = sis_hitungBarisRiwayat3Tahun_(nList, terbitPeriods, mp);
+        return '<tr><td class="p-1 border truncate max-w-[100px]">' + mp + '</td>' + row3.th1GjlCells + row3.th1GnpCells + row3.th2GjlCells + row3.th2GnpCells + row3.th3GjlCells + row3.th3GnpCells + '</tr>';
+      }).join('');
+    }
+  }
+
+  function ort_bukaJadwalDanTugasAnak() {
+    if (!ort_bundleAnak) return;
+    var prof = ort_bundleAnak.profil || ort_anakAktifObj;
+    var list = (ort_bundleAnak.jadwal || []).filter(function(j) { return String(j.kelas || '').toLowerCase() === String(prof.kelas || '').toLowerCase(); });
+    var rows = list.map(function(j, i) {
+      return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-bold">' + j.hari + '</td><td class="p-2 border text-center">' + j.jp + '</td><td class="p-2 border font-mono">' + j.waktu + '</td><td class="p-2 border font-bold">' + j.mapel + '</td><td class="p-2 border">' + j.guru + '</td></tr>';
+    }).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada jadwal terdaftar.</td></tr>';
+    sis_bukaDetailModal('Jadwal Pelajaran Anak (Read-Only) — ' + prof.nama + ' (' + prof.kelas + ')', '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-sky-100 font-black text-[11px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Hari</th><th class="p-2 border text-center">JP</th><th class="p-2 border">Waktu</th><th class="p-2 border">Mata Pelajaran</th><th class="p-2 border">Guru Pengampu</th></tr></thead><tbody class="divide-y">' + rows + '</tbody></table></div>');
+  }
+
+  function ort_bukaPantauanUjianAnak() {
+    if (!ort_bundleAnak) return;
+    var prof = ort_bundleAnak.profil || ort_anakAktifObj;
+    var nList = ort_bundleAnak.nilaiBerjalan || [];
+    var ujianAll = ort_bundleAnak.ujianAktif || [];
+    var daftarMapelSekolah = (typeof sis_getDaftarMapelAdaptif_ === 'function') ? sis_getDaftarMapelAdaptif_() : (ort_bundleAnak.daftarMapel || []);
+    var rows = [];
+    daftarMapelSekolah.forEach(function(mp) {
+      var slots = sis_getDaftarStatusPhMapel_(nList, ujianAll, mp, prof.kelas);
+      slots.forEach(function(sl, idx) {
+        rows.push('<tr><td class="p-2 border text-center">' + (rows.length + 1) + '</td><td class="p-2 border font-bold">' + mp + '</td><td class="p-2 border text-center font-bold">PH ' + (idx + 1) + '</td><td class="p-2 border text-center">' + (sl.status === 'SELESAI' ? ('<span class="px-2 py-0.5 bg-emerald-100 text-emerald-900 rounded font-black">Sudah Dikerjakan (Nilai: ' + sl.nilai + ')</span>') : '<span class="px-2 py-0.5 bg-rose-600 text-white rounded font-black">Belum Dikerjakan</span>') + '</td></tr>');
+      });
+    });
+    var html =
+      '<div class="p-2.5 bg-indigo-50 border border-indigo-200 rounded-xl text-indigo-950 font-bold text-[11px]">Status Pengerjaan Penilaian Harian (PH) &amp; Asesmen Anak Anda (Mode Read-Only):</div>' +
+      '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-indigo-100 font-black text-[11px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Mata Pelajaran</th><th class="p-2 border text-center">Penilaian</th><th class="p-2 border text-center">Status Pengerjaan Anak</th></tr></thead><tbody class="divide-y">' + (rows.join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400">Belum ada penugasan / PH yang diterbitkan guru.</td></tr>') + '</tbody></table></div>';
+    sis_bukaDetailModal('Pantauan Ujian & PH Anak (Read-Only) — ' + prof.nama, html);
+  }
+
+  var ort_presSeq = 0;
+  function ort_bukaPresensiAnak() {
+    if (!ort_anakAktifObj) return;
+    var nm = ort_anakAktifObj.nama;
+    sis_bukaDetailModal('Rekap Presensi Kehadiran Anak (Read-Only) — ' + nm + ' (' + (ort_anakAktifObj.kelas || 'XI-1') + ')', '<div class="mb-3"><select id="ort-pres-bulan" onchange="ort_muatPresensiBulan_()" class="p-2 border rounded-xl font-bold text-xs"></select></div><div id="ort-pres-isi"></div>');
+    elrPasangPeriode_(document.getElementById('ort-pres-bulan'));
+    ort_muatPresensiBulan_();
+  }
+  function ort_muatPresensiBulan_() {
+    if (!ort_anakAktifObj) return;
+    var nm = ort_anakAktifObj.nama, kls = ort_anakAktifObj.kelas || 'XI-1';
+    var bln = document.getElementById('ort-pres-bulan').value, seq = ++ort_presSeq, box = document.getElementById('ort-pres-isi');
+    box.innerHTML = '<div class="p-5 text-center text-slate-400 font-bold">Memuat data kehadiran anak...</div>';
+    elrRun().withSuccessHandler(function(res) {
+      if (seq !== ort_presSeq) return;
+      var row = ((res && res.matriks) || []).find(function(r) { return r.nama.toLowerCase() === nm.toLowerCase(); });
+      if (!row) {
+        box.innerHTML = '<div class="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-950 font-bold">Status Kehadiran Anak: Tertib (0 Alpa tercatat).</div>';
+        return;
+      }
+      var rk = row.rekapBulanIni || {};
+      box.innerHTML =
+        '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">' +
+          '<div class="p-3.5 bg-sky-50 border border-sky-200 rounded-2xl"><span class="text-[10px] font-bold block">Jalur 1: Absensi Piket</span><b>H:' + rk.pH + ' | I:' + rk.pI + ' | S:' + rk.pS + ' | A:' + rk.pA + '</b></div>' +
+          '<div class="p-3.5 bg-indigo-50 border border-indigo-200 rounded-2xl"><span class="text-[10px] font-bold block">Jalur 2: Absensi Mapel</span><b>H:' + rk.mH + ' | I:' + rk.mI + ' | S:' + rk.mS + ' | A:' + rk.mA + '</b></div>' +
+          '<div class="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl"><span class="text-[10px] font-bold block">Total Akumulasi Alpa</span><b class="text-lg text-rose-800">' + rk.totalAlpa + ' Kali</b></div>' +
+          '<div class="p-3.5 bg-amber-50 border border-amber-200 rounded-2xl"><span class="text-[10px] font-bold block">Status Peringatan</span><b>' + rk.statusTahap + '</b></div>' +
+        '</div><div class="mt-2 p-3 bg-rose-50 border border-rose-200 rounded-2xl text-[11px] font-bold text-rose-900">Rincian Alpa (seluruh tahun ajaran): ' + elrRincianAlpa_(rk) + '</div>';
+    }).walasGetAbsensi3JalurDanRekap(GLOBAL_SCH_ID, bln, kls, 'BULANAN');
+  }
+
+  function ort_bukaStatusRemedialAnak() {
+    var oldSis = sis_bundleData;
+    sis_bundleData = ort_bundleAnak;
+    sis_bukaNilai();
+    sis_bundleData = oldSis;
+  }
+
+  function ort_bukaTranskripAnak() {
+    var oldSis = sis_bundleData;
+    sis_bundleData = ort_bundleAnak;
+    sis_bukaTranskripTahunBerjalan();
+    sis_bundleData = oldSis;
+  }
+
+  function ort_bukaRiwayat3TahunAnak() {
+    var oldSis = sis_bundleData;
+    sis_bundleData = ort_bundleAnak;
+    sis_bukaTranskripLengkap();
+    sis_bundleData = oldSis;
+  }
+
+  function ort_bukaRiwayatPoinAnak() {
+    if (!ort_anakAktifObj) return;
+    var nm = ort_anakAktifObj.nama;
+    sis_bukaDetailModal('Riwayat Transaksi Poin Kedisiplinan Anak (Read-Only) — ' + nm, '<div class="p-5 text-center text-slate-400 font-bold">Memuat riwayat poin anak...</div>');
+    elrRun().withSuccessHandler(function(kRes) {
+      var list = (kRes && kRes.riwayatPelanggaran && kRes.riwayatPelanggaran[nm]) || [];
+      var saldo = 0;
+      var rows = list.map(function(r, i) {
+        var pv = Number(r.poin || 0);
+        saldo += pv;
+        return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-mono">' + r.tanggal + '</td><td class="p-2 border">' + r.keterangan + '</td><td class="p-2 border text-center font-bold text-rose-700">' + (pv >= 0 ? ('+' + pv) : pv) + '</td><td class="p-2 border text-center font-black">' + saldo + '</td></tr>';
+      }).join('') || '<tr><td colspan="5" class="p-4 text-center text-emerald-700 font-bold">0 Poin Pelanggaran — Anak Anda tertib!</td></tr>';
+      document.getElementById('sis-detail-konten').innerHTML =
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-rose-100 font-black text-[11px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Tanggal</th><th class="p-2 border">Uraian Catatan</th><th class="p-2 border text-center">Perubahan</th><th class="p-2 border text-center">Saldo Poin</th></tr></thead><tbody class="divide-y">' + rows + '</tbody></table></div>';
+    }).kesiswaanGetMasterPelanggaranDanKelas(GLOBAL_SCH_ID);
+  }
+
+  function ort_bukaSertifikatAnak() {
+    if (!ort_anakAktifObj) return;
+    var nm = ort_anakAktifObj.nama;
+    sis_bukaDetailModal('Daftar Sertifikat Prestasi Anak (Read-Only) — ' + nm, '<div class="p-5 text-center text-slate-400 font-bold">Memuat sertifikat anak...</div>');
+    elrRun().withSuccessHandler(function(list) {
+      var milikAnak = (list || []).filter(function(s) { return String(s.namaSiswa || '').toLowerCase() === nm.toLowerCase(); });
+      var rows = milikAnak.map(function(s, i) {
+        return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-bold">' + s.kategori + ' — ' + s.juara + '</td><td class="p-2 border">' + s.tentang + ' (' + s.tingkat + ')</td><td class="p-2 border text-center">' + (s.status === 'TERVERIFIKASI_SAH' ? '<span class="px-2 py-0.5 bg-emerald-600 text-white rounded font-black text-[10px]">SAH (+' + s.poinRaker + ' Raker)</span>' : 'Menunggu Verifikasi') + '</td></tr>';
+      }).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400">Belum ada pengajuan sertifikat prestasi atas nama ' + nm + '.</td></tr>';
+      document.getElementById('sis-detail-konten').innerHTML =
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-purple-100 font-black text-[11px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Kategori &amp; Juara</th><th class="p-2 border">Lomba &amp; Tingkat</th><th class="p-2 border text-center">Status Verifikasi</th></tr></thead><tbody class="divide-y">' + rows + '</tbody></table></div>';
+    }).getDaftarSertifikatPrestasi(GLOBAL_SCH_ID);
+  }
+
+  function ort_jenisNotif_(n) {
+    var id = String(n.id || '');
+    if (/^(NTF-RSP|HDR)-/.test(id)) return 'balasan';
+    return id.indexOf('PGL-') === 0 ? 'panggilan' : 'info';
+  }
+  function ort_selResponNotif_(n) {
+    var jenis = ort_jenisNotif_(n), st = String(n.status || '');
+    if (jenis === 'balasan') return '<span class="text-[10px] font-bold">Terkirim ke sekolah</span>';
+    if (/^(Orang Tua |Sudah dibaca)/.test(st)) return '<span class="text-[10px] font-black text-emerald-700">' + elrAman_(st) + '</span>';
+    var tombol = function(kep, label, warna) { return '<button type="button" data-id="' + elrAman_(n.id) + '" onclick="ort_kirimRespon(this, &apos;' + kep + '&apos;)" class="px-2.5 py-1 ' + warna + ' text-white rounded-lg font-bold text-[10px] m-0.5">' + label + '</button>'; };
+    if (jenis === 'panggilan') return tombol('BERSEDIA_HADIR', 'Konfirmasi Hadir', 'bg-emerald-600') + tombol('RESCHEDULE', 'Jadwal Ulang', 'bg-indigo-700');
+    return tombol('SUDAH_DIBACA', 'Konfirmasi', 'bg-emerald-600');
+  }
+  function ort_kirimRespon(btn, kep) {
+    if (!ort_anakAktifObj) return;
+    var idNotif = btn.getAttribute('data-id'), usul = '', catatan = '';
+    if (kep === 'RESCHEDULE') {
+      usul = (prompt('Usulan hari, tanggal, dan jam pengganti:') || '').trim();
+      if (!usul) return;
+    }
+    if (kep !== 'SUDAH_DIBACA') catatan = (prompt('Catatan untuk sekolah (boleh dikosongkan):') || '').trim();
+    var u = (typeof pdk_getUserLogin === 'function' && pdk_getUserLogin()) || {};
+    btn.disabled = true;
+    elrRun().withSuccessHandler(function(res) {
+      alert((res && res.message) || 'Tidak ada jawaban dari server.');
+      if (!res || res.status !== 'success') { btn.disabled = false; return; }
+      ((ort_bundleAnak && ort_bundleAnak.notifikasi) || []).forEach(function(n) {
+        if (n.id === idNotif) n.status = kep === 'RESCHEDULE' ? 'Orang Tua mengusulkan jadwal ulang: ' + usul : (kep === 'SUDAH_DIBACA' ? 'Sudah dibaca Orang Tua' : 'Orang Tua bersedia hadir');
+      });
+      ort_bukaNotifikasiAnak();
+    }).withFailureHandler(function(e) { btn.disabled = false; alert('Gagal mengirim: ' + e.message); })
+      .ortuSimpanResponPanggilanPerjanjian(GLOBAL_SCH_ID, { idNotif: idNotif, namaOrtu: u.nama || 'Orang Tua / Wali', namaSiswa: ort_anakAktifObj.nama, kelas: ort_anakAktifObj.kelas, keputusan: kep, rescheduleJadwal: usul, catatan: catatan });
+  }
+
+  function ort_bukaNotifikasiAnak() {
+    var list = (ort_bundleAnak && ort_bundleAnak.notifikasi) || [];
+    var rows = list.map(function(n, i) {
+      return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-mono">' + n.tanggal + '</td><td class="p-2 border font-bold">' + n.judul + '</td><td class="p-2 border">' + n.pesan + '</td><td class="p-2 border text-center">' + ort_selResponNotif_(n) + '</td></tr>';
+    }).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada notifikasi baru.</td></tr>';
+    var html = '<button type="button" onclick="elrBukaJejakPanggilan(ort_anakAktifObj.nama)" class="px-3 py-1.5 bg-indigo-700 text-white rounded-xl font-black text-[11px] mb-2">Jejak Panggilan &amp; Surat Perjanjian</button><div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-pink-100 font-black text-[11px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Tanggal</th><th class="p-2 border">Perihal</th><th class="p-2 border">Isi Pesan / Penugasan / Panggilan</th><th class="p-2 border text-center">Respon Ortu</th></tr></thead><tbody class="divide-y">' + rows + '</tbody></table></div>';
+    sis_bukaDetailModal('Pusat Notifikasi, Penugasan & Surat Panggilan Orang Tua', html);
+  }
+</script>
