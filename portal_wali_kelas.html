@@ -1,0 +1,913 @@
+<!-- ==========================================================================
+     MODUL KHUSUS: PORTAL WALI KELAS (TERISOLASI & 10 KARTU LENGKAP)
+     ========================================================================== -->
+<div id="portal-walas" class="portal-view min-h-screen bg-gradient-to-br from-slate-200 via-blue-50 to-indigo-100 p-3 sm:p-8 text-slate-800">
+  <div class="max-w-7xl mx-auto space-y-5">
+    <header class="ios-glass p-4 sm:p-5 rounded-3xl flex flex-col sm:flex-row justify-between items-center shadow-sm gap-3">
+      <div class="flex items-center space-x-3">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl font-bold shadow"><i class="fa-solid fa-users-rectangle"></i></div>
+        <div>
+          <h1 class="text-base sm:text-xl font-black text-slate-900">Portal Wali Kelas &bull; <span class="pdk-nama-user">Wali Kelas</span></h1>
+          <p class="text-xs text-slate-600 font-semibold"><span class="pdk-lbl-nama-sekolah">MAN 2 Padang</span> &bull; T.A. <span class="pdk-lbl-ta-sekolah">2026-2027</span></p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-3 py-2 rounded-xl bg-slate-200 text-xs font-bold">Kembali</button>
+        <button type="button" onclick="kembaliKeBerandaPortal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Beranda</button>
+        <button type="button" onclick="keluarKeHalamanSekolah()" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Keluar</button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between"><div><h3 class="font-black text-sm">Data Siswa & Rombel</h3><p class="text-xs text-slate-500 mt-1">Direktori lengkap NISN, NIS & kelas binaan.</p></div><button type="button" onclick="pdk_bukaDirektoriSiswa('Direktori Siswa & Rombel Binaan')" class="mt-4 w-full py-2 bg-slate-100 rounded-xl font-bold text-xs">Selengkapnya &gt;</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-emerald-300"><div><h3 class="font-black text-sm text-emerald-950">Absensi 3 Jalur & Alert Alpa</h3><p class="text-xs text-slate-500 mt-1">2 Tombol: Tabel Harian (Tgl 1–31) & Rekap 3 Jalur + Alpa 3/5/7/10.</p></div><button type="button" onclick="wls_bukaAbsensi3Jalur2Tabel(false)" class="mt-4 w-full py-2 bg-emerald-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-blue-300"><div><h3 class="font-black text-sm text-indigo-900">Leger Nilai Semua Mapel</h3><p class="text-xs text-slate-500 mt-1">Nilai Rapor Jadi, Remedial & Override.</p></div><button type="button" onclick="pdk_bukaLegerWalas('BINAAN')" class="mt-4 w-full py-2 bg-indigo-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-rose-300"><div><h3 class="font-black text-sm text-rose-900">Cetak Rapor ATS/ASAS (PDF)</h3><p class="text-xs text-slate-500 mt-1">Mengikuti Template Resmi Admin Sekolah.</p></div><button type="button" onclick="wls_bukaModalCetakRapor()" class="mt-4 w-full py-2 bg-rose-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-amber-300"><div><h3 class="font-black text-sm text-amber-950">Rekapitulasi Pelanggaran Siswa</h3><p class="text-xs text-slate-500 mt-1">Akumulasi poin per tanggal terakhir + PDF.</p></div><button type="button" onclick="wls_bukaRekapPelanggaranWalas()" class="mt-4 w-full py-2 bg-amber-500 text-slate-950 rounded-xl font-black text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-purple-300"><div><h3 class="font-black text-sm text-purple-900">Surat Perjanjian Tahap I</h3><p class="text-xs text-slate-500 mt-1">Pilihan Pemicu + Kanvas TTD Berlabel.</p></div><button type="button" onclick="sp_bukaBuatSuratPerjanjian('Tahap I (Wali Kelas)', false)" class="mt-4 w-full py-2 bg-purple-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-teal-300"><div><h3 class="font-black text-sm text-teal-950">Sertifikat Prestasi Siswa</h3><p class="text-xs text-slate-500 mt-1">Upload PDF/Foto atau Link GDrive.</p></div><button type="button" onclick="wls_bukaInputSertifikatWalas()" class="mt-4 w-full py-2 bg-teal-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-violet-300"><div><h3 class="font-black text-sm text-violet-950">Layanan Konseling & Klasikal BK</h3><p class="text-xs text-slate-500 mt-1">Laporan baca saja dari Guru BK.</p></div><button type="button" onclick="bk_bukaLaporanKonselingLintasRole('Laporan Konseling & Klasikal BK (Read-Only — Wali Kelas)')" class="mt-4 w-full py-2 bg-violet-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-pink-300 sm:col-span-2"><div><h3 class="font-black text-sm text-pink-950">Pusat Notifikasi & Pemanggilan</h3><p class="text-xs text-slate-500 mt-1">Kirim surat panggilan resmi ke Siswa & Ortu.</p></div><button type="button" onclick="wls_bukaNotifikasiWalas()" class="mt-4 w-full py-2 bg-pink-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-teal-300"><div><h3 class="font-black text-sm text-teal-950">Aset Kelas &amp; Lapor Sarpras</h3><p class="text-xs text-slate-500 mt-1">Lihat aset ruang kelas binaan &amp; lapor kerusakan sarana.</p></div><button type="button" onclick="srp_bukaAksesLintasPeran('Wali Kelas')" class="mt-4 w-full py-2 bg-teal-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-sky-300"><div><h3 class="font-black text-sm text-sky-950">Pengumuman Humas &amp; Chat Guru</h3><p class="text-xs text-slate-500 mt-1">Undangan orang tua kelas, pengumuman Humas &amp; chat antar-guru.</p></div><div class="mt-4 grid grid-cols-2 gap-1.5"><button type="button" onclick="hms_bukaAksesLintasPeran('Wali Kelas')" class="py-2 bg-indigo-600 text-white rounded-xl font-bold text-xs">Humas Ortu</button><button type="button" onclick="chat_bukaPercakapanGuru('Wali Kelas')" class="py-2 bg-sky-600 text-white rounded-xl font-bold text-xs">Chat Guru</button></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SEMUA MODAL PENDUKUNG WALI KELAS -->
+<div id="wls-modal-absensi-3jalur" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-2 sm:p-5"><div class="bg-white rounded-3xl p-4 sm:p-5 max-w-7xl w-full max-h-[94vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl"><div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2"><div class="flex items-center gap-1.5"><button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-[11px]">Kembali</button><button type="button" onclick="kembaliKeBerandaPortal()" class="px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[11px]">Beranda</button><h3 class="font-black text-sm text-emerald-950">Absensi 3 Jalur Wali Kelas</h3><button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold px-1">&times;</button></div></div><div class="grid grid-cols-2 gap-2"><button type="button" onclick="wls_pilihTabAbsensi3Jalur(1)" id="wls-abs-tab-1" class="p-2.5 bg-emerald-600 text-white rounded-xl font-bold">1. Tabel Harian (Tgl 1–31)</button><button type="button" onclick="wls_pilihTabAbsensi3Jalur(2)" id="wls-abs-tab-2" class="p-2.5 bg-blue-50 rounded-xl font-bold">2. Tabel Rekap 3 Jalur</button></div><div class="flex gap-2"><select id="wls-abs-filter-kelas" onchange="wls_muatAbsensi3Jalur()" class="p-2 border rounded-xl font-bold"></select><select id="wls-abs-bulan-tahun" onchange="wls_muatAbsensi3Jalur()" class="p-2 border rounded-xl font-bold"></select></div><div id="wls-area-cetak-absensi-3jalur" class="flex-1 overflow-auto border rounded-2xl"><div id="wls-panel-abs-1" class="overflow-x-auto"><table class="w-full text-left border-collapse text-[10px]"><thead id="wls-thead-harian-31" class="bg-slate-100 font-black"></thead><tbody id="wls-tbody-harian-31" class="divide-y"></tbody></table></div><div id="wls-panel-abs-2" class="hidden overflow-x-auto"><table class="w-full text-left border-collapse"><thead class="bg-emerald-100 text-[10px] font-black"><tr><th class="p-2 border text-center">No</th><th class="p-2 border">Nama Siswa</th><th class="p-2 border text-center">Kelas</th><th class="p-2 border bg-sky-50">Jalur 1: Piket (H/I/S/A)</th><th class="p-2 border bg-indigo-50">Jalur 2: Mapel (H/I/S/A)</th><th class="p-2 border bg-amber-50">Jalur 3: Rekap Bulanan &amp; Telat</th><th class="p-2 border text-center bg-rose-50">Total Alpa (Akumulasi)</th><th class="p-2 border">Status Peringatan (3/5/7/10)</th></tr></thead><tbody id="wls-tbody-rekap-bulanan" class="divide-y"></tbody></table></div></div></div></div>
+<div id="pdk-modal-leger" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-2 sm:p-4"><div class="bg-white rounded-3xl p-4 sm:p-5 max-w-[96vw] w-full max-h-[94vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl"><div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2"><div class="flex items-center gap-1.5"><button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-[11px]">Kembali</button><button type="button" onclick="kembaliKeBerandaPortal()" class="px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[11px]">Beranda</button><h3 class="font-black text-sm text-indigo-950">Leger Nilai Semua Mata Pelajaran</h3></div><div class="flex items-center gap-2"><select id="wls-lgr-filter-kelas" onchange="wls_muatLegerKelas()" class="p-1.5 border rounded-xl font-bold"></select><button type="button" onclick="wls_bukaModalCetakRapor()" class="px-3 py-1.5 bg-emerald-600 text-white rounded-xl font-black text-[11px]"><i class="fa-solid fa-paper-plane mr-1"></i>Kirim Nilai Rapor ke Siswa</button><button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold px-1">&times;</button></div></div><div id="pdk-tbl-leger-wrap" class="flex-1 overflow-auto space-y-2"></div></div></div>
+<div id="wls-modal-notifikasi" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-2 sm:p-5"><div class="bg-white rounded-3xl p-4 sm:p-5 max-w-5xl w-full max-h-[94vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl"><div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2"><div class="flex items-center gap-1.5"><button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-[11px]">Kembali</button><button type="button" onclick="kembaliKeBerandaPortal()" class="px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[11px]">Beranda</button><h3 class="font-black text-sm text-pink-950">Pusat Notifikasi & Pemanggilan Ortu</h3><button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold px-1">&times;</button></div></div><div class="grid grid-cols-2 gap-2"><button type="button" onclick="wls_pilihTabNotif(1)" id="wls-ntf-tab-1" class="p-2.5 bg-pink-600 text-white rounded-xl font-black">1. Buat Surat Panggilan</button><button type="button" onclick="wls_pilihTabNotif(2)" id="wls-ntf-tab-2" class="p-2.5 bg-pink-50 text-pink-950 font-black">2. Kotak Masuk Notifikasi</button></div><div id="wls-ntf-panel-1" class="flex-1 overflow-y-auto space-y-2.5"><div class="p-3 bg-pink-50 border rounded-2xl space-y-2"><select id="wls-pgl-siswa" class="w-full p-2 border rounded-xl font-bold"></select><input type="text" id="wls-pgl-perihal" placeholder="Perihal surat..." class="w-full p-2 border rounded-xl font-bold"><textarea id="wls-pgl-isi" rows="3" placeholder="Isi surat panggilan..." class="w-full p-2 border rounded-xl"></textarea><button type="button" onclick="wls_kirimSuratPanggilanWalas()" class="w-full py-2 bg-pink-600 text-white font-black rounded-xl">Kirim ke Siswa & Ortu</button></div></div><div id="wls-ntf-panel-2" class="hidden flex-1 overflow-y-auto"><div id="wls-list-notifikasi-lengkap" class="space-y-2"></div></div></div></div>
+<div id="chat-modal-percakapan-guru" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-2 sm:p-5"><div class="bg-white rounded-3xl p-4 sm:p-5 max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl"><div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2"><div class="flex items-center gap-1.5"><button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-[11px]">Kembali</button><button type="button" onclick="kembaliKeBerandaPortal()" class="px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[11px]">Beranda</button><h3 class="font-black text-sm text-sky-950">Percakapan Antar-Guru</h3><button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold px-1">&times;</button></div></div><div class="grid grid-cols-2 gap-2"><input type="text" id="chat-in-pengirim" readonly class="p-2 border rounded-xl bg-slate-100 font-bold"><select id="chat-in-mode-penerima" onchange="chat_togglePilihGuru()" class="p-2 border rounded-xl font-bold"><option value="SEMUA_GURU">Semua Guru</option><option value="GURU_TERTENTU">Pilih Guru Tertentu</option></select></div><div id="chat-box-pilih-guru" class="hidden p-2 bg-sky-50 border rounded-xl space-y-1"><input type="text" id="chat-cari-nama-guru" oninput="chat_filterDaftarGuru()" placeholder="Cari guru..." class="w-full p-1 border rounded"><div id="chat-list-ceklis-guru" class="max-h-40 overflow-y-auto grid grid-cols-2 gap-1 bg-white p-1 border rounded"></div></div><div class="flex gap-2"><input type="text" id="chat-in-isi" class="flex-1 p-2 border rounded-xl"><button type="button" onclick="chat_kirimPesan()" class="px-4 py-2 bg-sky-600 text-white font-bold rounded-xl">Kirim</button></div><div id="chat-feed-pesan" class="flex-1 overflow-y-auto space-y-2"></div></div></div>
+<div id="wls-modal-sertifikat" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5"><div class="bg-white rounded-3xl p-4 sm:p-5 max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl"><div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2"><div class="flex items-center gap-1.5"><button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-[11px]">Kembali</button><button type="button" onclick="kembaliKeBerandaPortal()" class="px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[11px]">Beranda</button><h3 class="font-black text-sm text-teal-950" id="wls-srt-modal-judul">Sertifikat Prestasi</h3><button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold px-1">&times;</button></div></div><div class="flex-1 overflow-y-auto space-y-3"><div id="wls-box-form-sertifikat" class="hidden p-3 bg-teal-50 border rounded-2xl space-y-2"><div class="grid grid-cols-3 gap-2"><select id="wls-srt-siswa" class="p-2 border rounded-xl font-bold"></select><select id="wls-srt-kategori" class="p-2 border rounded-xl font-bold"><option value="Akademik">Akademik</option><option value="Non-Akademik">Non-Akademik</option></select><select id="wls-srt-tingkat" class="p-2 border rounded-xl font-bold"><option value="Nasional">Nasional (+10)</option></select></div><div class="grid grid-cols-3 gap-2"><input type="text" id="wls-srt-juara" placeholder="Juara" class="p-2 border rounded-xl"><input type="text" id="wls-srt-tentang" placeholder="Tentang" class="p-2 border rounded-xl"><input type="text" id="wls-srt-penyelenggara" placeholder="Penyelenggara" class="p-2 border rounded-xl"></div><div class="grid grid-cols-3 gap-2"><input type="file" id="wls-srt-file"><input type="text" id="wls-srt-link" placeholder="Link GDrive..."><button type="button" onclick="wls_simpanSertifikatWalas()" class="py-2 bg-teal-600 text-white font-bold rounded-xl">Kirim</button></div></div><div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><tbody id="wls-tbody-sertifikat" class="divide-y"></tbody></table></div></div></div></div>
+<div id="sp-modal-buat-perjanjian" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-2 sm:p-5 overflow-y-auto">
+  <div class="bg-white rounded-3xl p-4 sm:p-5 max-w-5xl w-full h-[94vh] max-h-[94vh] flex flex-col overflow-hidden space-y-3 text-xs text-slate-800 shadow-2xl my-auto">
+    <div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2 shrink-0">
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-[11px]">Kembali</button>
+        <button type="button" onclick="kembaliKeBerandaPortal()" class="px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[11px]">Beranda</button>
+        <h3 class="font-black text-sm text-purple-950" id="sp-judul-modal">Surat Perjanjian Peserta Didik</h3>
+        <button type="button" onclick="elrBukaJejakPanggilan('')" class="px-2.5 py-1 rounded-xl bg-indigo-700 text-white font-bold text-[11px]">Jejak Panggilan &amp; Balasan Ortu</button>
+      </div>
+      <button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold px-1">&times;</button>
+    </div>
+    <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3 pr-2" style="max-height: calc(94vh - 70px);">
+      <input type="hidden" id="sp-tahap-aktif">
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-purple-50/70 p-3 rounded-2xl border border-purple-200">
+        <div><label class="text-[10px] font-bold block mb-0.5">Pilih Peserta Didik:</label><select id="sp-in-siswa" onchange="sp_isiWaliKelasOtomatis()" class="w-full p-2 border rounded-xl bg-white font-bold"></select></div>
+        <div><label class="text-[10px] font-bold block mb-0.5">Nama Orang Tua / Wali:</label><input type="text" id="sp-in-ortu" oninput="sp_renderPratinjauSurat()" placeholder="Ketik Nama Orang Tua / Wali..." class="w-full p-2 border rounded-xl bg-white font-semibold"></div>
+        <div><label class="text-[10px] font-bold block mb-0.5">Pekerjaan / Alamat Ortu:</label><input type="text" id="sp-in-alamat-ortu" oninput="sp_renderPratinjauSurat()" placeholder="Wiraswasta / Alamat..." class="w-full p-2 border rounded-xl bg-white"></div>
+        <div><label id="sp-lbl-pejabat-penanggung" class="text-[10px] font-bold block mb-0.5">Pejabat Penanggung Jawab:</label><input type="text" id="sp-in-walas" oninput="sp_renderPratinjauSurat()" class="w-full p-2 border rounded-xl bg-white font-bold"></div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div>
+          <label class="text-[10px] font-bold block mb-0.5">Pilih Pelanggaran Pemicu:</label>
+          <select id="sp-pilih-pemicu" onchange="sp_terapkanPilihanPemicu()" class="w-full p-2 border rounded-xl bg-amber-50 font-bold">
+            <option value="Akumulasi Ketidakhadiran Tanpa Keterangan (Alpa) Mencapai >= 5 Kali">1. Akumulasi Alpa Mencapai &ge; 5 Kali (Tahap I)</option>
+            <option value="Akumulasi Poin Pelanggaran Tata Tertib Mencapai >= 30 Poin">2. Akumulasi Poin Pelanggaran Mencapai &ge; 30 Poin (Tahap I)</option>
+            <option value="Akumulasi Ketidakhadiran Tanpa Keterangan (Alpa) Mencapai >= 7 Kali">3. Akumulasi Alpa Mencapai &ge; 7 Kali (Tahap II)</option>
+            <option value="Akumulasi Poin Pelanggaran Tata Tertib Mencapai >= 70 Poin">4. Akumulasi Poin Pelanggaran Mencapai &ge; 70 Poin (Peringatan &ndash; Tahap II)</option>
+            <option value="Akumulasi Ketidakhadiran Tanpa Keterangan (Alpa) Mencapai >= 10 Kali">5. Akumulasi Alpa Mencapai &ge; 10 Kali (Tahap III)</option>
+            <option value="Akumulasi Poin Pelanggaran Tata Tertib Mencapai >= 80 Poin">6. Akumulasi Poin Mencapai &ge; 80 Poin (Pemanggilan &amp; TTD Tahap III)</option>
+            <option value="Akumulasi Poin Pelanggaran Tata Tertib Mencapai >= 100 Poin">7. Akumulasi Poin Mencapai 100 Poin (Dikeluarkan dari Sekolah)</option>
+            <option value="Pelanggaran Langsung Berat Bernilai >= 50 Poin (By-pass ke Tahap III)">8. Pelanggaran Langsung &ge; 50 Poin (By-pass Tahap III)</option>
+            <option value="MANUAL">9. Ketik Uraian Pelanggaran Manual</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold block mb-0.5">Uraian Pelanggaran / Permasalahan:</label>
+          <input type="text" id="sp-in-pelanggaran" oninput="sp_renderPratinjauSurat()" value="Akumulasi Ketidakhadiran Tanpa Keterangan (Alpa) Mencapai >= 5 Kali" class="w-full p-2 border rounded-xl bg-white font-semibold">
+        </div>
+      </div>
+      <div>
+        <label class="text-[10px] font-bold block mb-0.5">Klausul Pernyataan &amp; Komitmen Perbaikan (Sesuai Template Resmi Madrasah / Sekolah):</label>
+        <textarea id="sp-in-klausul" oninput="sp_renderPratinjauSurat()" rows="3" class="w-full p-2 border rounded-xl bg-slate-50 leading-relaxed">1. Saya berjanji tidak akan mengulangi pelanggaran tata tertib maupun ketidakhadiran tanpa keterangan (Alpa) di madrasah/sekolah.
+2. Saya bersedia menaati seluruh tata tertib peserta didik dan mengikuti pembinaan dari pihak madrasah/sekolah.
+3. Apabila di kemudian hari saya kembali melanggar perjanjian ini, saya bersedia menerima sanksi sesuai ketentuan tata tertib yang berlaku.</textarea>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center bg-slate-50 p-2.5 rounded-2xl border">
+        <div><b class="text-[11px] block mb-1">1. Tanda Tangan Siswa</b><canvas id="sp-ttd-siswa" width="220" height="75" class="w-full border bg-white rounded-xl"></canvas><button type="button" onclick="sp_clearCanvas('sp-ttd-siswa')" class="text-rose-600 text-[10px] underline mt-0.5">Hapus TTD Siswa</button></div>
+        <div><b class="text-[11px] block mb-1">2. Tanda Tangan Orang Tua / Wali</b><canvas id="sp-ttd-ortu" width="220" height="75" class="w-full border bg-white rounded-xl"></canvas><button type="button" onclick="sp_clearCanvas('sp-ttd-ortu')" class="text-rose-600 text-[10px] underline mt-0.5">Hapus TTD Ortu</button></div>
+        <div><b id="sp-lbl-kanvas-pejabat" class="text-[11px] block mb-1">3. Tanda Tangan Wali Kelas</b><canvas id="sp-ttd-sekolah" width="220" height="75" class="w-full border bg-white rounded-xl"></canvas><button type="button" onclick="sp_clearCanvas('sp-ttd-sekolah')" class="text-rose-600 text-[10px] underline mt-0.5">Hapus TTD Pejabat</button></div>
+      </div>
+      <div id="sp-box-ajukan-kamad" class="hidden p-3 bg-amber-50 border-2 border-amber-300 rounded-2xl flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <b id="sp-lbl-info-ttd-kamad" class="text-amber-950 block">Pengesahan Tahap III Memerlukan TTD &amp; Stempel Kepala Madrasah / Sekolah:</b>
+          <span class="text-[10px] text-amber-800">Klik tombol di samping untuk mengirim notifikasi permintaan TTD ke Kepala Madrasah / Kepala Sekolah. Setelah disetujui, TTD &amp; Stempel Sekolah otomatis terpasang pada dokumen.</span>
+        </div>
+        <button type="button" onclick="sp_ajukanTtdKamadTahap3()" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl font-black shadow"><i class="fa-solid fa-paper-plane mr-1"></i>Ajukan Permintaan TTD ke Kepala Madrasah / Sekolah</button>
+      </div>
+      <div id="sp-area-cetak-resmi" class="p-4 border-2 border-slate-300 rounded-2xl bg-white"></div>
+      <button type="button" onclick="sp_generateSimpanDanPdf()" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-black rounded-xl shadow">Simpan Arsip Lintas Peran (BK, Kesiswaan &amp; Kurikulum) &amp; Cetak PDF &rarr;</button>
+    </div>
+  </div>
+</div>
+<div id="pdk-modal-rapor-pdf" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5"><div class="bg-white rounded-3xl p-4 sm:p-5 max-w-4xl w-full max-h-[94vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl"><div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2"><div class="flex items-center gap-1.5"><button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-[11px]">Kembali</button><button type="button" onclick="kembaliKeBerandaPortal()" class="px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[11px]">Beranda</button><h3 class="font-black text-sm">Cetak Rapor PDF &amp; Kirim Nilai Rapor ke Dashboard Siswa</h3><button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold px-1">&times;</button></div></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="wls-rpr-kelas" onchange="wls_gantiKelasRapor_()" class="p-2 border rounded-xl font-bold"></select><select id="wls-rpr-siswa" onchange="wls_renderPratinjauRapor()" class="p-2 border rounded-xl font-bold"></select><select id="wls-rpr-periode" onchange="wls_renderPratinjauRapor()" class="p-2 border rounded-xl font-bold"><option value="ATS Semester Ganjil">ATS Semester Ganjil</option><option value="ATS Semester Genap">ATS Semester Genap</option><option value="ASAS Semester Ganjil">ASAS Semester Ganjil</option><option value="ASAS Semester Genap">ASAS Semester Genap</option></select></div><div class="p-3 bg-emerald-50 border border-emerald-300 rounded-2xl space-y-2"><b class="text-emerald-950 block"><i class="fa-solid fa-paper-plane mr-1"></i>Kirim Nilai Rapor ke Dashboard Siswa (Pilih Periode Rapor yang Sudah Dibagikan agar Tampil di Transkrip Nilai Siswa):</b><div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-bold text-[11px]"><label class="flex items-center gap-1.5 p-1.5 bg-white border rounded-xl cursor-pointer"><input type="checkbox" class="wls-cek-kirim-rapor accent-emerald-600" value="ATS Ganjil"><span>ATS Ganjil</span></label><label class="flex items-center gap-1.5 p-1.5 bg-white border rounded-xl cursor-pointer"><input type="checkbox" class="wls-cek-kirim-rapor accent-emerald-600" value="ATS Genap"><span>ATS Genap</span></label><label class="flex items-center gap-1.5 p-1.5 bg-white border rounded-xl cursor-pointer"><input type="checkbox" class="wls-cek-kirim-rapor accent-emerald-600" value="ASAS Ganjil"><span>ASAS Ganjil</span></label><label class="flex items-center gap-1.5 p-1.5 bg-white border rounded-xl cursor-pointer"><input type="checkbox" class="wls-cek-kirim-rapor accent-emerald-600" value="ASAS Genap"><span>ASAS Genap</span></label></div><button type="button" id="wls-btn-kirim-rapor-siswa" onclick="wls_kirimNilaiRaporKeDashboardSiswa()" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl shadow">Kirim Nilai Rapor Terceklis ke Transkrip Nilai Siswa &rarr;</button></div><div class="grid grid-cols-2 gap-2"><button type="button" id="wls-btn-ajukan-ttd-rapor" onclick="wls_ajukanTtdRapor()" class="py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl text-[11px]">Ajukan TTD Kamad (Rapor Ini)</button><button type="button" onclick="wls_muatDaftarRaporTtd()" class="py-2 bg-sky-100 hover:bg-sky-200 text-sky-900 font-black rounded-xl text-[11px]">Status &amp; Rapor yang Disahkan</button></div><div id="wls-daftar-rapor-ttd" class="hidden max-h-40 overflow-auto border rounded-xl p-2 space-y-1"></div><div id="pdk-lembar-rapor" class="flex-1 overflow-auto p-4 border rounded-xl bg-white"></div><button type="button" onclick="cetakKartuPdf('pdk-lembar-rapor', 'Rapor')" class="w-full py-2 bg-rose-600 text-white font-black rounded-xl">Cetak PDF</button></div></div>
+<div id="kes-modal-poin-kelas" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-2 sm:p-4"><div class="bg-white rounded-3xl p-4 sm:p-5 max-w-[96vw] w-full max-h-[94vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl"><div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2"><div class="flex items-center gap-1.5"><button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-[11px]">Kembali</button><button type="button" onclick="kembaliKeBerandaPortal()" class="px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[11px]">Beranda</button><h3 class="font-black text-sm">Rekapitulasi Pelanggaran</h3><button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold px-1">&times;</button></div></div><div id="kes-list-tombol-kelas" class="flex flex-wrap gap-1.5"></div><div class="flex-1 overflow-auto border rounded-xl"><table class="w-full text-left border-collapse"><thead id="kes-thead-siswa" class="bg-slate-100 sticky top-0"></thead><tbody id="kes-tbody-siswa" class="divide-y"></tbody></table></div></div></div>
+<div id="bk-modal-laporan-lintas" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5"><div class="bg-white rounded-3xl p-4 sm:p-5 max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl"><div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2"><div class="flex items-center gap-1.5"><button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-[11px]">Kembali</button><button type="button" onclick="kembaliKeBerandaPortal()" class="px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[11px]">Beranda</button><h3 class="font-black text-sm text-purple-950" id="bk-lintas-judul">Laporan Konseling BK</h3><button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold px-1">&times;</button></div></div><div class="flex-1 overflow-auto border rounded-2xl"><table class="w-full text-left border-collapse"><thead class="bg-purple-100 text-[10px] font-black"><tr><th class="p-2 border">No</th><th class="p-2 border">Hari/Tgl</th><th class="p-2 border">Siswa / Sasaran Kelas</th><th class="p-2 border">Kelas</th><th class="p-2 border">Jenis Layanan</th><th class="p-2 border">Tindak Lanjut</th><th class="p-2 border">Laporan Resmi BK</th></tr></thead><tbody id="bk-tbody-lintas" class="divide-y"></tbody></table></div></div></div>
+<div id="pdk-modal-dinamis-role" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5"><div class="bg-white rounded-3xl p-4 sm:p-5 max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl"><div class="flex justify-between items-center border-b pb-2 gap-2"><h3 class="font-black text-sm" id="pdk-dinamis-judul">Direktori</h3><div class="flex items-center gap-2"><select id="pdk-dir-filter-kelas" onchange="pdk_renderDirektoriSiswaFilter()" class="p-1.5 border rounded-xl font-bold"></select><button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold px-1">&times;</button></div></div><div id="pdk-dinamis-konten" class="flex-1 overflow-auto"><table class="w-full text-left border-collapse"><thead id="pdk-thead-dir" class="bg-slate-100 sticky top-0 font-black"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Nama Lengkap Siswa</th><th class="p-2 border text-center">Kelas</th><th class="p-2 border text-center">NISN</th><th class="p-2 border text-center">NIS</th><th class="p-2 border">Wali Kelas</th></tr></thead><tbody id="pdk-tbody-dir" class="divide-y"></tbody></table></div></div></div>
+
+<!-- ==========================================================================
+     CONTROLLER JAVASCRIPT WALI KELAS
+     ========================================================================== -->
+<script>
+  var kes_masterData = null, kes_kelasAktif = '';
+  var pdk_statusAbsensiMap = {}, pdk_dariPiketMap = {};
+  var sp_cacheTemplate = null, wls_kategoriSertifikatAktif = 'SEMUA', chat_daftarGuruCache = [];
+
+  function pdk_getUserLogin() { try { return JSON.parse(sessionStorage.getItem('elraainy_user_info') || 'null'); } catch (e) { return null; } }
+  function wls_getKelasBinaanAktif(daftarKelasSemua) { var uInfo = pdk_getUserLogin(); if (uInfo && uInfo.tugas && uInfo.tugas.toLowerCase() !== 'wali kelas') { var tgs = uInfo.tugas.trim(); var cocok = (daftarKelasSemua || []).find(function(k) { return tgs.toLowerCase().indexOf(k.toLowerCase()) !== -1; }); if (cocok) return cocok; } return (daftarKelasSemua && daftarKelasSemua[0]) ? daftarKelasSemua[0] : 'XI-A'; }
+  function kes_muatMaster(cb) { if (kes_masterData && cb) { cb(kes_masterData); return; } elrRun().withSuccessHandler(function(res) { if (res && res.status === 'success') { kes_masterData = res; if (cb) cb(res); } }).kesiswaanGetMasterPelanggaranDanKelas(GLOBAL_SCH_ID); }
+  function pkt_muatCacheAdmin(cb) { elrRun().withSuccessHandler(function(res) { if (res && res.status === 'success') { if (cb) cb(res); } }).piketGetMasterKelasSiswaGuru(GLOBAL_SCH_ID); }
+
+  function wls_bukaAbsensi3Jalur2Tabel() {
+    bukaModalById('wls-modal-absensi-3jalur');
+    wls_pilihTabAbsensi3Jalur(1);
+    var inBln = document.getElementById('wls-abs-bulan-tahun');
+    if (inBln && !inBln.dataset.siap) {
+      elrPasangPeriode_(inBln);
+      inBln.dataset.siap = '1';
+    }
+    var klsTerkunci = wls_isLoginWaliKelasTerbatas_();
+    var selAbs = document.getElementById('wls-abs-filter-kelas');
+    var fb = (typeof INITIAL_FAST_BUNDLE !== 'undefined' && INITIAL_FAST_BUNDLE) || kes_masterData;
+    var kls0 = (fb && fb.daftarKelas && fb.daftarKelas.length) ? fb.daftarKelas : ['X-1', 'X-2', 'X-3', 'XI-1', 'XI-2', 'XI-3', 'XII-1', 'XII-2', 'XII-3'];
+    var def0 = klsTerkunci || wls_getKelasBinaanAktif(kls0);
+    if (klsTerkunci) {
+      selAbs.innerHTML = '<option value="' + klsTerkunci + '" selected>Kelas Binaan: ' + klsTerkunci + '</option>';
+      selAbs.disabled = true;
+    } else {
+      selAbs.disabled = false;
+      selAbs.innerHTML = kls0.map(function(k) { return '<option value="' + k + '" ' + (k === def0 ? 'selected' : '') + '>Kelas ' + k + '</option>'; }).join('');
+    }
+    wls_muatAbsensi3Jalur();
+  }
+
+  function wls_pilihTabAbsensi3Jalur(n) {
+    document.getElementById('wls-panel-abs-1').classList.toggle('hidden', n !== 1);
+    document.getElementById('wls-panel-abs-2').classList.toggle('hidden', n !== 2);
+  }
+
+  var wls_absensiCacheByKey = {};
+
+  function wls_renderMatriksAbsensi_(bln, kls, list) {
+    document.getElementById('wls-tbody-harian-31').innerHTML = (list || []).map(function(r, i) {
+      var td = '<tr><td class="p-1.5 border text-center sticky left-0 bg-white">' + (i + 1) + '</td><td class="p-1.5 border font-bold sticky left-8 bg-white">' + r.nama + '</td>';
+      for (var d = 1; d <= 31; d++) {
+        var sym = (r.harianMap && r.harianMap[d]) || '';
+        var clr = sym === 'A' ? 'text-rose-700 font-black bg-rose-50' : (sym === 'I' ? 'text-amber-800 font-bold bg-amber-50' : (sym === 'S' ? 'text-sky-700 font-bold bg-sky-50' : (sym === 'H' ? 'text-emerald-700 font-bold' : '')));
+        td += '<td class="p-1 border text-center ' + clr + '">' + sym + '</td>';
+      }
+      return td + '</tr>';
+    }).join('') || '<tr><td colspan="33" class="p-4 text-center text-slate-400">Tidak ada siswa pada kelas ' + kls + '.</td></tr>';
+
+    document.getElementById('wls-tbody-rekap-bulanan').innerHTML = (list || []).map(function(r, i) {
+      var rk = r.rekapBulanIni || { pH: 0, pI: 0, pS: 0, pA: 0, mH: 0, mI: 0, mS: 0, mA: 0, totTelat: 0, totalAlpa: 0, statusTahap: 'Tertib' };
+      return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-bold">' + r.nama + '</td><td class="p-2 border text-center font-black">' + r.kelas + '</td><td class="p-2 border bg-sky-50/40">H:' + rk.pH + ' I:' + rk.pI + ' S:' + rk.pS + ' A:' + rk.pA + '</td><td class="p-2 border bg-indigo-50/40">H:' + rk.mH + ' I:' + rk.mI + ' S:' + rk.mS + ' A:' + rk.mA + '</td><td class="p-2 border bg-amber-50/40">Bulan ' + bln + ' &bull; Telat: ' + rk.totTelat + ' Mnt</td><td class="p-2 border text-center font-black text-rose-700 bg-rose-50/40">' + rk.totalAlpa + '<div class="text-[9px] font-bold text-slate-600 text-left">' + elrRincianAlpa_(rk) + '</div></td><td class="p-2 border font-bold">' + rk.statusTahap + '</td></tr>';
+    }).join('');
+  }
+
+  function wls_muatAbsensi3Jalur() {
+    var bln = document.getElementById('wls-abs-bulan-tahun').value, kls = document.getElementById('wls-abs-filter-kelas').value;
+    var th = '<tr><th class="p-1.5 border sticky left-0 bg-slate-100">No</th><th class="p-1.5 border sticky left-8 bg-slate-100 min-w-[140px]">Nama (' + kls + ')</th>';
+    for (var d = 1; d <= 31; d++) th += '<th class="p-1 border text-center min-w-[24px]">' + d + '</th>';
+    document.getElementById('wls-thead-harian-31').innerHTML = th + '</tr>';
+
+    var cKey = bln + '||' + kls;
+    if (wls_absensiCacheByKey[cKey]) {
+      wls_renderMatriksAbsensi_(bln, kls, wls_absensiCacheByKey[cKey]);
+    } else {
+      var fb = (typeof INITIAL_FAST_BUNDLE !== 'undefined' && INITIAL_FAST_BUNDLE) || kes_masterData;
+      var siswaInstan = ((fb && fb.daftarSiswa) || []).filter(function(s) { return String(s.kelas || '').toLowerCase() === String(kls).toLowerCase(); });
+      if (siswaInstan.length > 0) {
+        wls_renderMatriksAbsensi_(bln, kls, siswaInstan.map(function(s) {
+          return { nama: s.nama, kelas: s.kelas, nisn: s.nisn, harianMap: {}, rekapBulanIni: { pH: 0, pI: 0, pS: 0, pA: 0, mH: 0, mI: 0, mS: 0, mA: 0, totTelat: 0, totalAlpa: 0, statusTahap: 'Tertib' } };
+        }));
+      }
+    }
+
+    elrRun().withSuccessHandler(function(res) {
+      var list = (res && res.matriks) || [];
+      wls_absensiCacheByKey[cKey] = list;
+      wls_renderMatriksAbsensi_(bln, kls, list);
+    }).walasGetAbsensi3JalurDanRekap(GLOBAL_SCH_ID, bln, kls, 'BULANAN');
+  }
+
+  var wls_legerCacheByKelas = {};
+
+  function pdk_bukaLegerWalas() {
+    bukaModalById('pdk-modal-leger');
+    var klsTerkunci = wls_isLoginWaliKelasTerbatas_();
+    var selK = document.getElementById('wls-lgr-filter-kelas');
+    var fb = (typeof INITIAL_FAST_BUNDLE !== 'undefined' && INITIAL_FAST_BUNDLE) || kes_masterData;
+    var klsList = (fb && fb.daftarKelas && fb.daftarKelas.length) ? fb.daftarKelas : ['X-1', 'X-2', 'X-3', 'XI-1', 'XI-2', 'XI-3', 'XII-1', 'XII-2', 'XII-3'];
+    var def = klsTerkunci || wls_getKelasBinaanAktif(klsList);
+
+    if (klsTerkunci) {
+      selK.innerHTML = '<option value="' + klsTerkunci + '" selected>Kelas Binaan: ' + klsTerkunci + '</option>';
+      selK.disabled = true;
+    } else {
+      selK.disabled = false;
+      selK.innerHTML = klsList.map(function(k) { return '<option value="' + k + '" ' + (k === def ? 'selected' : '') + '>Kelas ' + k + '</option>'; }).join('');
+    }
+    wls_muatLegerKelas();
+  }
+
+  function wls_muatLegerKelas() {
+    var klsTerkunci = wls_isLoginWaliKelasTerbatas_();
+    var k = klsTerkunci || (document.getElementById('wls-lgr-filter-kelas') && document.getElementById('wls-lgr-filter-kelas').value) || 'XI-1';
+    elrMuatLegerDuaSemester(document.getElementById('pdk-tbl-leger-wrap'), k);
+  }
+
+  function wls_bukaModalCetakRapor() {
+    bukaModalById('pdk-modal-rapor-pdf');
+    wls_legerCacheByKelas = {};
+    var klsTerkunci = wls_isLoginWaliKelasTerbatas_();
+    var fb = (typeof INITIAL_FAST_BUNDLE !== 'undefined' && INITIAL_FAST_BUNDLE) || kes_masterData;
+    var applySiswaRapor = function(src) {
+      wls_rprSumber_ = src;
+      var daftarK = (src && src.daftarKelas && src.daftarKelas.length) ? src.daftarKelas : ['XI-1'];
+      var klsDef = klsTerkunci || wls_getKelasBinaanAktif(daftarK);
+      var selKls = document.getElementById('wls-rpr-kelas');
+      if (selKls) {
+        if (klsTerkunci) { selKls.innerHTML = '<option value="' + klsTerkunci + '" selected>Kelas ' + klsTerkunci + '</option>'; selKls.disabled = true; }
+        else {
+          var pilih = selKls.value && daftarK.indexOf(selKls.value) !== -1 ? selKls.value : klsDef;
+          selKls.disabled = false;
+          selKls.innerHTML = daftarK.map(function(k) { return '<option value="' + k + '"' + (k === pilih ? ' selected' : '') + '>Kelas ' + k + '</option>'; }).join('');
+        }
+      }
+      wls_isiSiswaRapor_();
+      wls_muatPeriodeTerbit_();
+    };
+    if (fb && fb.daftarSiswa && fb.daftarSiswa.length) {
+      applySiswaRapor(fb);
+    }
+    kes_muatMaster(function(res) {
+      if (res && res.daftarSiswa && res.daftarSiswa.length) applySiswaRapor(res);
+    });
+  }
+
+  var wls_rprSumber_ = null;
+  function wls_isiSiswaRapor_() {
+    var src = wls_rprSumber_, selKls = document.getElementById('wls-rpr-kelas');
+    var kls = (selKls && selKls.value) || '';
+    var list = ((src && src.daftarSiswa) || []).filter(function(s) { return String(s.kelas || '').toLowerCase() === kls.toLowerCase(); });
+    document.getElementById('wls-rpr-siswa').innerHTML = list.map(function(s) {
+      return '<option value="' + s.nama + '||' + s.kelas + '||' + (s.nisn || '-') + '">' + s.nama + ' (' + s.kelas + ')</option>';
+    }).join('');
+    wls_renderPratinjauRapor();
+  }
+  function wls_gantiKelasRapor_() { wls_isiSiswaRapor_(); wls_muatPeriodeTerbit_(); }
+  // Centang awal = periode yang saat ini sudah terkirim ke siswa untuk kelas ini (kirim = menetapkan persis yang tercentang).
+  function wls_muatPeriodeTerbit_() {
+    var selKls = document.getElementById('wls-rpr-kelas'), kls = (selKls && selKls.value) || '';
+    if (!kls) return;
+    elrRun().withSuccessHandler(function(r) {
+      if (!r || r.status !== 'success') return;
+      Array.prototype.forEach.call(document.querySelectorAll('.wls-cek-kirim-rapor'), function(c) { c.checked = (r.periode || []).indexOf(c.value) !== -1; });
+    }).walasGetPeriodeTerbit(GLOBAL_SCH_ID, kls);
+  }
+
+  var wls_legerSedangDimuat = {};
+
+  function wls_renderPratinjauRapor() {
+    var raw = ((document.getElementById('wls-rpr-siswa') && document.getElementById('wls-rpr-siswa').value) || 'Peserta Didik||XI-1||-').split('||');
+    var periode = (document.getElementById('wls-rpr-periode') && document.getElementById('wls-rpr-periode').value) || 'ATS Semester Ganjil';
+    var klsRpr = raw[1] || 'XI-1';
+    var jenisRpr = /\bASAS\b/.test(periode) ? 'ASAS' : 'ATS';
+    var smtRpr = /Genap/i.test(periode) ? 'Genap' : 'Ganjil';
+    var kunciRpr = klsRpr + '|' + jenisRpr + '|' + smtRpr;
+    var lgrCached = wls_legerCacheByKelas[kunciRpr];
+
+    if (!lgrCached) {
+      var boxLbr = document.getElementById('pdk-lembar-rapor');
+      if (boxLbr) boxLbr.innerHTML = '<div style="padding:24px;text-align:center;font-family:Arial,sans-serif;color:#475569;">Memuat nilai &amp; deskripsi capaian dari Guru Mata Pelajaran...</div>';
+      if (wls_legerSedangDimuat[kunciRpr]) return;
+      wls_legerSedangDimuat[kunciRpr] = true;
+      var gagalMuat = function() {
+        wls_legerSedangDimuat[kunciRpr] = false;
+        var boxGagal = document.getElementById('pdk-lembar-rapor');
+        if (boxGagal) boxGagal.innerHTML = '<div style="padding:24px;text-align:center;font-family:Arial,sans-serif;color:#be123c;">Data rapor gagal dimuat. Tutup lalu buka kembali Cetak Rapor.</div>';
+      };
+      elrRun().withSuccessHandler(function(res) {
+        wls_legerSedangDimuat[kunciRpr] = false;
+        if (res && res.status === 'success') {
+          wls_legerCacheByKelas[kunciRpr] = res;
+          wls_renderPratinjauRapor();
+        } else {
+          gagalMuat();
+        }
+      }).withFailureHandler(gagalMuat).walasGetLegerLengkap(GLOBAL_SCH_ID, klsRpr, jenisRpr, smtRpr);
+      return;
+    }
+
+    var rowSis = (lgrCached.dataLeger || []).find(function(x) {
+      return String(x.nama || '').trim().toLowerCase() === String(raw[0] || '').trim().toLowerCase();
+    }) || null;
+
+    var daftarMpRapor = (lgrCached.daftarMapel && lgrCached.daftarMapel.length)
+      ? lgrCached.daftarMapel
+      : ['Sejarah Kebudayaan Islam', 'Akidah Akhlak', 'Fikih', 'Al-Quran Hadis', 'Bahasa Arab'];
+
+    var mapelRows = daftarMpRapor.map(function(mp, idx) {
+      var nilTampil = (rowSis && rowSis.nilaiPerMapel && rowSis.nilaiPerMapel[mp] !== undefined && rowSis.nilaiPerMapel[mp] !== '-')
+        ? rowSis.nilaiPerMapel[mp]
+        : '-';
+      var deskTampil = (rowSis && rowSis.deskripsiPerMapel && rowSis.deskripsiPerMapel[mp])
+        ? rowSis.deskripsiPerMapel[mp]
+        : (nilTampil !== '-' ? ('Tercapai sesuai KKTP & capaian pembelajaran ' + mp) : '-');
+      return '<tr><td style="border:1px solid #334155;padding:6px;text-align:center;">' + (idx + 1) + '</td><td style="border:1px solid #334155;padding:6px;font-weight:bold;">' + mp + '</td><td style="border:1px solid #334155;padding:6px;text-align:center;">75</td><td style="border:1px solid #334155;padding:6px;text-align:center;font-weight:bold;">' + nilTampil + '</td><td style="border:1px solid #334155;padding:6px;">' + deskTampil + '</td></tr>';
+    }).join('');
+
+    document.getElementById('pdk-lembar-rapor').innerHTML =
+      '<div style="font-family:Arial,sans-serif;padding:18px;color:#0f172a;">' +
+        '<h3 style="text-align:center;margin:0;text-transform:uppercase;">' + GLOBAL_PROFIL_SEKOLAH.namaSekolah + '</h3>' +
+        '<p style="text-align:center;margin:2px 0 12px 0;font-size:11px;">LAPORAN CAPAIAN HASIL BELAJAR (' + periode + ') &bull; T.A. ' + GLOBAL_PROFIL_SEKOLAH.tahunAjaranAktif + '</p>' +
+        '<table style="width:100%;margin-bottom:12px;font-size:11px;"><tr><td><b>Nama Peserta Didik:</b> ' + raw[0] + '</td><td><b>Kelas:</b> ' + raw[1] + '</td><td><b>NISN:</b> ' + raw[2] + '</td></tr></table>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:11px;"><thead><tr style="background:#e2e8f0;"><th style="border:1px solid #334155;padding:6px;width:40px;">No</th><th style="border:1px solid #334155;padding:6px;text-align:left;">Mata Pelajaran</th><th style="border:1px solid #334155;padding:6px;">KKTP</th><th style="border:1px solid #334155;padding:6px;">Nilai</th><th style="border:1px solid #334155;padding:6px;text-align:left;">Deskripsi Capaian</th></tr></thead><tbody>' + mapelRows + '</tbody></table>' +
+        '<table style="width:100%;margin-top:24px;font-size:11px;"><tr><td style="width:55%;">Mengetahui,<br>Kepala Madrasah,<br><br><br><b>' + GLOBAL_PROFIL_SEKOLAH.namaKamad + '</b><br>NIP. ' + GLOBAL_PROFIL_SEKOLAH.nipKamad + '</td><td>' + GLOBAL_PROFIL_SEKOLAH.kota + '<br>Wali Kelas ' + raw[1] + ',<br><br><br><b>' + ((pdk_getUserLogin() && pdk_getUserLogin().nama) || 'Wali Kelas') + '</b></td></tr></table>' +
+      '</div>';
+  }
+
+  var wls_daftarRaporTtd = [];
+
+  function wls_infoRaporTerpilih_() {
+    var raw = ((document.getElementById('wls-rpr-siswa') && document.getElementById('wls-rpr-siswa').value) || '').split('||');
+    var periode = (document.getElementById('wls-rpr-periode') && document.getElementById('wls-rpr-periode').value) || 'ATS Semester Ganjil';
+    var jenis = 'Rapor ' + periode.replace(' Semester', '');
+    return { nama: raw[0] || '', kelas: raw[1] || '', periode: periode, jenis: jenis, judul: jenis + ' - ' + (raw[0] || '') };
+  }
+
+  function wls_ajukanTtdRapor() {
+    var info = wls_infoRaporTerpilih_();
+    if (!info.nama) return alert('Pilih siswa terlebih dahulu.');
+    var lgr = wls_legerCacheByKelas[info.kelas + '|' + (/\bASAS\b/.test(info.periode) ? 'ASAS' : 'ATS') + '|' + (/Genap/i.test(info.periode) ? 'Genap' : 'Ganjil')];
+    if (!lgr) return alert('Data rapor masih dimuat. Tunggu sampai lembar rapor tampil.');
+    var baris = (lgr.dataLeger || []).filter(function(x) { return String(x.nama || '').trim().toLowerCase() === info.nama.trim().toLowerCase(); })[0];
+    var adaNilai = !!baris && Object.keys(baris.nilaiPerMapel || {}).some(function(m) { var v = baris.nilaiPerMapel[m]; return v !== '-' && v !== '' && v !== undefined; });
+    if (!adaNilai) return alert('Belum ada nilai untuk rapor ini, jadi belum bisa diajukan.');
+    // Gambar ulang lembar sesuai pilihan agar yang diajukan bukan dokumen lain yang sedang dilihat.
+    wls_renderPratinjauRapor();
+    var html = document.getElementById('pdk-lembar-rapor').innerHTML.replace(/(Kepala Madrasah,)<br><br><br>/, '$1<div class="slot-ttd-stempel-kamad" style="min-height:66px;"></div>');
+    var btn = document.getElementById('wls-btn-ajukan-ttd-rapor');
+    var selesai = function() { btn.disabled = false; btn.innerText = 'Ajukan TTD Kamad (Rapor Ini)'; };
+    var gagal = function(err) { selesai(); alert('Pengajuan gagal: ' + ((err && err.message) || 'coba lagi.')); };
+    btn.disabled = true;
+    btn.innerText = 'Mengirim...';
+    elrRun().withSuccessHandler(function(cek) {
+      var sebelumnya = ((cek && cek.daftar) || []).filter(function(r) { return r.judul === info.judul; })[0];
+      if (sebelumnya && !confirm('Rapor ini sudah pernah diajukan (' + (sebelumnya.status === 'MENUNGGU_TTD_KAMAD' ? 'masih menunggu' : 'sudah diproses') + '). Ajukan lagi?')) return selesai();
+      elrRun().withSuccessHandler(function(res) {
+        selesai();
+        alert(res.message);
+        wls_muatDaftarRaporTtd();
+      }).withFailureHandler(gagal).ajukanPermohonanTtdKamad(GLOBAL_SCH_ID, {
+        jenisDokumen: info.jenis,
+        pemohon: (pdk_getUserLogin() && pdk_getUserLogin().nama) || 'Wali Kelas',
+        mapelKelas: info.kelas,
+        judulDokumen: info.judul,
+        kontenHtml: html
+      });
+    }).withFailureHandler(gagal).walasGetRaporTtd(GLOBAL_SCH_ID, info.kelas);
+  }
+
+  function wls_muatDaftarRaporTtd() {
+    var box = document.getElementById('wls-daftar-rapor-ttd');
+    box.classList.remove('hidden');
+    box.innerHTML = 'Memuat status pengajuan...';
+    var kelas = wls_infoRaporTerpilih_().kelas;
+    elrRun().withSuccessHandler(function(res) {
+      wls_daftarRaporTtd = (res && res.daftar) || [];
+      if (!wls_daftarRaporTtd.length) {
+        box.innerHTML = 'Belum ada pengajuan TTD rapor untuk kelas ini.';
+        return;
+      }
+      box.innerHTML = wls_daftarRaporTtd.map(function(r, i) {
+        var sah = /DISETUJUI|TERVERIFIKASI|SAH/.test(r.status);
+        var label = sah ? 'Disahkan Kamad' : (r.status === 'MENUNGGU_TTD_KAMAD' ? 'Menunggu TTD Kamad' : r.status);
+        return '<div class="flex justify-between items-center gap-2 border-b py-1"><span><b>' + r.judul + '</b><br><span class="text-[10px]">' + r.tanggal + ' &bull; ' + label + '</span></span>' +
+          '<button type="button" onclick="wls_lihatRaporTtd(' + i + ')" class="px-2.5 py-1 rounded-xl bg-emerald-600 text-white font-bold text-[11px]">Lihat</button></div>';
+      }).join('');
+    }).withFailureHandler(function() {
+      box.innerHTML = 'Status gagal dimuat. Tekan tombolnya sekali lagi.';
+    }).walasGetRaporTtd(GLOBAL_SCH_ID, kelas);
+  }
+
+  function wls_lihatRaporTtd(i) {
+    var r = wls_daftarRaporTtd[i];
+    if (!r) return;
+    var lembar = document.getElementById('pdk-lembar-rapor');
+    lembar.innerHTML = '<div style="padding:24px;text-align:center;">Membuka dokumen...</div>';
+    elrRun().withSuccessHandler(function(res) {
+      lembar.innerHTML = (res && res.status === 'success') ? res.html : ((res && res.message) || 'Dokumen tidak dapat dibuka.');
+      document.getElementById('wls-daftar-rapor-ttd').classList.add('hidden');
+    }).withFailureHandler(function() {
+      lembar.innerHTML = 'Dokumen gagal dibuka. Coba lagi.';
+    }).walasGetKontenRaporTtd(GLOBAL_SCH_ID, wls_infoRaporTerpilih_().kelas, r.id);
+  }
+
+  function wls_kirimNilaiRaporKeDashboardSiswa() {
+    var terpilih = Array.from(document.querySelectorAll('.wls-cek-kirim-rapor:checked')).map(function(c) { return c.value; });
+    if (!terpilih.length) return alert('Centang minimal satu periode rapor (ATS Ganjil, ATS Genap, ASAS Ganjil, atau ASAS Genap) terlebih dahulu!');
+    var raw = ((document.getElementById('wls-rpr-siswa') && document.getElementById('wls-rpr-siswa').value) || 'Peserta Didik||XI-1||-').split('||');
+    var klsAktif = raw[1] || wls_isLoginWaliKelasTerbatas_() || 'XI-1';
+    var uInfo = pdk_getUserLogin();
+    var walasNama = (uInfo && uInfo.nama) || 'Wali Kelas';
+    var btn = document.getElementById('wls-btn-kirim-rapor-siswa');
+    if (btn) btn.innerText = 'Mengirim Nilai Rapor ke Siswa...';
+    elrRun().withSuccessHandler(function(res) {
+      if (btn) btn.innerHTML = 'Kirim Nilai Rapor Terceklis ke Transkrip Nilai Siswa &rarr;';
+      alert(res.message);
+      wls_muatPeriodeTerbit_();
+    }).walasKirimNilaiRaporKeSiswa(GLOBAL_SCH_ID, {
+      kelas: klsAktif,
+      periodeList: terpilih,
+      waliKelas: walasNama
+    });
+  }
+
+  function wls_bukaRekapPelanggaranWalas() {
+    bukaModalById('kes-modal-poin-kelas');
+    elrMuatPemberitahuanPoin('kes-modal-poin-kelas');
+    var klsTerkunci = wls_isLoginWaliKelasTerbatas_();
+    var fb = (typeof INITIAL_FAST_BUNDLE !== 'undefined' && INITIAL_FAST_BUNDLE) || kes_masterData;
+    var renderBar = function(src) {
+      var klsList = (src && src.daftarKelas && src.daftarKelas.length) ? src.daftarKelas : ['X-1', 'X-2', 'X-3', 'XI-1', 'XI-2', 'XI-3', 'XII-1', 'XII-2', 'XII-3'];
+      var klsDef = klsTerkunci || wls_getKelasBinaanAktif(klsList);
+      var klsHtml = klsTerkunci
+        ? '<span class="px-3 py-1 bg-amber-100 rounded-xl font-bold">Kelas Binaan: ' + klsDef + '</span>'
+        : '<select id="kes-walas-sel-kelas" onchange="kes_pilihKelas(this.value)" class="p-1.5 border rounded-xl bg-amber-50 font-bold">' + klsList.map(function(k) { return '<option value="' + k + '" ' + (k === klsDef ? 'selected' : '') + '>Kelas ' + k + '</option>'; }).join('') + '</select>';
+      document.getElementById('kes-list-tombol-kelas').innerHTML = klsHtml + '<button type="button" onclick="cetakKartuPdf(\'kes-modal-poin-kelas\', \'Rekap_Pelanggaran_Dan_Alpa_Wali_Kelas\')" class="px-3 py-1 bg-rose-600 text-white rounded-xl font-bold text-[11px] ml-auto">Ekspor PDF</button>';
+      kes_pilihKelas(klsDef);
+    };
+    if (fb) renderBar(fb);
+    kes_muatMaster(function(res) {
+      kes_masterData = res;
+      renderBar(res);
+    });
+  }
+
+  function kes_pilihKelas(k) {
+    kes_kelasAktif = k;
+    var src = kes_masterData || (typeof INITIAL_FAST_BUNDLE !== 'undefined' && INITIAL_FAST_BUNDLE) || { daftarSiswa: [] };
+    var list = (src.daftarSiswa || []).filter(function(s) { return String(s.kelas || '').toLowerCase() === String(k).toLowerCase(); });
+    var tglHariIni = new Date().toLocaleDateString('id-ID');
+    document.getElementById('kes-thead-siswa').innerHTML =
+      '<tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border text-center">NISN</th><th class="p-2 border">Nama Siswa (' + k + ')</th><th class="p-2 border text-center bg-rose-50">Akumulasi Poin (s/d ' + tglHariIni + ')</th><th class="p-2 border text-center bg-amber-50">Alpa Piket</th><th class="p-2 border text-center bg-sky-50">Alpa Mapel</th><th class="p-2 border text-center bg-rose-100">Total Alpa</th><th class="p-2 border">Status Peringatan &amp; Tindak Lanjut</th></tr>';
+    document.getElementById('kes-tbody-siswa').innerHTML = list.map(function(s, i) {
+      var ak = (src.akumulasiPoin && src.akumulasiPoin[s.nama]) || { totalPoin: 0, tanggalTerakhir: '-' };
+      var al = (src.akumulasiAlpa && src.akumulasiAlpa[s.nama]) || { alpaPiket: 0, alpaMapel: 0, totalAlpa: 0 };
+      var stList = [];
+      if (ak.totalPoin >= 100) stList.push('DIKELUARKAN dari Sekolah (100 Poin)');
+      else if (ak.totalPoin >= 80) stList.push('Pemanggilan & TTD Tahap III (80 Poin)');
+      else if (ak.totalPoin >= 70) stList.push('Peringatan (70 Poin)');
+      else if (ak.totalPoin >= 30) stList.push('SP I Wali Kelas (30 Poin)');
+      if (al.totalAlpa >= 10) stList.push('Alpa >= 10x (Tahap III)');
+      else if (al.totalAlpa >= 7) stList.push('Alpa >= 7x (Tahap II)');
+      else if (al.totalAlpa >= 5) stList.push('Alpa >= 5x (Tahap I Walas)');
+      else if (al.totalAlpa >= 3) stList.push('Peringatan Alpa 3x');
+      var stFinal = stList.length ? stList.join(' | ') : 'Tertib';
+      return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-mono text-center">' + (s.nisn || '-') + '</td><td class="p-2 border font-bold">' + s.nama + '</td><td class="p-2 border text-center font-black text-rose-700 bg-rose-50/30">' + ak.totalPoin + ' Poin</td><td class="p-2 border text-center font-bold">' + al.alpaPiket + '</td><td class="p-2 border text-center font-bold">' + al.alpaMapel + '</td><td class="p-2 border text-center font-black text-amber-900 bg-rose-50/40">' + al.totalAlpa + 'x</td><td class="p-2 border font-semibold">' + stFinal + '</td></tr>';
+    }).join('') || '<tr><td colspan="8" class="p-4 text-center text-slate-400">Tidak ada data siswa pada kelas ' + k + '.</td></tr>';
+  }
+
+  function sp_initCanvasTtd(id) {
+    var c = document.getElementById(id);
+    if (!c || c.dataset.ready) return;
+    c.dataset.ready = "1";
+    var ctx = c.getContext('2d'), drawing = false;
+    ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.strokeStyle = '#0f172a';
+    function pos(e) { var r = c.getBoundingClientRect(), cx = e.touches ? e.touches[0].clientX : e.clientX, cy = e.touches ? e.touches[0].clientY : e.clientY; return { x: (cx - r.left) * (c.width / r.width), y: (cy - r.top) * (c.height / r.height) }; }
+    c.addEventListener('mousedown', function(e) { drawing = true; var p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    c.addEventListener('mousemove', function(e) { if (!drawing) return; var p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+    window.addEventListener('mouseup', function() { drawing = false; });
+    c.addEventListener('touchstart', function(e) { drawing = true; var p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); }, { passive: false });
+    c.addEventListener('touchmove', function(e) { if (!drawing) return; var p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); e.preventDefault(); }, { passive: false });
+    window.addEventListener('touchend', function() { drawing = false; });
+  }
+  function sp_clearCanvas(id) { var c = document.getElementById(id); if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height); }
+
+  // Klausul otomatis untuk batas poin; pilihan lain memakai klausul bawaan. Tetap bisa diedit sebelum disimpan.
+  function sp_isiKlausulSesuaiPemicu_(sel) {
+    var el = document.getElementById('sp-in-klausul');
+    if (!el) return;
+    var umum = '1. Saya berjanji tidak akan mengulangi pelanggaran tata tertib maupun ketidakhadiran tanpa keterangan (Alpa) di madrasah/sekolah.\n2. Saya bersedia menaati seluruh tata tertib peserta didik dan mengikuti pembinaan dari pihak madrasah/sekolah.\n';
+    var s = String(sel || '');
+    if (s.indexOf('>= 70 Poin') !== -1) el.value = umum + '3. Saya memahami ini PERINGATAN: bila poin mencapai 80, orang tua/wali dipanggil untuk menandatangani Perjanjian Tahap III; bila mencapai 100 poin, saya dikeluarkan dari sekolah.';
+    else if (s.indexOf('>= 80 Poin') !== -1 || s.indexOf('By-pass') !== -1) el.value = umum + '3. Saya dan orang tua/wali telah memenuhi pemanggilan sekolah dan menandatangani Perjanjian Tahap III. Bila poin pelanggaran saya mencapai 100, saya dikeluarkan dari sekolah.';
+    else if (s.indexOf('>= 100 Poin') !== -1) el.value = '1. Poin pelanggaran tata tertib saya telah mencapai 100.\n2. Sesuai tata tertib madrasah/sekolah, saya dikeluarkan dari sekolah.\n3. Saya dan orang tua/wali telah menerima penjelasan dari pihak madrasah/sekolah mengenai keputusan ini.';
+    else el.value = el.defaultValue;
+  }
+
+  function sp_terapkanPilihanPemicu() {
+    var sel = document.getElementById('sp-pilih-pemicu').value;
+    var elUraian = document.getElementById('sp-in-pelanggaran');
+    if (sel && sel !== 'MANUAL') elUraian.value = sel;
+    sp_isiKlausulSesuaiPemicu_(sel);
+    sp_renderPratinjauSurat();
+  }
+
+  function sp_bukaBuatSuratPerjanjian(t, isT3) {
+    bukaModalById('sp-modal-buat-perjanjian');
+    var tahapStr = String(t || 'Tahap I (Wali Kelas)');
+    var isTahap3 = !!isT3 || tahapStr.indexOf('Tahap III') !== -1;
+    var isTahap2 = !isTahap3 && tahapStr.indexOf('Tahap II') !== -1;
+
+    document.getElementById('sp-judul-modal').innerText = "Buat Surat Perjanjian — " + tahapStr;
+    document.getElementById('sp-tahap-aktif').value = tahapStr;
+    document.getElementById('sp-box-ajukan-kamad').classList.toggle('hidden', !isTahap3);
+
+    var uInfo = pdk_getUserLogin();
+    var namaLogin = (uInfo && uInfo.nama && uInfo.nama.indexOf('Pratinjau') === -1) ? uInfo.nama : '';
+    var isMadrasah = String(GLOBAL_PROFIL_SEKOLAH.namaSekolah || '').toUpperCase().match(/\b(MAN|MTS|MIN|MA|MADRASAH)\b/);
+    var sebutanKepala = isMadrasah ? 'Kepala Madrasah' : 'Kepala Sekolah';
+
+    var lblPej = document.getElementById('sp-lbl-pejabat-penanggung');
+    var lblKanvas = document.getElementById('sp-lbl-kanvas-pejabat');
+    var inPej = document.getElementById('sp-in-walas');
+    var lblKamadBox = document.getElementById('sp-lbl-info-ttd-kamad');
+    if (lblKamadBox) lblKamadBox.innerText = 'Pengesahan Tahap III Memerlukan TTD & Stempel ' + sebutanKepala + ':';
+
+    if (isTahap3) {
+      if (lblPej) lblPej.innerText = 'Wakil Kurikulum / Wakil Kesiswaan:';
+      if (lblKanvas) lblKanvas.innerText = '3. TTD Wakil Kurikulum / Kesiswaan';
+      if (inPej) inPej.value = namaLogin || 'Waka Kesiswaan / Waka Kurikulum';
+      if (document.getElementById('sp-pilih-pemicu')) {
+        document.getElementById('sp-pilih-pemicu').value = 'Akumulasi Poin Pelanggaran Tata Tertib Mencapai >= 80 Poin';
+        document.getElementById('sp-in-pelanggaran').value = 'Akumulasi Poin Pelanggaran Tata Tertib Mencapai >= 80 Poin';
+      }
+    } else if (isTahap2) {
+      if (lblPej) lblPej.innerText = 'Guru BK / Konselor:';
+      if (lblKanvas) lblKanvas.innerText = '3. Tanda Tangan Guru BK';
+      if (inPej) inPej.value = namaLogin || 'Guru BK / Konselor';
+      if (document.getElementById('sp-pilih-pemicu')) {
+        document.getElementById('sp-pilih-pemicu').value = 'Akumulasi Poin Pelanggaran Tata Tertib Mencapai >= 70 Poin';
+        document.getElementById('sp-in-pelanggaran').value = 'Akumulasi Poin Pelanggaran Tata Tertib Mencapai >= 70 Poin';
+      }
+    } else {
+      if (lblPej) lblPej.innerText = 'Wali Kelas Penanggung Jawab:';
+      if (lblKanvas) lblKanvas.innerText = '3. Tanda Tangan Wali Kelas';
+      if (inPej) inPej.value = namaLogin || 'Wali Kelas';
+      if (document.getElementById('sp-pilih-pemicu')) {
+        document.getElementById('sp-pilih-pemicu').value = 'Akumulasi Ketidakhadiran Tanpa Keterangan (Alpa) Mencapai >= 5 Kali';
+        document.getElementById('sp-in-pelanggaran').value = 'Akumulasi Ketidakhadiran Tanpa Keterangan (Alpa) Mencapai >= 5 Kali';
+      }
+    }
+
+    sp_isiKlausulSesuaiPemicu_(document.getElementById('sp-pilih-pemicu') ? document.getElementById('sp-pilih-pemicu').value : '');
+
+    ['sp-ttd-siswa', 'sp-ttd-ortu', 'sp-ttd-sekolah'].forEach(sp_initCanvasTtd);
+
+    var fb = (typeof INITIAL_FAST_BUNDLE !== 'undefined' && INITIAL_FAST_BUNDLE) || kes_masterData;
+    var terapkanDaftarSiswaSp = function(src) {
+      sp_cacheTemplate = src || { daftarSiswa: [] };
+      var klsTerkunci = wls_isLoginWaliKelasTerbatas_();
+      var klsDef = klsTerkunci || wls_getKelasBinaanAktif((src && src.daftarKelas) || ['XI-1']);
+      var allSiswa = (src && src.daftarSiswa) || [];
+      var filtered = (!isTahap2 && !isTahap3) ? allSiswa.filter(function(s) { return String(s.kelas || '').toLowerCase() === String(klsDef).toLowerCase(); }) : allSiswa;
+      if (!filtered.length) filtered = allSiswa;
+      sp_cacheTemplate.filteredSiswa = filtered;
+      document.getElementById('sp-in-siswa').innerHTML = filtered.map(function(s, i) {
+        return '<option value="' + i + '">' + s.nama + ' (Kelas ' + s.kelas + ')</option>';
+      }).join('');
+      sp_isiWaliKelasOtomatis();
+    };
+
+    if (fb && fb.daftarSiswa && fb.daftarSiswa.length) {
+      terapkanDaftarSiswaSp(fb);
+    }
+    elrRun().withSuccessHandler(function(res) {
+      if (res && res.daftarSiswa && res.daftarSiswa.length) {
+        terapkanDaftarSiswaSp(res);
+      }
+    }).getTemplatePelanggaranDanWaliKelas(GLOBAL_SCH_ID);
+  }
+
+  function sp_isiWaliKelasOtomatis() {
+    if (!sp_cacheTemplate) return;
+    var tahap = (document.getElementById('sp-tahap-aktif') && document.getElementById('sp-tahap-aktif').value) || 'Tahap I (Wali Kelas)';
+    var isTahap3 = tahap.indexOf('Tahap III') !== -1;
+    var isTahap2 = !isTahap3 && tahap.indexOf('Tahap II') !== -1;
+    var list = sp_cacheTemplate.filteredSiswa || sp_cacheTemplate.daftarSiswa || [];
+    var s = list[Number(document.getElementById('sp-in-siswa').value || 0)];
+    var uInfo = pdk_getUserLogin();
+    var namaLogin = (uInfo && uInfo.nama && uInfo.nama.indexOf('Pratinjau') === -1) ? uInfo.nama : '';
+    if (!isTahap2 && !isTahap3) {
+      var walasNama = (s && s.waliKelas && s.waliKelas !== '-') ? s.waliKelas : (namaLogin || 'Wali Kelas');
+      document.getElementById('sp-in-walas').value = walasNama;
+    }
+    sp_renderPratinjauSurat();
+  }
+
+  function sp_renderPratinjauSurat() {
+    var list = (sp_cacheTemplate && (sp_cacheTemplate.filteredSiswa || sp_cacheTemplate.daftarSiswa)) || [];
+    var s = list[Number((document.getElementById('sp-in-siswa') && document.getElementById('sp-in-siswa').value) || 0)] || { nama: 'Peserta Didik', kelas: 'XI-1', nisn: '-', waliKelas: 'Wali Kelas' };
+    var ortu = (document.getElementById('sp-in-ortu') && document.getElementById('sp-in-ortu').value.trim()) || '........................................';
+    var alamatOrtu = (document.getElementById('sp-in-alamat-ortu') && document.getElementById('sp-in-alamat-ortu').value.trim()) || '........................................';
+    var pejabatNama = (document.getElementById('sp-in-walas') && document.getElementById('sp-in-walas').value.trim()) || 'Wali Kelas';
+    var tahap = (document.getElementById('sp-tahap-aktif') && document.getElementById('sp-tahap-aktif').value) || 'Tahap I (Wali Kelas)';
+    var isTahap3 = tahap.indexOf('Tahap III') !== -1;
+    var isTahap2 = !isTahap3 && tahap.indexOf('Tahap II') !== -1;
+    var pelanggaran = (document.getElementById('sp-in-pelanggaran') && document.getElementById('sp-in-pelanggaran').value.trim()) || '-';
+    var klausul = ((document.getElementById('sp-in-klausul') && document.getElementById('sp-in-klausul').value) || '').replace(/\n/g, '<br>');
+    var tglSurat = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+
+    var isMadrasah = String(GLOBAL_PROFIL_SEKOLAH.namaSekolah || '').toUpperCase().match(/\b(MAN|MTS|MIN|MA|MADRASAH)\b/);
+    var sebutanKepala = isMadrasah ? 'Kepala Madrasah' : 'Kepala Sekolah';
+
+    var jabatanKanan = isTahap3 ? 'Wakil Kurikulum / Wakil Kesiswaan,' : (isTahap2 ? 'Guru Bimbingan dan Konseling (BK),' : ('Wali Kelas ' + s.kelas + ','));
+    var saksiTeks = isTahap3 ? 'Orang Tua/Wali, Wakil Kepala, serta ' + sebutanKepala : (isTahap2 ? 'Orang Tua/Wali serta Guru BK' : 'Orang Tua/Wali serta Wali Kelas');
+
+    var imgSiswa = '', imgOrtu = '', imgSekolah = '';
+    try { imgSiswa = document.getElementById('sp-ttd-siswa').toDataURL(); } catch (e1) {}
+    try { imgOrtu = document.getElementById('sp-ttd-ortu').toDataURL(); } catch (e2) {}
+    try { imgSekolah = document.getElementById('sp-ttd-sekolah').toDataURL(); } catch (e3) {}
+
+    var blokMengetahuiKepala = isTahap3
+      ? '<div style="margin-top:18px;text-align:center;">' +
+          'Mengetahui &amp; Menyetujui,<br>' + sebutanKepala + ',<br>' +
+          '<div id="sp-slot-ttd-stempel-kamad" style="min-height:64px;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:9.5pt;font-style:italic;">[Menunggu Persetujuan TTD &amp; Stempel ' + sebutanKepala + ']</div>' +
+          '<b>' + GLOBAL_PROFIL_SEKOLAH.namaKamad + '</b><br>NIP. ' + GLOBAL_PROFIL_SEKOLAH.nipKamad +
+        '</div>'
+      : '';
+
+    var boxCetak = document.getElementById('sp-area-cetak-resmi');
+    if (!boxCetak) return;
+    boxCetak.innerHTML =
+      '<div style="font-family:Arial,sans-serif;font-size:11pt;line-height:1.45;color:#0f172a;">' +
+        '<div style="text-align:center;border-bottom:3px double #0f172a;padding-bottom:8px;margin-bottom:12px;">' +
+          '<div style="font-weight:bold;font-size:13pt;text-transform:uppercase;">' + GLOBAL_PROFIL_SEKOLAH.namaSekolah + '</div>' +
+          '<div style="font-size:9.5pt;">' + GLOBAL_PROFIL_SEKOLAH.kota + ' &bull; NPSN: ' + GLOBAL_PROFIL_SEKOLAH.npsn + ' &bull; Tahun Ajaran ' + GLOBAL_PROFIL_SEKOLAH.tahunAjaranAktif + '</div>' +
+        '</div>' +
+        '<h4 style="text-align:center;margin:0 0 10px 0;text-decoration:underline;text-transform:uppercase;">SURAT PERJANJIAN PESERTA DIDIK (' + tahap.toUpperCase() + ')</h4>' +
+        '<p>Yang bertanda tangan di bawah ini:</p>' +
+        '<table style="width:100%;margin-bottom:8px;">' +
+          '<tr><td style="width:170px;">Nama Peserta Didik</td><td>: <b>' + s.nama + '</b></td></tr>' +
+          '<tr><td>Kelas / NISN</td><td>: <b>' + s.kelas + '</b> / ' + (s.nisn || '-') + '</td></tr>' +
+          '<tr><td>Nama Orang Tua / Wali</td><td>: <b>' + ortu + '</b></td></tr>' +
+          '<tr><td>Pekerjaan / Alamat</td><td>: ' + alamatOrtu + '</td></tr>' +
+          '<tr><td>Perihal / Pemicu</td><td>: <b>' + pelanggaran + '</b></td></tr>' +
+        '</table>' +
+        '<p>Dengan ini menyatakan komitmen dan perjanjian sebagai berikut:</p>' +
+        '<div style="padding-left:8px;margin-bottom:12px;">' + klausul + '</div>' +
+        '<p>Demikian surat perjanjian ini dibuat dengan penuh kesadaran dan disaksikan oleh ' + saksiTeks + ' untuk dipergunakan sebagaimana mestinya.</p>' +
+        '<table style="width:100%;margin-top:18px;text-align:center;">' +
+          '<tr>' +
+            '<td style="width:33%;">Orang Tua / Wali,<br>' + (imgOrtu ? '<img src="' + imgOrtu + '" style="height:50px;margin:4px auto;">' : '<br><br>') + '<b>(' + ortu + ')</b></td>' +
+            '<td style="width:33%;">Peserta Didik,<br>' + (imgSiswa ? '<img src="' + imgSiswa + '" style="height:50px;margin:4px auto;">' : '<br><br>') + '<b>(' + s.nama + ')</b></td>' +
+            '<td style="width:34%;">' + GLOBAL_PROFIL_SEKOLAH.kota + ', ' + tglSurat + '<br>' + jabatanKanan + '<br>' + (imgSekolah ? '<img src="' + imgSekolah + '" style="height:50px;margin:4px auto;">' : '<br><br>') + '<b>' + pejabatNama + '</b></td>' +
+          '</tr>' +
+        '</table>' +
+        blokMengetahuiKepala +
+      '</div>';
+  }
+
+  function sp_ajukanTtdKamadTahap3() {
+    sp_renderPratinjauSurat();
+    var list = (sp_cacheTemplate && (sp_cacheTemplate.filteredSiswa || sp_cacheTemplate.daftarSiswa)) || [];
+    var s = list[Number(document.getElementById('sp-in-siswa').value || 0)] || { nama: 'Peserta Didik', kelas: 'XI-1' };
+    var pemohonNama = document.getElementById('sp-in-walas').value || 'Wakil Kepala';
+    var uraian = document.getElementById('sp-in-pelanggaran').value.trim();
+    var htmlSurat = document.getElementById('sp-area-cetak-resmi').innerHTML;
+    elrRun().withSuccessHandler(function(res) {
+      alert(res.message);
+    }).ajukanPermohonanTtdKamad(GLOBAL_SCH_ID, {
+      jenisDokumen: 'Surat Perjanjian Tahap III',
+      pemohon: pemohonNama,
+      mapelKelas: s.nama + ' (' + s.kelas + ')',
+      judulDokumen: 'Surat Perjanjian Tahap III — ' + s.nama + ' (' + uraian + ')',
+      kontenHtml: htmlSurat
+    });
+  }
+
+  function sp_generateSimpanDanPdf() {
+    sp_renderPratinjauSurat();
+    var list = (sp_cacheTemplate && (sp_cacheTemplate.filteredSiswa || sp_cacheTemplate.daftarSiswa)) || [];
+    var s = list[Number(document.getElementById('sp-in-siswa').value || 0)] || { nama: 'Peserta Didik', kelas: 'XI-1', waliKelas: 'Wali Kelas' };
+    var uraian = document.getElementById('sp-in-pelanggaran').value.trim();
+    if (!uraian) return alert("Pilih pelanggaran pemicu atau ketik uraian!");
+    var tahapAktif = document.getElementById('sp-tahap-aktif').value;
+    var htmlSurat = document.getElementById('sp-area-cetak-resmi').innerHTML;
+    elrRun().withSuccessHandler(function(res) {
+      alert(res.message);
+      cetakKartuPdf('sp-area-cetak-resmi', 'Surat_Perjanjian_' + s.nama);
+    }).simpanDanArsipkanSuratPerjanjian(GLOBAL_SCH_ID, {
+      tahap: tahapAktif,
+      namaSiswa: s.nama,
+      kelas: s.kelas,
+      waliKelas: document.getElementById('sp-in-walas').value || s.waliKelas,
+      jenisPelanggaran: uraian,
+      kontenHtml: htmlSurat
+    });
+  }
+
+  function wls_bukaInputSertifikatWalas() {
+    wls_kategoriSertifikatAktif = 'SEMUA';
+    bukaModalById('wls-modal-sertifikat');
+    document.getElementById('wls-box-form-sertifikat').classList.remove('hidden');
+    kes_muatMaster(function(res) {
+      var klsDef = wls_getKelasBinaanAktif(res.daftarKelas || ['XI-A']), list = (res.daftarSiswa || []).filter(function(s) { return s.kelas.toLowerCase() === klsDef.toLowerCase(); });
+      document.getElementById('wls-srt-siswa').innerHTML = list.map(function(s) { return '<option value="' + s.nama + '||' + s.kelas + '">' + s.nama + ' (' + s.kelas + ')</option>'; }).join('');
+    });
+    wls_muatDaftarSertifikat('SEMUA', false);
+  }
+
+  function wls_simpanSertifikatWalas() {
+    var raw = (document.getElementById('wls-srt-siswa').value || 'Ahmad Fauzi||XI-A').split('||');
+    elrRun().withSuccessHandler(function(res) {
+      alert(res.message);
+      wls_muatDaftarSertifikat('SEMUA', false);
+    }).ajukanSertifikatPrestasi(GLOBAL_SCH_ID, {
+      namaSiswa: raw[0],
+      kelas: raw[1],
+      kategori: document.getElementById('wls-srt-kategori').value,
+      tingkat: document.getElementById('wls-srt-tingkat').value,
+      juara: document.getElementById('wls-srt-juara').value.trim() || 'Juara 1',
+      tentangLomba: document.getElementById('wls-srt-tentang').value.trim() || 'Lomba',
+      penyelenggara: document.getElementById('wls-srt-penyelenggara').value.trim() || '-',
+      linkGDrive: document.getElementById('wls-srt-link').value.trim()
+    });
+  }
+
+  function wls_muatDaftarSertifikat(kat, modeVer) {
+    elrRun().withSuccessHandler(function(list) {
+      document.getElementById('wls-tbody-sertifikat').innerHTML = (list || []).filter(function(s) { return kat === 'SEMUA' || s.kategori === kat; }).map(function(s, i) {
+        return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-bold">' + s.namaSiswa + '</td><td class="p-2 border text-center">' + s.kelas + '</td><td class="p-2 border">' + s.kategori + ' - ' + s.juara + '</td><td class="p-2 border">' + s.penyelenggara + '</td><td class="p-2 border">' + (/^https?:\/\//i.test(s.url) ? '<a href="' + s.url + '" target="_blank" class="text-blue-700 underline">' + (s.tentang || 'Buka berkas') + '</a>' : (s.tentang || '-') + ' (tanpa berkas)') + '</td><td class="p-2 border text-center">' + (s.status === 'TERVERIFIKASI_SAH' ? 'SAH' : 'Menunggu') + '</td></tr>';
+      }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada sertifikat.</td></tr>';
+    }).getDaftarSertifikatPrestasi(GLOBAL_SCH_ID);
+  }
+
+  function wls_bukaNotifikasiWalas() {
+    bukaModalById('wls-modal-notifikasi');
+    wls_pilihTabNotif(1);
+    kes_muatMaster(function(res) {
+      var klsDef = wls_getKelasBinaanAktif(res.daftarKelas || ['XI-A']), list = (res.daftarSiswa || []).filter(function(s) { return s.kelas.toLowerCase() === klsDef.toLowerCase(); });
+      document.getElementById('wls-pgl-siswa').innerHTML = list.map(function(s) { return '<option value="' + s.nama + '||' + s.kelas + '">' + s.nama + ' (' + s.kelas + ')</option>'; }).join('');
+    });
+    wls_muatKotakMasukNotif();
+  }
+
+  function wls_pilihTabNotif(tab) {
+    document.getElementById('wls-ntf-panel-1').classList.toggle('hidden', tab !== 1);
+    document.getElementById('wls-ntf-panel-2').classList.toggle('hidden', tab !== 2);
+    if (tab === 2) wls_muatKotakMasukNotif();
+  }
+
+  function wls_kirimSuratPanggilanWalas() {
+    var raw = (document.getElementById('wls-pgl-siswa').value || 'Ahmad Fauzi||XI-A').split('||');
+    elrRun().withSuccessHandler(function(res) {
+      alert(res.message);
+      wls_pilihTabNotif(2);
+    }).walasSimpanDanKirimPanggilan(GLOBAL_SCH_ID, {
+      namaSiswa: raw[0],
+      kelas: raw[1],
+      perihal: document.getElementById('wls-pgl-perihal').value,
+      isiPesan: document.getElementById('wls-pgl-isi').value
+    });
+  }
+
+  function wls_muatKotakMasukNotif() {
+    elrRun().withSuccessHandler(function(res) {
+      var semua = (res.otomatis || []).concat(res.manual || []);
+      document.getElementById('wls-list-notifikasi-lengkap').innerHTML = semua.map(function(n) {
+        return '<div class="p-3 bg-slate-50 border rounded-xl"><b>' + n.judul + '</b> &bull; ' + n.tanggal + '<p>' + n.pesan + '</p>' + (String(n.id).indexOf('PGL-') === 0 ? '<p class="font-black text-emerald-700">Status balasan: ' + elrAman_(n.status) + '</p>' : '') + '</div>';
+      }).join('') || '<p class="text-center text-slate-400 py-4">Belum ada notifikasi.</p>';
+    }).mapelGetDanKirimNotifikasi(GLOBAL_SCH_ID, 'BACA', {});
+  }
+
+  function chat_bukaPercakapanGuru(r) {
+    bukaModalById('chat-modal-percakapan-guru');
+    var uInfo = pdk_getUserLogin();
+    document.getElementById('chat-in-pengirim').value = (uInfo && uInfo.nama) ? (uInfo.nama + ' (' + r + ')') : r;
+    var fastGuru = (typeof INITIAL_FAST_BUNDLE !== 'undefined' && INITIAL_FAST_BUNDLE && INITIAL_FAST_BUNDLE.daftarGuru) || [];
+    if (fastGuru.length > 0) {
+      chat_daftarGuruCache = fastGuru;
+      chat_renderCeklisGuru(chat_daftarGuruCache);
+    }
+    pkt_muatCacheAdmin(function(res) {
+      if (res && res.daftarGuru && res.daftarGuru.length > 0) {
+        chat_daftarGuruCache = res.daftarGuru;
+        chat_renderCeklisGuru(chat_daftarGuruCache);
+      }
+    });
+    elrRun().withSuccessHandler(function(res) {
+      document.getElementById('chat-feed-pesan').innerHTML = ((res && res.data) || []).map(function(m) {
+        return '<div class="p-2.5 bg-slate-50 border rounded-xl"><b>' + m.pengirim + ' &rarr; ' + m.daftarPenerima + '</b> (' + m.waktu + ')<p>' + m.isiPesan + '</p></div>';
+      }).join('') || '<p class="text-center text-slate-400 py-4">Belum ada percakapan.</p>';
+    }).percakapanGuruKirimDanBaca(GLOBAL_SCH_ID, 'BACA', {});
+  }
+
+  function chat_renderCeklisGuru(list) {
+    document.getElementById('chat-list-ceklis-guru').innerHTML = (list || []).map(function(g) {
+      return '<label class="flex items-center space-x-1.5 p-1 border rounded text-[10px]"><input type="checkbox" class="chat-cek-penerima" value="' + g.nama + '"><span class="truncate">' + g.nama + '</span></label>';
+    }).join('');
+  }
+
+  function chat_filterDaftarGuru() {
+    var q = (document.getElementById('chat-cari-nama-guru').value || '').toLowerCase();
+    chat_renderCeklisGuru(chat_daftarGuruCache.filter(function(g) { return g.nama.toLowerCase().indexOf(q) !== -1; }));
+  }
+
+  function chat_togglePilihGuru() {
+    document.getElementById('chat-box-pilih-guru').classList.toggle('hidden', document.getElementById('chat-in-mode-penerima').value !== 'GURU_TERTENTU');
+  }
+
+  function chat_kirimPesan() {
+    var mode = document.getElementById('chat-in-mode-penerima').value;
+    var dp = mode === 'SEMUA_GURU' ? 'Semua Guru' : Array.from(document.querySelectorAll('.chat-cek-penerima:checked')).map(function(c) { return c.value; }).join(', ');
+    var isi = document.getElementById('chat-in-isi').value.trim();
+    if (!isi) return alert("Ketik pesan!");
+    elrRun().withSuccessHandler(function(res) {
+      alert(res.message);
+      document.getElementById('chat-in-isi').value = '';
+      chat_bukaPercakapanGuru(document.getElementById('chat-in-pengirim').value);
+    }).percakapanGuruKirimDanBaca(GLOBAL_SCH_ID, 'KIRIM', {
+      pengirim: document.getElementById('chat-in-pengirim').value,
+      penerimaMode: mode,
+      daftarPenerima: dp,
+      isiPesan: isi
+    });
+  }
+
+  function bk_bukaLaporanKonselingLintasRole(j) {
+    bukaModalById('bk-modal-laporan-lintas');
+    document.getElementById('bk-lintas-judul').innerText = j;
+    elrRun().withSuccessHandler(function(list) {
+      document.getElementById('bk-tbody-lintas').innerHTML = (list || []).map(function(l, idx) {
+        return '<tr class="hover:bg-slate-50">' +
+               '<td class="p-2 border text-center">' + (idx + 1) + '</td>' +
+               '<td class="p-2 border font-mono text-[10px]">' + l.hariTanggal + '</td>' +
+               '<td class="p-2 border font-bold">' + l.namaSiswa + '</td>' +
+               '<td class="p-2 border text-center font-bold">' + l.kelas + '</td>' +
+               '<td class="p-2 border font-bold text-purple-900">' + l.jenisKonsultasi + '</td>' +
+               '<td class="p-2 border">' + l.tindakLanjut + '</td>' +
+               '<td class="p-2 border">' + l.kalimatLaporan + '</td></tr>';
+      }).join('') || '<tr><td colspan="7" class="p-5 text-center text-slate-400 italic">Belum ada laporan layanan konseling maupun bimbingan klasikal dari Guru BK.</td></tr>';
+    }).getLaporanKonselingLintasRole(GLOBAL_SCH_ID);
+  }
+
+  function wls_isLoginWaliKelasTerbatas_() {
+    var uInfo = pdk_getUserLogin();
+    if (!uInfo || uInfo.role !== 'Wali Kelas') return '';
+    if (String(uInfo.username || '').indexOf('pratinjau') !== -1) return '';   // pratinjau: bebas memilih kelas (kelas awal tetap kelas contoh)
+    var tgs = String(uInfo.tugas || '').trim();
+    if (!tgs || tgs.toLowerCase() === 'wali kelas' || tgs.toLowerCase().indexOf('pratinjau') !== -1) return '';
+    var m = tgs.match(/\b(X|XI|XII)-[0-9A-Za-z]+\b/i);
+    return m ? m[0].toUpperCase() : '';
+  }
+
+  function pdk_bukaDirektoriSiswa(j) {
+    bukaModalById('pdk-modal-dinamis-role');
+    document.getElementById('pdk-dinamis-judul').innerText = j;
+    var thDir = document.getElementById('pdk-thead-dir');
+    if (thDir) thDir.innerHTML = '<tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Nama Lengkap Siswa</th><th class="p-2 border text-center">Kelas</th><th class="p-2 border text-center">NISN</th><th class="p-2 border text-center">NIS</th><th class="p-2 border">Wali Kelas</th></tr>';
+    var klsTerkunci = wls_isLoginWaliKelasTerbatas_();
+    var selK = document.getElementById('pdk-dir-filter-kelas');
+    if (selK) selK.classList.remove('hidden');
+
+    if (!kes_masterData && typeof INITIAL_FAST_BUNDLE !== 'undefined' && INITIAL_FAST_BUNDLE && INITIAL_FAST_BUNDLE.daftarSiswa) {
+      kes_masterData = INITIAL_FAST_BUNDLE;
+    }
+
+    var applyList = function(res) {
+      var klsSemua = (res && res.daftarKelas && res.daftarKelas.length) ? res.daftarKelas : ['X-1', 'X-2', 'X-3', 'XI-1', 'XI-2', 'XI-3', 'XII-1', 'XII-2', 'XII-3'];
+      if (klsTerkunci) {
+        selK.innerHTML = '<option value="' + klsTerkunci + '" selected>Kelas Binaan: ' + klsTerkunci + '</option>';
+        selK.disabled = true;
+      } else {
+        selK.disabled = false;
+        selK.innerHTML = klsSemua.map(function(k) { return '<option value="' + k + '">Kelas ' + k + '</option>'; }).join('');
+      }
+      pdk_renderDirektoriSiswaFilter();
+    };
+
+    if (kes_masterData) {
+      applyList(kes_masterData);
+    } else {
+      document.getElementById('pdk-tbody-dir').innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">Memuat data siswa...</td></tr>';
+      if (typeof pastikanFastBundleDimuat_ === 'function') {
+        pastikanFastBundleDimuat_(function(fb) { kes_masterData = fb; applyList(fb); });
+      }
+      kes_muatMaster(applyList);
+    }
+  }
+
+  function pdk_renderDirektoriSiswaFilter() {
+    if (!kes_masterData) return;
+    var klsTerkunci = wls_isLoginWaliKelasTerbatas_();
+    var k = klsTerkunci || (document.getElementById('pdk-dir-filter-kelas') && document.getElementById('pdk-dir-filter-kelas').value) || 'X-1';
+    var list = (kes_masterData.daftarSiswa || []).filter(function(s) { return String(s.kelas || '').toLowerCase() === String(k).toLowerCase(); });
+    document.getElementById('pdk-tbody-dir').innerHTML = list.map(function(s, i) {
+      return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-bold">' + s.nama + '</td><td class="p-2 border text-center font-black text-blue-900">' + s.kelas + '</td><td class="p-2 border font-mono text-center">' + (s.nisn || '-') + '</td><td class="p-2 border font-mono text-center">' + (s.nis || '-') + '</td><td class="p-2 border">' + (s.waliKelas || '-') + '</td></tr>';
+    }).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">Tidak ada data siswa pada kelas ' + k + '.</td></tr>';
+  }
+  function bk_bukaModalBimbinganKlasikal() { bukaModalById('bk-modal-klasikal'); document.getElementById('bk-kls-haritgl').value = bk_formatTanggalHariIni(); pkt_muatCacheAdmin(function(res) { document.getElementById('bk-kls-kelas').innerHTML = (res.daftarKelas || []).map(function(k) { return '<option value="' + k + '">' + k + '</option>'; }).join(''); bk_muatTopikSesuaiJenjang(); }); }
+  function bk_muatTopikSesuaiJenjang() { var jKey = (JENJANG_SEKOLAH_AKTIF === 'SMP') ? 'SMP' : 'SMA', b = document.getElementById('bk-kls-bidang').value, list = (BANK_TOPIK_KLASIKAL[jKey] && BANK_TOPIK_KLASIKAL[jKey][b]) || []; document.getElementById('bk-kls-topik').innerHTML = list.map(function(t) { return '<option value="' + t + '">' + t + '</option>'; }).join(''); }
+  function bk_simpanBimbinganKlasikal() { elrRun().withSuccessHandler(function(res) { alert(res.message); }).bkSimpanBimbinganKlasikal(GLOBAL_SCH_ID, { hariTanggal: document.getElementById('bk-kls-haritgl').value, kelas: document.getElementById('bk-kls-kelas').value, bidangLayanan: document.getElementById('bk-kls-bidang').value, topikMateri: document.getElementById('bk-kls-topik').value, jumlahHadir: document.getElementById('bk-kls-hadir').value, tindakLanjut: document.getElementById('bk-kls-tindak').value }); }
+  function bk_bukaModalPerangkatRplBk() { bukaModalById('bk-modal-rpl-f4'); }
+  function bk_generateRplF4() { document.getElementById('bk-rpl-hasil-f4').innerHTML = '<h3>RPL BK F4 — ' + GLOBAL_PROFIL_SEKOLAH.namaSekolah + '</h3>'; }
+  function bk_bukaModalBrankas() { bukaModalById('pdk-modal-bk-pin'); }
+  function pdk_bukaBrankasBk() { if (document.getElementById('pdk-bk-pin').value !== '123456') return alert("PIN Salah!"); document.getElementById('pdk-bk-lock-box').classList.add('hidden'); document.getElementById('pdk-bk-catatan-box').classList.remove('hidden'); }
+  function bk_formatTanggalHariIni() { var hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][new Date().getDay()]; return hari + ', ' + new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }); }
+</script>
