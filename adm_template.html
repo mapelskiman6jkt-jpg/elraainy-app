@@ -1,0 +1,25 @@
+<div id="adm-modal-template" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5">
+  <div class="bg-white rounded-3xl p-5 max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2"><h3 class="font-black text-sm text-rose-950">5. Template Dokumen Resmi, Surat Panggilan &amp; Buku Rapor PDF</h3><button type="button" onclick="adm_tutupModalId('adm-modal-template')" class="text-2xl font-bold text-slate-400">&times;</button></div>
+    <div class="flex-1 overflow-y-auto space-y-3 pr-1">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="p-3 bg-rose-50 border rounded-2xl space-y-1.5"><b>Template Rapor (ATS/ASAS Ganjil &amp; Genap):</b><select id="tpl-jenis" class="w-full p-2 border rounded-xl bg-white font-bold"><option>Rapor ATS Ganjil</option><option>Rapor ATS Genap</option><option>Rapor ASAS Ganjil</option><option>Rapor ASAS Genap</option><option>Surat Pemanggilan Poin Pelanggaran</option><option>Surat Perjanjian Tahap I / II / III</option></select></div>
+        <div class="p-3 bg-amber-50 border rounded-2xl space-y-1.5"><b>Kop Surat / Header Resmi Lembaga:</b><input type="text" id="tpl-kop" value="KEMENTERIAN AGAMA RI - <?= profilSekolah.namaSekolah ?>" class="w-full p-2 border rounded-xl bg-white font-bold"></div>
+      </div>
+      <textarea id="tpl-isi" rows="5" class="w-full p-2.5 border rounded-xl">Dengan ini disampaikan Laporan Hasil Belajar / Surat Pemanggilan Resmi Peserta Didik <?= profilSekolah.namaSekolah ?> Tahun Ajaran <?= profilSekolah.tahunAjaranAktif ?>. Batas Nilai Rapor Maksimal = 98 sesuai ketentuan sekolah.</textarea>
+      <button type="button" onclick="adm_simpanTemplateAction()" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-black rounded-xl">Simpan Template Dokumen Resmi</button>
+    </div>
+  </div>
+</div>
+<script>
+  function adm_simpanTemplateAction() {
+    google.script.run.withSuccessHandler(function(res) {
+      alert((res && res.message) || 'Template dokumen resmi tersimpan!');
+      adm_tutupModalId('adm-modal-template');
+    }).adminSimpanTemplateDokumen(GLOBAL_SCH_ID, {
+      jenis: document.getElementById('tpl-jenis').value,
+      kop: document.getElementById('tpl-kop').value,
+      isi: document.getElementById('tpl-isi').value
+    });
+  }
+</script>
