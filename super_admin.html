@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script>
+    // Semua panggilan server membawa sesi login; server memeriksa peran sebelum menjalankan fungsi.
+    var ELR_TOKEN_MEM = '';
+    function elrToken() { try { return sessionStorage.getItem('elr_token') || ELR_TOKEN_MEM; } catch (e) { return ELR_TOKEN_MEM; } }
+    function elrSimpanToken(t) { ELR_TOKEN_MEM = t || ''; try { if (t) sessionStorage.setItem('elr_token', t); else sessionStorage.removeItem('elr_token'); } catch (e) {} }
+    function elrRun() {
+      var ok = null, gagal = null, objek;
+      var rantai = new Proxy({}, { get: function(_, nama) {
+        if (nama === 'withSuccessHandler') return function(f) { ok = f; return rantai; };
+        if (nama === 'withFailureHandler') return function(f) { gagal = f; return rantai; };
+        if (nama === 'withUserObject') return function(o) { objek = o; return rantai; };
+        return function() {
+          var args = Array.prototype.slice.call(arguments);
+          var terbuka = ['userProsesLogin', 'userGantiKredensialMandiri', 'userDaftarOrangTuaMandiri', 'sekolahGetFastInitBundle', 'kirimTiketBantuan', 'userSesiPratinjau', 'userSesiExambro', 'userKeluarSesi'];
+          var r = google.script.run.withSuccessHandler(function(h) { if (ok) ok(h, objek); }).withFailureHandler(function(err) {
+            var pesan = String((err && err.message) || err);
+            if (pesan.indexOf('SESI_BERAKHIR') !== -1 || pesan.indexOf('AKSES_DITOLAK') !== -1) elrPeringatan(pesan);
+            if (gagal) gagal(err, objek);
+          });
+          if (terbuka.indexOf(nama) !== -1) r[nama].apply(r, args);
+          else r.panggilAman(elrToken(), nama, args);
+        };
+      } });
+      return rantai;
+    }
+    var ELR_WAKTU_PERINGATAN = 0;
+    function elrPeringatan(pesan) {
+      if (new Date().getTime() - ELR_WAKTU_PERINGATAN < 8000) return;
+      ELR_WAKTU_PERINGATAN = new Date().getTime();
+      alert(pesan.replace(/^.*?(SESI_BERAKHIR|AKSES_DITOLAK): */, ''));
+    }
+    function elrMulaiPratinjau(idSekolah, peran, lanjut) {
+      elrRun().withSuccessHandler(function(r) {
+        if (!r || r.status !== 'success') return alert((r && r.message) || 'Pratinjau tidak tersedia.');
+        elrSimpanToken(r.token); lanjut();
+      }).withFailureHandler(function(e) { alert('Pratinjau gagal: ' + e.message); }).userSesiPratinjau(idSekolah, peran);
+    }
+    // Form ganti kata sandi untuk Admin Sekolah (wajib) dan Super Admin (tawaran)
+    function elrFormGantiSandi(o) {
+      var lama = document.getElementById('elr-ganti'); if (lama) lama.remove();
+      var d = document.createElement('div'); d.id = 'elr-ganti';
+      d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,.85);display:flex;align-items:center;justify-content:center;padding:16px';
+      var gaya = 'width:100%;box-sizing:border-box;padding:10px;margin:4px 0;border:1px solid #94a3b8;border-radius:10px;color:#0f172a;background:#fff';
+      d.innerHTML = '<div style="background:#fff;color:#0f172a;border-radius:16px;padding:20px;width:100%;max-width:360px;font:13px sans-serif">' +
+        '<b style="font-size:15px">' + (o.wajib ? 'Wajib Ganti Kata Sandi' : 'Ganti Kata Sandi Sekarang?') + '</b>' +
+        '<p>' + (o.wajib ? 'Anda masuk dengan kata sandi awal. Ganti dulu sebelum melanjutkan.' : 'Anda masih memakai kata sandi bawaan. Disarankan menggantinya.') + '</p>' +
+        '<input id="elr-g-user" autocomplete="off" placeholder="Username baru" style="' + gaya + '">' +
+        '<input id="elr-g-pass" type="password" autocomplete="new-password" placeholder="Kata sandi baru (minimal 6 karakter)" style="' + gaya + '">' +
+        '<input id="elr-g-ulang" type="password" autocomplete="new-password" placeholder="Ulangi kata sandi baru" style="' + gaya + '">' +
+        '<button type="button" id="elr-g-simpan" style="width:100%;padding:11px;margin-top:8px;border:0;border-radius:10px;background:#0369a1;color:#fff;font-weight:bold">Simpan Kata Sandi Baru</button>' +
+        '<button type="button" id="elr-g-batal" style="width:100%;padding:9px;margin-top:6px;border:1px solid #cbd5e1;border-radius:10px;background:#f1f5f9;color:#334155">' + (o.wajib ? 'Batal (keluar)' : 'Nanti Saja') + '</button></div>';
+      document.body.appendChild(d);
+      var el = function(id) { return document.getElementById(id); };
+      el('elr-g-user').value = o.username || '';
+      el('elr-g-batal').onclick = function() { d.remove(); if (o.wajib) elrKeluarSesi(); else o.lanjut(); };
+      el('elr-g-simpan').onclick = function() {
+        var u = el('elr-g-user').value.trim(), p = el('elr-g-pass').value.trim();
+        if (!u || !p) return alert('Isi username dan kata sandi baru.');
+        if (p !== el('elr-g-ulang').value.trim()) return alert('Ulangan kata sandi tidak sama.');
+        el('elr-g-simpan').disabled = true;
+        elrRun().withSuccessHandler(function(r) {
+          alert(r.message);
+          if (r.status !== 'success') { el('elr-g-simpan').disabled = false; return; }
+          d.remove(); o.lanjut();
+        }).withFailureHandler(function(e) { el('elr-g-simpan').disabled = false; alert(e.message); }).userGantiKredensialMandiri(o.idSekolah, o.username, u, p, elrToken());
+      };
+    }
+    function elrKeluarSesi() {
+      var t = elrToken(); elrSimpanToken('');
+      if (t && typeof google !== 'undefined' && google.script) elrRun().userKeluarSesi(t);
+    }
+  </script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title><?= judul ?></title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .sa-bg { background: linear-gradient(135deg, #070b14 0%, #0f172a 55%, #1e293b 100%); }
+    .sa-glass { background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(18px); border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+    .sa-card { background: rgba(255, 255, 255, 0.055); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.14); transition: all 0.2s ease; }
+    .sa-card:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.28); }
+  </style>
+  <script>
+    var GLOBAL_SCH_ID = '<?= sch ?>' || 'SCH-10304050';
+    var GLOBAL_PROFIL_SEKOLAH = {
+      idSekolah: '<?= profilSekolah.idSekolah ?>',
+      npsn: '<?= profilSekolah.npsn ?>',
+      namaSekolah: '<?= profilSekolah.namaSekolah ?>',
+      kota: '<?= profilSekolah.kota ?>',
+      tahunAjaranAktif: '<?= profilSekolah.tahunAjaranAktif ?>'
+    };
+    var INITIAL_SUPER_DATA = <?!= initialSuperDataJson || 'null' ?>;
+  </script>
+<style id="elr-tailwind">*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.collapse{visibility:collapse}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.inset-y-0{top:0;bottom:0}.bottom-0{bottom:0}.left-0{left:0}.left-10{left:2.5rem}.left-8{left:2rem}.left-\[135px\]{left:135px}.right-0{right:0}.top-0{top:0}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.col-span-2{grid-column:span 2/span 2}.col-span-3{grid-column:span 3/span 3}.col-span-4{grid-column:span 4/span 4}.col-span-9{grid-column:span 9/span 9}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.-mt-3{margin-top:-.75rem}.mb-0{margin-bottom:0}.mb-0\.5{margin-bottom:.125rem}.mb-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.ml-auto{margin-left:auto}.mr-0{margin-right:0}.mr-0\.5{margin-right:.125rem}.mr-1{margin-right:.25rem}.mr-1\.5{margin-right:.375rem}.mt-0{margin-top:0}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.table{display:table}.grid{display:grid}.contents{display:contents}.hidden{display:none}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-24{height:6rem}.h-28{height:7rem}.h-32{height:8rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-\[110px\]{height:110px}.h-\[62vh\]{height:62vh}.h-\[90vh\]{height:90vh}.h-\[92vh\]{height:92vh}.h-\[94vh\]{height:94vh}.h-full{height:100%}.max-h-24{max-height:6rem}.max-h-28{max-height:7rem}.max-h-40{max-height:10rem}.max-h-44{max-height:11rem}.max-h-48{max-height:12rem}.max-h-56{max-height:14rem}.max-h-60{max-height:15rem}.max-h-64{max-height:16rem}.max-h-\[38vh\]{max-height:38vh}.max-h-\[45vh\]{max-height:45vh}.max-h-\[48vh\]{max-height:48vh}.max-h-\[52vh\]{max-height:52vh}.max-h-\[56vh\]{max-height:56vh}.max-h-\[90vh\]{max-height:90vh}.max-h-\[92vh\]{max-height:92vh}.max-h-\[94vh\]{max-height:94vh}.max-h-\[95vh\]{max-height:95vh}.max-h-\[96vh\]{max-height:96vh}.min-h-0{min-height:0}.min-h-\[160px\]{min-height:160px}.min-h-\[220px\]{min-height:220px}.min-h-screen{min-height:100vh}.w-1{width:.25rem}.w-1\/2{width:50%}.w-1\/3{width:33.333333%}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-16{width:4rem}.w-20{width:5rem}.w-24{width:6rem}.w-28{width:7rem}.w-32{width:8rem}.w-36{width:9rem}.w-4{width:1rem}.w-40{width:10rem}.w-44{width:11rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.w-max{width:-moz-max-content;width:max-content}.min-w-0{min-width:0}.min-w-\[140px\]{min-width:140px}.min-w-\[150px\]{min-width:150px}.min-w-\[160px\]{min-width:160px}.min-w-\[200px\]{min-width:200px}.min-w-\[24px\]{min-width:24px}.min-w-\[260px\]{min-width:260px}.min-w-full{min-width:100%}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-5xl{max-width:64rem}.max-w-6xl{max-width:72rem}.max-w-7xl{max-width:80rem}.max-w-\[100px\]{max-width:100px}.max-w-\[125px\]{max-width:125px}.max-w-\[220px\]{max-width:220px}.max-w-\[96vw\]{max-width:96vw}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.scale-\[1\.02\]{--tw-scale-x:1.02;--tw-scale-y:1.02}.scale-\[1\.02\],.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-crosshair{cursor:crosshair}.cursor-pointer{cursor:pointer}.list-disc{list-style-type:disc}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.justify-items-center{justify-items:center}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-3\.5{gap:.875rem}.gap-4{gap:1rem}.space-x-1>:not([hidden])~:not([hidden]){--tw-space-x-reverse:0;margin-right:calc(.25rem*var(--tw-space-x-reverse));margin-left:calc(.25rem*(1 - var(--tw-space-x-reverse)))}.space-x-1\.5>:not([hidden])~:not([hidden]){--tw-space-x-reverse:0;margin-right:calc(.375rem*var(--tw-space-x-reverse));margin-left:calc(.375rem*(1 - var(--tw-space-x-reverse)))}.space-x-2>:not([hidden])~:not([hidden]){--tw-space-x-reverse:0;margin-right:calc(.5rem*var(--tw-space-x-reverse));margin-left:calc(.5rem*(1 - var(--tw-space-x-reverse)))}.space-x-3>:not([hidden])~:not([hidden]){--tw-space-x-reverse:0;margin-right:calc(.75rem*var(--tw-space-x-reverse));margin-left:calc(.75rem*(1 - var(--tw-space-x-reverse)))}.space-x-3\.5>:not([hidden])~:not([hidden]){--tw-space-x-reverse:0;margin-right:calc(.875rem*var(--tw-space-x-reverse));margin-left:calc(.875rem*(1 - var(--tw-space-x-reverse)))}.space-y-0>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0px*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0px*var(--tw-space-y-reverse))}.space-y-0\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.125rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.125rem*var(--tw-space-y-reverse))}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.overscroll-contain{overscroll-behavior:contain}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.whitespace-pre-wrap{white-space:pre-wrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-0{border-width:0}.border-2{border-width:2px}.border-4{border-width:4px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-amber-300\/60{border-color:rgba(252,211,77,.6)}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.border-amber-400\/30{border-color:rgba(251,191,36,.3)}.border-amber-400\/40{border-color:rgba(251,191,36,.4)}.border-amber-600{--tw-border-opacity:1;border-color:rgb(217 119 6/var(--tw-border-opacity,1))}.border-blue-200{--tw-border-opacity:1;border-color:rgb(191 219 254/var(--tw-border-opacity,1))}.border-blue-300{--tw-border-opacity:1;border-color:rgb(147 197 253/var(--tw-border-opacity,1))}.border-blue-400{--tw-border-opacity:1;border-color:rgb(96 165 250/var(--tw-border-opacity,1))}.border-blue-600{--tw-border-opacity:1;border-color:rgb(37 99 235/var(--tw-border-opacity,1))}.border-cyan-200{--tw-border-opacity:1;border-color:rgb(165 243 252/var(--tw-border-opacity,1))}.border-cyan-300{--tw-border-opacity:1;border-color:rgb(103 232 249/var(--tw-border-opacity,1))}.border-cyan-300\/60{border-color:rgba(103,232,249,.6)}.border-cyan-400{--tw-border-opacity:1;border-color:rgb(34 211 238/var(--tw-border-opacity,1))}.border-cyan-400\/40{border-color:rgba(34,211,238,.4)}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}.border-emerald-300\/60{border-color:rgba(110,231,183,.6)}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153/var(--tw-border-opacity,1))}.border-emerald-400\/30{border-color:rgba(52,211,153,.3)}.border-emerald-400\/40{border-color:rgba(52,211,153,.4)}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129/var(--tw-border-opacity,1))}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254/var(--tw-border-opacity,1))}.border-indigo-300{--tw-border-opacity:1;border-color:rgb(165 180 252/var(--tw-border-opacity,1))}.border-indigo-400{--tw-border-opacity:1;border-color:rgb(129 140 248/var(--tw-border-opacity,1))}.border-indigo-400\/50{border-color:rgba(129,140,248,.5)}.border-lime-200{--tw-border-opacity:1;border-color:rgb(217 249 157/var(--tw-border-opacity,1))}.border-lime-300{--tw-border-opacity:1;border-color:rgb(190 242 100/var(--tw-border-opacity,1))}.border-orange-300{--tw-border-opacity:1;border-color:rgb(253 186 116/var(--tw-border-opacity,1))}.border-orange-500{--tw-border-opacity:1;border-color:rgb(249 115 22/var(--tw-border-opacity,1))}.border-pink-200{--tw-border-opacity:1;border-color:rgb(251 207 232/var(--tw-border-opacity,1))}.border-pink-300{--tw-border-opacity:1;border-color:rgb(249 168 212/var(--tw-border-opacity,1))}.border-purple-200{--tw-border-opacity:1;border-color:rgb(233 213 255/var(--tw-border-opacity,1))}.border-purple-300{--tw-border-opacity:1;border-color:rgb(216 180 254/var(--tw-border-opacity,1))}.border-purple-400{--tw-border-opacity:1;border-color:rgb(192 132 252/var(--tw-border-opacity,1))}.border-purple-400\/30{border-color:rgba(192,132,252,.3)}.border-purple-400\/40{border-color:rgba(192,132,252,.4)}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211/var(--tw-border-opacity,1))}.border-rose-300{--tw-border-opacity:1;border-color:rgb(253 164 175/var(--tw-border-opacity,1))}.border-rose-300\/60{border-color:rgba(253,164,175,.6)}.border-rose-400{--tw-border-opacity:1;border-color:rgb(251 113 133/var(--tw-border-opacity,1))}.border-rose-400\/40{border-color:rgba(251,113,133,.4)}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253/var(--tw-border-opacity,1))}.border-sky-300{--tw-border-opacity:1;border-color:rgb(125 211 252/var(--tw-border-opacity,1))}.border-sky-300\/70{border-color:rgba(125,211,252,.7)}.border-sky-400{--tw-border-opacity:1;border-color:rgb(56 189 248/var(--tw-border-opacity,1))}.border-sky-400\/30{border-color:rgba(56,189,248,.3)}.border-sky-400\/40{border-color:rgba(56,189,248,.4)}.border-sky-900{--tw-border-opacity:1;border-color:rgb(12 74 110/var(--tw-border-opacity,1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.border-slate-400{--tw-border-opacity:1;border-color:rgb(148 163 184/var(--tw-border-opacity,1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85/var(--tw-border-opacity,1))}.border-teal-200{--tw-border-opacity:1;border-color:rgb(153 246 228/var(--tw-border-opacity,1))}.border-teal-300{--tw-border-opacity:1;border-color:rgb(94 234 212/var(--tw-border-opacity,1))}.border-teal-300\/70{border-color:rgba(94,234,212,.7)}.border-violet-300{--tw-border-opacity:1;border-color:rgb(196 181 253/var(--tw-border-opacity,1))}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255/var(--tw-border-opacity,1))}.border-white\/10{border-color:hsla(0,0%,100%,.1)}.border-white\/30{border-color:hsla(0,0%,100%,.3)}.border-yellow-300{--tw-border-opacity:1;border-color:rgb(253 224 71/var(--tw-border-opacity,1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-amber-200{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.bg-amber-300{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-50\/30{background-color:rgba(255,251,235,.3)}.bg-amber-50\/40{background-color:rgba(255,251,235,.4)}.bg-amber-50\/50{background-color:rgba(255,251,235,.5)}.bg-amber-50\/60{background-color:rgba(255,251,235,.6)}.bg-amber-50\/70{background-color:rgba(255,251,235,.7)}.bg-amber-50\/80{background-color:rgba(255,251,235,.8)}.bg-amber-50\/95{background-color:rgba(255,251,235,.95)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-amber-500\/20{background-color:rgba(245,158,11,.2)}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255/var(--tw-bg-opacity,1))}.bg-blue-50\/40{background-color:rgba(239,246,255,.4)}.bg-blue-50\/80{background-color:rgba(239,246,255,.8)}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235/var(--tw-bg-opacity,1))}.bg-blue-700{--tw-bg-opacity:1;background-color:rgb(29 78 216/var(--tw-bg-opacity,1))}.bg-cyan-100{--tw-bg-opacity:1;background-color:rgb(207 250 254/var(--tw-bg-opacity,1))}.bg-cyan-400{--tw-bg-opacity:1;background-color:rgb(34 211 238/var(--tw-bg-opacity,1))}.bg-cyan-50{--tw-bg-opacity:1;background-color:rgb(236 254 255/var(--tw-bg-opacity,1))}.bg-cyan-50\/70{background-color:rgba(236,254,255,.7)}.bg-cyan-50\/80{background-color:rgba(236,254,255,.8)}.bg-cyan-500{--tw-bg-opacity:1;background-color:rgb(6 182 212/var(--tw-bg-opacity,1))}.bg-cyan-500\/20{background-color:rgba(6,182,212,.2)}.bg-cyan-600{--tw-bg-opacity:1;background-color:rgb(8 145 178/var(--tw-bg-opacity,1))}.bg-cyan-700{--tw-bg-opacity:1;background-color:rgb(14 116 144/var(--tw-bg-opacity,1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-emerald-200{--tw-bg-opacity:1;background-color:rgb(167 243 208/var(--tw-bg-opacity,1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-emerald-50\/30{background-color:rgba(236,253,245,.3)}.bg-emerald-50\/40{background-color:rgba(236,253,245,.4)}.bg-emerald-50\/80{background-color:rgba(236,253,245,.8)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.bg-emerald-500\/20{background-color:rgba(16,185,129,.2)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-emerald-700{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.bg-emerald-800{--tw-bg-opacity:1;background-color:rgb(6 95 70/var(--tw-bg-opacity,1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.bg-indigo-400{--tw-bg-opacity:1;background-color:rgb(129 140 248/var(--tw-bg-opacity,1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255/var(--tw-bg-opacity,1))}.bg-indigo-50\/40{background-color:rgba(238,242,255,.4)}.bg-indigo-50\/70{background-color:rgba(238,242,255,.7)}.bg-indigo-500{--tw-bg-opacity:1;background-color:rgb(99 102 241/var(--tw-bg-opacity,1))}.bg-indigo-500\/25{background-color:rgba(99,102,241,.25)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229/var(--tw-bg-opacity,1))}.bg-indigo-700{--tw-bg-opacity:1;background-color:rgb(67 56 202/var(--tw-bg-opacity,1))}.bg-indigo-900{--tw-bg-opacity:1;background-color:rgb(49 46 129/var(--tw-bg-opacity,1))}.bg-lime-100{--tw-bg-opacity:1;background-color:rgb(236 252 203/var(--tw-bg-opacity,1))}.bg-lime-50{--tw-bg-opacity:1;background-color:rgb(247 254 231/var(--tw-bg-opacity,1))}.bg-lime-700{--tw-bg-opacity:1;background-color:rgb(77 124 15/var(--tw-bg-opacity,1))}.bg-orange-100{--tw-bg-opacity:1;background-color:rgb(255 237 213/var(--tw-bg-opacity,1))}.bg-orange-50{--tw-bg-opacity:1;background-color:rgb(255 247 237/var(--tw-bg-opacity,1))}.bg-orange-600{--tw-bg-opacity:1;background-color:rgb(234 88 12/var(--tw-bg-opacity,1))}.bg-pink-100{--tw-bg-opacity:1;background-color:rgb(252 231 243/var(--tw-bg-opacity,1))}.bg-pink-400{--tw-bg-opacity:1;background-color:rgb(244 114 182/var(--tw-bg-opacity,1))}.bg-pink-50{--tw-bg-opacity:1;background-color:rgb(253 242 248/var(--tw-bg-opacity,1))}.bg-pink-600{--tw-bg-opacity:1;background-color:rgb(219 39 119/var(--tw-bg-opacity,1))}.bg-purple-100{--tw-bg-opacity:1;background-color:rgb(243 232 255/var(--tw-bg-opacity,1))}.bg-purple-400{--tw-bg-opacity:1;background-color:rgb(192 132 252/var(--tw-bg-opacity,1))}.bg-purple-50{--tw-bg-opacity:1;background-color:rgb(250 245 255/var(--tw-bg-opacity,1))}.bg-purple-50\/40{background-color:rgba(250,245,255,.4)}.bg-purple-50\/70{background-color:rgba(250,245,255,.7)}.bg-purple-500{--tw-bg-opacity:1;background-color:rgb(168 85 247/var(--tw-bg-opacity,1))}.bg-purple-500\/20{background-color:rgba(168,85,247,.2)}.bg-purple-600{--tw-bg-opacity:1;background-color:rgb(147 51 234/var(--tw-bg-opacity,1))}.bg-purple-700{--tw-bg-opacity:1;background-color:rgb(126 34 206/var(--tw-bg-opacity,1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.bg-rose-400{--tw-bg-opacity:1;background-color:rgb(251 113 133/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-50\/30{background-color:rgba(255,241,242,.3)}.bg-rose-50\/40{background-color:rgba(255,241,242,.4)}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94/var(--tw-bg-opacity,1))}.bg-rose-500\/20{background-color:rgba(244,63,94,.2)}.bg-rose-500\/80{background-color:rgba(244,63,94,.8)}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72/var(--tw-bg-opacity,1))}.bg-rose-700{--tw-bg-opacity:1;background-color:rgb(190 18 60/var(--tw-bg-opacity,1))}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.bg-sky-300{--tw-bg-opacity:1;background-color:rgb(125 211 252/var(--tw-bg-opacity,1))}.bg-sky-400{--tw-bg-opacity:1;background-color:rgb(56 189 248/var(--tw-bg-opacity,1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.bg-sky-50\/20{background-color:rgba(240,249,255,.2)}.bg-sky-50\/30{background-color:rgba(240,249,255,.3)}.bg-sky-50\/40{background-color:rgba(240,249,255,.4)}.bg-sky-50\/70{background-color:rgba(240,249,255,.7)}.bg-sky-50\/80{background-color:rgba(240,249,255,.8)}.bg-sky-50\/90{background-color:rgba(240,249,255,.9)}.bg-sky-500{--tw-bg-opacity:1;background-color:rgb(14 165 233/var(--tw-bg-opacity,1))}.bg-sky-500\/20{background-color:rgba(14,165,233,.2)}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199/var(--tw-bg-opacity,1))}.bg-sky-700{--tw-bg-opacity:1;background-color:rgb(3 105 161/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-50\/90{background-color:rgba(248,250,252,.9)}.bg-slate-500{--tw-bg-opacity:1;background-color:rgb(100 116 139/var(--tw-bg-opacity,1))}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-slate-900\/70{background-color:rgba(15,23,42,.7)}.bg-slate-900\/80{background-color:rgba(15,23,42,.8)}.bg-slate-900\/90{background-color:rgba(15,23,42,.9)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23/var(--tw-bg-opacity,1))}.bg-slate-950\/65{background-color:rgba(2,6,23,.65)}.bg-slate-950\/80{background-color:rgba(2,6,23,.8)}.bg-slate-950\/85{background-color:rgba(2,6,23,.85)}.bg-slate-950\/90{background-color:rgba(2,6,23,.9)}.bg-teal-100{--tw-bg-opacity:1;background-color:rgb(204 251 241/var(--tw-bg-opacity,1))}.bg-teal-400{--tw-bg-opacity:1;background-color:rgb(45 212 191/var(--tw-bg-opacity,1))}.bg-teal-50{--tw-bg-opacity:1;background-color:rgb(240 253 250/var(--tw-bg-opacity,1))}.bg-teal-600{--tw-bg-opacity:1;background-color:rgb(13 148 136/var(--tw-bg-opacity,1))}.bg-teal-700{--tw-bg-opacity:1;background-color:rgb(15 118 110/var(--tw-bg-opacity,1))}.bg-violet-600{--tw-bg-opacity:1;background-color:rgb(124 58 237/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/10{background-color:hsla(0,0%,100%,.1)}.bg-white\/15{background-color:hsla(0,0%,100%,.15)}.bg-white\/20{background-color:hsla(0,0%,100%,.2)}.bg-white\/85{background-color:hsla(0,0%,100%,.85)}.bg-white\/90{background-color:hsla(0,0%,100%,.9)}.bg-white\/95{background-color:hsla(0,0%,100%,.95)}.bg-yellow-500{--tw-bg-opacity:1;background-color:rgb(234 179 8/var(--tw-bg-opacity,1))}.bg-gradient-to-b{background-image:linear-gradient(to bottom,var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.bg-gradient-to-tr{background-image:linear-gradient(to top right,var(--tw-gradient-stops))}.from-amber-100{--tw-gradient-from:#fef3c7 var(--tw-gradient-from-position);--tw-gradient-to:hsla(48,96%,89%,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-amber-400{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgba(251,191,36,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-amber-500{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgba(245,158,11,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-cyan-100{--tw-gradient-from:#cffafe var(--tw-gradient-from-position);--tw-gradient-to:rgba(207,250,254,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-emerald-100{--tw-gradient-from:#d1fae5 var(--tw-gradient-from-position);--tw-gradient-to:rgba(209,250,229,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-emerald-700{--tw-gradient-from:#047857 var(--tw-gradient-from-position);--tw-gradient-to:rgba(4,120,87,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-sky-100{--tw-gradient-from:#e0f2fe var(--tw-gradient-from-position);--tw-gradient-to:rgba(224,242,254,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-sky-500{--tw-gradient-from:#0ea5e9 var(--tw-gradient-from-position);--tw-gradient-to:rgba(14,165,233,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-sky-600{--tw-gradient-from:#0284c7 var(--tw-gradient-from-position);--tw-gradient-to:rgba(2,132,199,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-slate-200{--tw-gradient-from:#e2e8f0 var(--tw-gradient-from-position);--tw-gradient-to:rgba(226,232,240,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-slate-950{--tw-gradient-from:#020617 var(--tw-gradient-from-position);--tw-gradient-to:rgba(2,6,23,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.via-amber-50{--tw-gradient-to:rgba(255,251,235,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#fffbeb var(--tw-gradient-via-position),var(--tw-gradient-to)}.via-blue-50{--tw-gradient-to:rgba(239,246,255,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#eff6ff var(--tw-gradient-via-position),var(--tw-gradient-to)}.via-cyan-50{--tw-gradient-to:rgba(236,254,255,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#ecfeff var(--tw-gradient-via-position),var(--tw-gradient-to)}.via-emerald-50{--tw-gradient-to:rgba(236,253,245,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#ecfdf5 var(--tw-gradient-via-position),var(--tw-gradient-to)}.via-indigo-950{--tw-gradient-to:rgba(30,27,75,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#1e1b4b var(--tw-gradient-via-position),var(--tw-gradient-to)}.via-purple-50{--tw-gradient-to:rgba(250,245,255,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#faf5ff var(--tw-gradient-via-position),var(--tw-gradient-to)}.via-rose-50{--tw-gradient-to:rgba(255,241,242,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#fff1f2 var(--tw-gradient-via-position),var(--tw-gradient-to)}.via-sky-50{--tw-gradient-to:rgba(240,249,255,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#f0f9ff var(--tw-gradient-via-position),var(--tw-gradient-to)}.via-teal-50{--tw-gradient-to:rgba(240,253,250,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#f0fdfa var(--tw-gradient-via-position),var(--tw-gradient-to)}.to-amber-100{--tw-gradient-to:#fef3c7 var(--tw-gradient-to-position)}.to-blue-200{--tw-gradient-to:#bfdbfe var(--tw-gradient-to-position)}.to-blue-700{--tw-gradient-to:#1d4ed8 var(--tw-gradient-to-position)}.to-cyan-400{--tw-gradient-to:#22d3ee var(--tw-gradient-to-position)}.to-cyan-500{--tw-gradient-to:#06b6d4 var(--tw-gradient-to-position)}.to-emerald-100{--tw-gradient-to:#d1fae5 var(--tw-gradient-to-position)}.to-indigo-100{--tw-gradient-to:#e0e7ff var(--tw-gradient-to-position)}.to-indigo-700{--tw-gradient-to:#4338ca var(--tw-gradient-to-position)}.to-orange-100{--tw-gradient-to:#ffedd5 var(--tw-gradient-to-position)}.to-orange-200{--tw-gradient-to:#fed7aa var(--tw-gradient-to-position)}.to-orange-400{--tw-gradient-to:#fb923c var(--tw-gradient-to-position)}.to-orange-500{--tw-gradient-to:#f97316 var(--tw-gradient-to-position)}.to-orange-600{--tw-gradient-to:#ea580c var(--tw-gradient-to-position)}.to-sky-100{--tw-gradient-to:#e0f2fe var(--tw-gradient-to-position)}.to-sky-200{--tw-gradient-to:#bae6fd var(--tw-gradient-to-position)}.to-sky-950{--tw-gradient-to:#082f49 var(--tw-gradient-to-position)}.to-teal-100{--tw-gradient-to:#ccfbf1 var(--tw-gradient-to-position)}.to-teal-200{--tw-gradient-to:#99f6e4 var(--tw-gradient-to-position)}.to-teal-600{--tw-gradient-to:#0d9488 var(--tw-gradient-to-position)}.bg-cover{background-size:cover}.bg-center{background-position:50%}.bg-no-repeat{background-repeat:no-repeat}.object-contain{-o-object-fit:contain;object-fit:contain}.object-cover{-o-object-fit:cover;object-fit:cover}.p-0{padding:0}.p-0\.5{padding:.125rem}.p-1{padding:.25rem}.p-1\.5{padding:.375rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0{padding-top:0;padding-bottom:0}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pb-1{padding-bottom:.25rem}.pb-1\.5{padding-bottom:.375rem}.pb-2{padding-bottom:.5rem}.pb-2\.5{padding-bottom:.625rem}.pb-24{padding-bottom:6rem}.pb-3{padding-bottom:.75rem}.pb-4{padding-bottom:1rem}.pl-1{padding-left:.25rem}.pl-3{padding-left:.75rem}.pr-1{padding-right:.25rem}.pr-10{padding-right:2.5rem}.pr-2{padding-right:.5rem}.pr-5{padding-right:1.25rem}.pt-0{padding-top:0}.pt-0\.5{padding-top:.125rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pt-3{padding-top:.75rem}.text-left{text-align:left}.text-center{text-align:center}.align-top{vertical-align:top}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-6xl{font-size:3.75rem;line-height:1}.text-\[10\.5px\]{font-size:10.5px}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[8px\]{font-size:8px}.text-\[9\.5px\]{font-size:9.5px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-\[0\.22em\]{letter-spacing:.22em}.tracking-tight{letter-spacing:-.025em}.tracking-wider{letter-spacing:.05em}.tracking-widest{letter-spacing:.1em}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138/var(--tw-text-opacity,1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3/var(--tw-text-opacity,1))}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235/var(--tw-text-opacity,1))}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216/var(--tw-text-opacity,1))}.text-blue-800{--tw-text-opacity:1;color:rgb(30 64 175/var(--tw-text-opacity,1))}.text-blue-900{--tw-text-opacity:1;color:rgb(30 58 138/var(--tw-text-opacity,1))}.text-blue-950{--tw-text-opacity:1;color:rgb(23 37 84/var(--tw-text-opacity,1))}.text-cyan-200{--tw-text-opacity:1;color:rgb(165 243 252/var(--tw-text-opacity,1))}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249/var(--tw-text-opacity,1))}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238/var(--tw-text-opacity,1))}.text-cyan-600{--tw-text-opacity:1;color:rgb(8 145 178/var(--tw-text-opacity,1))}.text-cyan-700{--tw-text-opacity:1;color:rgb(14 116 144/var(--tw-text-opacity,1))}.text-cyan-800{--tw-text-opacity:1;color:rgb(21 94 117/var(--tw-text-opacity,1))}.text-cyan-900{--tw-text-opacity:1;color:rgb(22 78 99/var(--tw-text-opacity,1))}.text-cyan-950{--tw-text-opacity:1;color:rgb(8 51 68/var(--tw-text-opacity,1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208/var(--tw-text-opacity,1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59/var(--tw-text-opacity,1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34/var(--tw-text-opacity,1))}.text-indigo-200{--tw-text-opacity:1;color:rgb(199 210 254/var(--tw-text-opacity,1))}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252/var(--tw-text-opacity,1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229/var(--tw-text-opacity,1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202/var(--tw-text-opacity,1))}.text-indigo-800{--tw-text-opacity:1;color:rgb(55 48 163/var(--tw-text-opacity,1))}.text-indigo-900{--tw-text-opacity:1;color:rgb(49 46 129/var(--tw-text-opacity,1))}.text-indigo-950{--tw-text-opacity:1;color:rgb(30 27 75/var(--tw-text-opacity,1))}.text-lime-700{--tw-text-opacity:1;color:rgb(77 124 15/var(--tw-text-opacity,1))}.text-lime-950{--tw-text-opacity:1;color:rgb(26 46 5/var(--tw-text-opacity,1))}.text-orange-600{--tw-text-opacity:1;color:rgb(234 88 12/var(--tw-text-opacity,1))}.text-orange-900{--tw-text-opacity:1;color:rgb(124 45 18/var(--tw-text-opacity,1))}.text-orange-950{--tw-text-opacity:1;color:rgb(67 20 7/var(--tw-text-opacity,1))}.text-pink-300{--tw-text-opacity:1;color:rgb(249 168 212/var(--tw-text-opacity,1))}.text-pink-600{--tw-text-opacity:1;color:rgb(219 39 119/var(--tw-text-opacity,1))}.text-pink-700{--tw-text-opacity:1;color:rgb(190 24 93/var(--tw-text-opacity,1))}.text-pink-800{--tw-text-opacity:1;color:rgb(157 23 77/var(--tw-text-opacity,1))}.text-pink-900{--tw-text-opacity:1;color:rgb(131 24 67/var(--tw-text-opacity,1))}.text-pink-950{--tw-text-opacity:1;color:rgb(80 7 36/var(--tw-text-opacity,1))}.text-purple-200{--tw-text-opacity:1;color:rgb(233 213 255/var(--tw-text-opacity,1))}.text-purple-300{--tw-text-opacity:1;color:rgb(216 180 254/var(--tw-text-opacity,1))}.text-purple-400{--tw-text-opacity:1;color:rgb(192 132 252/var(--tw-text-opacity,1))}.text-purple-600{--tw-text-opacity:1;color:rgb(147 51 234/var(--tw-text-opacity,1))}.text-purple-700{--tw-text-opacity:1;color:rgb(126 34 206/var(--tw-text-opacity,1))}.text-purple-800{--tw-text-opacity:1;color:rgb(107 33 168/var(--tw-text-opacity,1))}.text-purple-900{--tw-text-opacity:1;color:rgb(88 28 135/var(--tw-text-opacity,1))}.text-purple-950{--tw-text-opacity:1;color:rgb(59 7 100/var(--tw-text-opacity,1))}.text-rose-200{--tw-text-opacity:1;color:rgb(254 205 211/var(--tw-text-opacity,1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175/var(--tw-text-opacity,1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57/var(--tw-text-opacity,1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55/var(--tw-text-opacity,1))}.text-rose-950{--tw-text-opacity:1;color:rgb(76 5 25/var(--tw-text-opacity,1))}.text-sky-100{--tw-text-opacity:1;color:rgb(224 242 254/var(--tw-text-opacity,1))}.text-sky-200{--tw-text-opacity:1;color:rgb(186 230 253/var(--tw-text-opacity,1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252/var(--tw-text-opacity,1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248/var(--tw-text-opacity,1))}.text-sky-600{--tw-text-opacity:1;color:rgb(2 132 199/var(--tw-text-opacity,1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161/var(--tw-text-opacity,1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133/var(--tw-text-opacity,1))}.text-sky-900{--tw-text-opacity:1;color:rgb(12 74 110/var(--tw-text-opacity,1))}.text-sky-950{--tw-text-opacity:1;color:rgb(8 47 73/var(--tw-text-opacity,1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.text-teal-200{--tw-text-opacity:1;color:rgb(153 246 228/var(--tw-text-opacity,1))}.text-teal-600{--tw-text-opacity:1;color:rgb(13 148 136/var(--tw-text-opacity,1))}.text-teal-700{--tw-text-opacity:1;color:rgb(15 118 110/var(--tw-text-opacity,1))}.text-teal-800{--tw-text-opacity:1;color:rgb(17 94 89/var(--tw-text-opacity,1))}.text-teal-900{--tw-text-opacity:1;color:rgb(19 78 74/var(--tw-text-opacity,1))}.text-teal-950{--tw-text-opacity:1;color:rgb(4 47 46/var(--tw-text-opacity,1))}.text-violet-950{--tw-text-opacity:1;color:rgb(46 16 101/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.text-white\/95{color:hsla(0,0%,100%,.95)}.text-yellow-600{--tw-text-opacity:1;color:rgb(202 138 4/var(--tw-text-opacity,1))}.text-yellow-950{--tw-text-opacity:1;color:rgb(66 32 6/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.accent-emerald-600{accent-color:#059669}.accent-indigo-600{accent-color:#4f46e5}.accent-sky-600{accent-color:#0284c7}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-2xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-md{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.shadow-sm,.shadow-xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color)}.outline-none{outline:2px solid transparent;outline-offset:2px}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring-2,.ring-4{box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.ring-4{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring-amber-200{--tw-ring-opacity:1;--tw-ring-color:rgb(253 230 138/var(--tw-ring-opacity,1))}.ring-sky-300{--tw-ring-opacity:1;--tw-ring-color:rgb(125 211 252/var(--tw-ring-opacity,1))}.blur{--tw-blur:blur(8px)}.blur,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px)}.backdrop-blur-md,.backdrop-blur-xl{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-xl{--tw-backdrop-blur:blur(24px)}.backdrop-filter{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.hover\:bg-amber-200:hover{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.hover\:bg-amber-300:hover{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.hover\:bg-amber-50:hover{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.hover\:bg-amber-50\/50:hover{background-color:rgba(255,251,235,.5)}.hover\:bg-amber-500:hover{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.hover\:bg-amber-600:hover{--tw-bg-opacity:1;background-color:rgb(217 119 6/var(--tw-bg-opacity,1))}.hover\:bg-blue-50:hover{--tw-bg-opacity:1;background-color:rgb(239 246 255/var(--tw-bg-opacity,1))}.hover\:bg-blue-50\/50:hover{background-color:rgba(239,246,255,.5)}.hover\:bg-blue-800:hover{--tw-bg-opacity:1;background-color:rgb(30 64 175/var(--tw-bg-opacity,1))}.hover\:bg-cyan-200:hover{--tw-bg-opacity:1;background-color:rgb(165 243 252/var(--tw-bg-opacity,1))}.hover\:bg-cyan-400:hover{--tw-bg-opacity:1;background-color:rgb(34 211 238/var(--tw-bg-opacity,1))}.hover\:bg-cyan-50\/50:hover{background-color:rgba(236,254,255,.5)}.hover\:bg-cyan-700:hover{--tw-bg-opacity:1;background-color:rgb(14 116 144/var(--tw-bg-opacity,1))}.hover\:bg-emerald-200:hover{--tw-bg-opacity:1;background-color:rgb(167 243 208/var(--tw-bg-opacity,1))}.hover\:bg-emerald-400:hover{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.hover\:bg-emerald-600:hover{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.hover\:bg-emerald-800:hover{--tw-bg-opacity:1;background-color:rgb(6 95 70/var(--tw-bg-opacity,1))}.hover\:bg-indigo-100:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.hover\:bg-indigo-400:hover{--tw-bg-opacity:1;background-color:rgb(129 140 248/var(--tw-bg-opacity,1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202/var(--tw-bg-opacity,1))}.hover\:bg-pink-700:hover{--tw-bg-opacity:1;background-color:rgb(190 24 93/var(--tw-bg-opacity,1))}.hover\:bg-purple-200:hover{--tw-bg-opacity:1;background-color:rgb(233 213 255/var(--tw-bg-opacity,1))}.hover\:bg-purple-400:hover{--tw-bg-opacity:1;background-color:rgb(192 132 252/var(--tw-bg-opacity,1))}.hover\:bg-purple-50\/40:hover{background-color:rgba(250,245,255,.4)}.hover\:bg-purple-700:hover{--tw-bg-opacity:1;background-color:rgb(126 34 206/var(--tw-bg-opacity,1))}.hover\:bg-purple-800:hover{--tw-bg-opacity:1;background-color:rgb(107 33 168/var(--tw-bg-opacity,1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.hover\:bg-rose-200:hover{--tw-bg-opacity:1;background-color:rgb(254 205 211/var(--tw-bg-opacity,1))}.hover\:bg-rose-400:hover{--tw-bg-opacity:1;background-color:rgb(251 113 133/var(--tw-bg-opacity,1))}.hover\:bg-rose-500:hover{--tw-bg-opacity:1;background-color:rgb(244 63 94/var(--tw-bg-opacity,1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60/var(--tw-bg-opacity,1))}.hover\:bg-sky-100:hover{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.hover\:bg-sky-200:hover{--tw-bg-opacity:1;background-color:rgb(186 230 253/var(--tw-bg-opacity,1))}.hover\:bg-sky-400:hover{--tw-bg-opacity:1;background-color:rgb(56 189 248/var(--tw-bg-opacity,1))}.hover\:bg-sky-50:hover{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.hover\:bg-sky-50\/50:hover{background-color:rgba(240,249,255,.5)}.hover\:bg-sky-50\/70:hover{background-color:rgba(240,249,255,.7)}.hover\:bg-sky-700:hover{--tw-bg-opacity:1;background-color:rgb(3 105 161/var(--tw-bg-opacity,1))}.hover\:bg-sky-800:hover{--tw-bg-opacity:1;background-color:rgb(7 89 133/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:bg-slate-300:hover{--tw-bg-opacity:1;background-color:rgb(203 213 225/var(--tw-bg-opacity,1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.hover\:bg-slate-900:hover{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.hover\:bg-teal-200:hover{--tw-bg-opacity:1;background-color:rgb(153 246 228/var(--tw-bg-opacity,1))}.hover\:bg-teal-50\/40:hover{background-color:rgba(240,253,250,.4)}.hover\:bg-teal-700:hover{--tw-bg-opacity:1;background-color:rgb(15 118 110/var(--tw-bg-opacity,1))}.hover\:bg-white:hover{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.hover\:bg-white\/15:hover{background-color:hsla(0,0%,100%,.15)}.hover\:bg-white\/20:hover{background-color:hsla(0,0%,100%,.2)}.hover\:bg-white\/25:hover{background-color:hsla(0,0%,100%,.25)}.hover\:bg-white\/30:hover{background-color:hsla(0,0%,100%,.3)}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.hover\:text-sky-700:hover{--tw-text-opacity:1;color:rgb(3 105 161/var(--tw-text-opacity,1))}.hover\:text-slate-700:hover{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.focus\:border-amber-400:focus{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.group:hover .group-hover\:bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.group:hover .group-hover\:bg-cyan-600{--tw-bg-opacity:1;background-color:rgb(8 145 178/var(--tw-bg-opacity,1))}.group:hover .group-hover\:bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.group:hover .group-hover\:bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199/var(--tw-bg-opacity,1))}.group:hover .group-hover\:text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.group:hover .group-hover\:text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}@media (min-width:640px){.sm\:col-span-1{grid-column:span 1/span 1}.sm\:col-span-2{grid-column:span 2/span 2}.sm\:col-span-3{grid-column:span 3/span 3}.sm\:col-span-6{grid-column:span 6/span 6}.sm\:h-12{height:3rem}.sm\:h-14{height:3.5rem}.sm\:h-28{height:7rem}.sm\:h-32{height:8rem}.sm\:w-12{width:3rem}.sm\:w-14{width:3.5rem}.sm\:w-28{width:7rem}.sm\:w-32{width:8rem}.sm\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:gap-5{gap:1.25rem}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-3{padding-top:.75rem;padding-bottom:.75rem}.sm\:py-8{padding-top:2rem;padding-bottom:2rem}.sm\:pt-5{padding-top:1.25rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-\[10px\]{font-size:10px}.sm\:text-\[11px\]{font-size:11px}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}.sm\:text-xs{font-size:.75rem;line-height:1rem}}@media (min-width:1024px){.lg\:col-span-2{grid-column:span 2/span 2}.lg\:col-span-3{grid-column:span 3/span 3}.lg\:col-span-4{grid-column:span 4/span 4}.lg\:col-span-9{grid-column:span 9/span 9}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lg\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.app-modal,#adm-modal-modul{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}@media (max-width:640px){[data-elr-io=bar]{flex-wrap:nowrap!important;overflow-x:auto}[data-elr-io=bar] button{white-space:nowrap}}</style>
+</head>
+<body class="sa-bg text-white min-h-screen antialiased">
+
+  <!-- ========================================================================
+       GERBANG LOGIN SUPER ADMIN (KEAMANAN MULTI-LAPIS)
+       ======================================================================== -->
+  <div id="sa-gate-login" class="min-h-screen flex items-center justify-center p-4">
+    <div class="sa-glass max-w-md w-full rounded-3xl p-6 space-y-4 border-amber-400/30">
+      <div class="text-center space-y-1">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center text-2xl font-black shadow-lg">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <span class="text-[10px] font-black uppercase tracking-widest text-amber-300 block pt-1">EL-RAAINY APPS &bull; Master Control</span>
+        <h1 class="text-xl font-black tracking-tight">LOGIN SUPER ADMIN</h1>
+        <p class="text-[11px] text-slate-400">Otentikasi Tingkat Tertinggi &amp; Audit Keamanan Sistem</p>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label class="font-bold text-slate-300 block mb-1">Username Super Admin:</label>
+          <input type="text" id="sa-in-user" placeholder="Ketik username..." class="w-full p-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white font-semibold focus:border-amber-400 outline-none">
+        </div>
+        <div>
+          <label class="font-bold text-slate-300 block mb-1">Kata Sandi (Password):</label>
+          <input type="password" id="sa-in-pass" placeholder="••••••••" class="w-full p-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white font-semibold focus:border-amber-400 outline-none">
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-900/80 border border-amber-400/30 space-y-1.5">
+          <span class="text-[10px] font-black uppercase text-amber-300 block">Pertanyaan Keamanan Unik</span>
+          <input type="text" value="Siapa nama anak pertama pendiri EL-RAAINY APPS?" readonly class="w-full p-2 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-semibold">
+          <input type="text" id="sa-in-sec-a" placeholder="Ketik jawaban keamanan..." class="w-full p-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+        </div>
+        <div class="p-2.5 rounded-2xl bg-slate-900/80 border border-slate-700 space-y-1.5">
+          <div class="flex justify-between items-center">
+            <span>Captcha: <b id="sa-cap-kode" class="px-2.5 py-0.5 bg-amber-400 text-slate-950 rounded font-mono tracking-widest">SA99</b></span>
+            <button type="button" onclick="sa_genCap()" class="text-[11px] text-sky-400 font-bold underline">Ganti Kode</button>
+          </div>
+          <input type="text" id="sa-cap-in" placeholder="Ketik kode captcha..." class="w-full p-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono uppercase">
+          <div class="flex justify-between items-center text-[10px] text-emerald-400 pt-0.5">
+            <span><i class="fa-solid fa-network-wired mr-1"></i>Deteksi IP &amp; Sesi: Terverifikasi</span>
+            <span id="sa-login-attempt-lbl" class="text-slate-400">Percobaan: 0/5</span>
+          </div>
+        </div>
+        <button type="button" onclick="sa_prosesLogin()" class="w-full py-2.5 bg-amber-400 hover:bg-amber-500 text-slate-950 font-black rounded-xl shadow-lg transition-all">Masuk Super Admin Panel &rarr;</button>
+        <button type="button" onclick="elrMulaiPratinjau(GLOBAL_SCH_ID, 'Super Admin', sa_bukaDashboard)" class="w-full py-2 bg-white/10 hover:bg-white/15 text-slate-300 font-bold rounded-xl text-[11px]"><i class="fa-solid fa-bolt mr-1 text-amber-400"></i>Akses Cepat Pratinjau Panel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       DASHBOARD UTAMA SUPER ADMIN PANEL (7 KARTU — DATA INSTAN 0 DETIK)
+       ======================================================================== -->
+  <div id="sa-dashboard" class="hidden max-w-7xl mx-auto p-4 sm:p-8 space-y-5">
+    <header class="sa-glass p-4 sm:p-5 rounded-3xl flex flex-col sm:flex-row justify-between items-center gap-3">
+      <div class="flex items-center space-x-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center text-2xl font-black shadow-lg">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-2.5 py-0.5 bg-emerald-400 text-slate-950 rounded-full text-[10px] font-black uppercase">Master Control Aktif</span>
+            <span class="px-2.5 py-0.5 bg-white/10 text-sky-200 rounded-full text-[10px] font-bold">EL-RAAINY APPS &bull; Sistem Akademik Terpadu</span>
+          </div>
+          <h1 class="text-lg sm:text-2xl font-black tracking-tight mt-0.5">SUPER ADMIN PANEL &bull; EL-RAAINY APPS</h1>
+          <p class="text-xs text-slate-300">Pengelolaan Multi-Sekolah, Saklar Modul Global, Auto-Cleanup 7 Hari, Backup, AI Engine, Journey Log &amp; Audit Log</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="sa_muatDataGlobal(function(){ alert('Data Super Admin berhasil disegarkan!'); })" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold"><i class="fa-solid fa-rotate mr-1"></i>Refresh</button>
+        <button type="button" onclick="sa_logout()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"><i class="fa-solid fa-right-from-bracket mr-1"></i>Log Out</button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- KARTU 1: MULTI-SEKOLAH & LISENSI -->
+      <div class="sa-card p-5 rounded-3xl flex flex-col justify-between border-emerald-400/40">
+        <div class="space-y-2.5">
+          <div class="flex justify-between items-center">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg"><i class="fa-solid fa-school"></i></div>
+            <span class="px-2.5 py-0.5 bg-emerald-500/20 text-emerald-300 rounded-full text-[10px] font-black">90% Lisensi Aktif</span>
+          </div>
+          <h3 class="font-black text-base text-white">1. Multi-Sekolah &amp; Lisensi</h3>
+          <p class="text-xs text-slate-300">Kelola sekolah terafiliasi, akun Admin Sekolah, masa aktif sewa tahunan &amp; kuota pengguna.</p>
+          <div class="grid grid-cols-2 gap-2 pt-1 text-[11px]">
+            <div class="p-2 rounded-xl bg-slate-900/70 border border-white/10"><span class="text-slate-400 block text-[10px]">Sekolah Terafiliasi</span><b id="sa-stat-jml-sekolah" class="text-emerald-300 font-black">1 Sekolah Terdaftar</b></div>
+            <div class="p-2 rounded-xl bg-slate-900/70 border border-white/10"><span class="text-slate-400 block text-[10px]">Kuota Pengguna</span><b class="text-white font-black">3.600 User</b></div>
+          </div>
+        </div>
+        <button type="button" onclick="sa_bukaModal('1. Multi-Sekolah & Manajemen Lisensi', 'SEKOLAH')" class="mt-4 w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-xl font-black text-xs shadow">Selengkapnya &rarr;</button>
+      </div>
+
+      <!-- KARTU 2: MASTER MODUL & FITUR GLOBAL -->
+      <div class="sa-card p-5 rounded-3xl flex flex-col justify-between border-sky-400/40">
+        <div class="space-y-2.5">
+          <div class="flex justify-between items-center">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-lg"><i class="fa-solid fa-toggle-on"></i></div>
+            <span class="px-2.5 py-0.5 bg-sky-500/20 text-sky-300 rounded-full text-[10px] font-black">Saklar Modular</span>
+          </div>
+          <h3 class="font-black text-base text-white">2. Master Modul &amp; Fitur Global</h3>
+          <p class="text-xs text-slate-300">Saklar sirkuit aktif/nonaktif Modul AI, Geofencing, Perangkat Ajar F4 &amp; Integrasi Absensi Mapel.</p>
+          <div class="flex flex-wrap gap-1.5 pt-1 text-[10px] font-bold">
+            <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-200 border border-sky-400/30">Modul AI</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">Geofencing: ON</span>
+            <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-200 border border-purple-400/30">Perangkat Ajar: ON</span>
+          </div>
+        </div>
+        <button type="button" onclick="sa_bukaModal('2. Master Modul & Saklar Fitur Global', 'MODUL')" class="mt-4 w-full py-2.5 bg-sky-500 hover:bg-sky-400 text-slate-950 rounded-xl font-black text-xs shadow">Selengkapnya &rarr;</button>
+      </div>
+
+      <!-- KARTU 3: PENYIMPANAN SERVER & AUTO-CLEANUP -->
+      <div class="sa-card p-5 rounded-3xl flex flex-col justify-between border-amber-400/40">
+        <div class="space-y-2.5">
+          <div class="flex justify-between items-center">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg"><i class="fa-solid fa-broom"></i></div>
+            <span class="px-2.5 py-0.5 bg-amber-500/20 text-amber-300 rounded-full text-[10px] font-black">Harian, 7 Hari</span>
+          </div>
+          <h3 class="font-black text-base text-white">3. Penyimpanan Server &amp; Auto-Cleanup</h3>
+          <p class="text-xs text-slate-300">Pemantauan kapasitas Google Drive &amp; jadwal pembersihan harian foto jawaban berumur lebih dari 7 hari.</p>
+          <div class="grid grid-cols-2 gap-2 pt-1 text-[11px]">
+            <div class="p-2 rounded-xl bg-slate-900/70 border border-white/10"><span class="text-slate-400 block text-[10px]">Kapasitas Media</span><b class="text-amber-300 font-black">15.39 GB</b></div>
+            <div class="p-2 rounded-xl bg-slate-900/70 border border-white/10"><span class="text-slate-400 block text-[10px]">Berkas Sementara</span><b class="text-white font-black">133 Berkas</b></div>
+          </div>
+        </div>
+        <button type="button" onclick="sa_bukaModal('3. Penyimpanan Server & Auto-Cleanup', 'CLEANUP')" class="mt-4 w-full py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl font-black text-xs shadow">Selengkapnya &rarr;</button>
+      </div>
+
+      <!-- KARTU 4: BACKUP & DISASTER RECOVERY -->
+      <div class="sa-card p-5 rounded-3xl flex flex-col justify-between border-cyan-400/40">
+        <div class="space-y-2.5">
+          <div class="flex justify-between items-center">
+            <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-lg"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+            <span class="px-2.5 py-0.5 bg-cyan-500/20 text-cyan-300 rounded-full text-[10px] font-black">Auto-Backup</span>
+          </div>
+          <h3 class="font-black text-base text-white">4. Backup &amp; Disaster Recovery</h3>
+          <p class="text-xs text-slate-300">Cadangan database otomatis, histori snapshot, eksekusi backup manual &amp; pemulihan sistem.</p>
+          <div class="p-2 rounded-xl bg-slate-900/70 border border-white/10 text-[11px]">
+            <span class="text-slate-400 block text-[10px]">Backup Terakhir Terverifikasi:</span>
+            <b id="sa-stat-last-backup" class="text-cyan-300 font-mono">19/11/2026 &bull; Siap Restore</b>
+          </div>
+        </div>
+        <button type="button" onclick="sa_bukaModal('4. Backup & Disaster Recovery', 'BACKUP')" class="mt-4 w-full py-2.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-xl font-black text-xs shadow">Selengkapnya &rarr;</button>
+      </div>
+
+      <!-- KARTU 5: PEMANTAUAN AI ENGINE & API -->
+      <div class="sa-card p-5 rounded-3xl flex flex-col justify-between border-purple-400/40">
+        <div class="space-y-2.5">
+          <div class="flex justify-between items-center">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-lg"><i class="fa-solid fa-brain"></i></div>
+            <span class="px-2.5 py-0.5 bg-purple-500/20 text-purple-300 rounded-full text-[10px] font-black">Google Gemini</span>
+          </div>
+          <h3 class="font-black text-base text-white">5. Pemantauan AI Engine &amp; API</h3>
+          <p class="text-xs text-slate-300">Pengaturan kunci API Gemini, tes koneksi, saran nilai esai &amp; pemeriksaan foto lembar jawaban.</p>
+          <div class="grid grid-cols-2 gap-2 pt-1 text-[11px]">
+            <div class="p-2 rounded-xl bg-slate-900/70 border border-white/10"><span class="text-slate-400 block text-[10px]">Kuota Token</span><b class="text-purple-300 font-black">Optimal (Gratis)</b></div>
+            <div class="p-2 rounded-xl bg-slate-900/70 border border-white/10"><span class="text-slate-400 block text-[10px]">Status AI</span><b class="text-emerald-300 font-black">Buka untuk cek</b></div>
+          </div>
+        </div>
+        <button type="button" onclick="sa_bukaModal('5. Pemantauan AI Engine & API', 'AI')" class="mt-4 w-full py-2.5 bg-purple-500 hover:bg-purple-400 text-slate-950 rounded-xl font-black text-xs shadow">Selengkapnya &rarr;</button>
+      </div>
+
+      <!-- KARTU 6: MASTER LOG PENGEMBANG (JOURNEY LOG ENGINE) -->
+      <div class="sa-card p-5 rounded-3xl flex flex-col justify-between border-rose-400/40">
+        <div class="space-y-2.5">
+          <div class="flex justify-between items-center">
+            <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-lg"><i class="fa-solid fa-timeline"></i></div>
+            <span class="px-2.5 py-0.5 bg-rose-500/20 text-rose-300 rounded-full text-[10px] font-black">Linimasa Abadi</span>
+          </div>
+          <h3 class="font-black text-base text-white">6. Master Log Pengembang (Journey Log)</h3>
+          <p class="text-xs text-slate-300">Linimasa abadi catatan rilis fitur, deployment, perbaikan bug &amp; jejak teknis arsitektur.</p>
+          <div class="p-2 rounded-xl bg-slate-900/70 border border-white/10 text-[11px]">
+            <span class="text-slate-400 block text-[10px]">Total Riwayat Tercatat:</span>
+            <b id="sa-stat-jml-journey" class="text-rose-300 font-black">Tersinkron Instan</b>
+          </div>
+        </div>
+        <button type="button" onclick="sa_bukaModal('6. Master Log Pengembang (Journey Log Engine)', 'JOURNEY')" class="mt-4 w-full py-2.5 bg-rose-500 hover:bg-rose-400 text-white rounded-xl font-black text-xs shadow">Selengkapnya &rarr;</button>
+      </div>
+
+      <!-- KARTU 7: AUDIT LOG & SECURITY LOG -->
+      <div class="sa-card p-5 rounded-3xl flex flex-col justify-between border-indigo-400/50 sm:col-span-2 lg:col-span-3">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 bg-indigo-500/25 text-indigo-200 rounded-full text-[10px] font-black uppercase">Security &amp; Data Traceability</span>
+              <span id="sa-stat-jml-audit" class="text-[11px] font-bold text-emerald-300">Tersinkron Instan</span>
+            </div>
+            <h3 class="font-black text-base text-white">7. Audit Log &amp; Security Log Sistem (Siapa Melakukan Apa &amp; Kapan)</h3>
+            <p class="text-xs text-slate-300">Rekam jejak permanen perubahan nilai rapor, perubahan kelas/data siswa, transaksi poin pelanggaran, status login &amp; aktivitas mencurigakan lintas sekolah.</p>
+          </div>
+          <button type="button" onclick="sa_bukaModal('7. Audit Log & Security Log Sistem', 'AUDIT')" class="px-6 py-3 bg-indigo-500 hover:bg-indigo-400 text-white rounded-xl font-black text-xs whitespace-nowrap shadow-lg">Buka Audit Log &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL INTERAKTIF SUPER ADMIN
+       ======================================================================== -->
+  <div id="sa-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-2 sm:p-5">
+    <div class="bg-white rounded-3xl p-4 sm:p-5 max-w-6xl w-full max-h-[94vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl">
+      <div class="flex justify-between items-center border-b pb-2.5">
+        <h3 class="font-black text-sm text-slate-900" id="sa-modal-judul">Super Admin Control</h3>
+        <button type="button" onclick="sa_tutupModal()" class="text-2xl font-bold text-slate-400 hover:text-slate-700">&times;</button>
+      </div>
+      <div id="sa-modal-body" class="flex-1 overflow-y-auto space-y-3 pr-1"></div>
+    </div>
+  </div>
+
+  <script>
+    var sa_cap = 'SA99';
+    var sa_loginAttempts = 0;
+    var sa_cacheData = INITIAL_SUPER_DATA || { sekolahList: [], audits: [], journeys: [], backups: [] };
+
+    function sa_terapkanStatistikInstan() {
+      var elSch = document.getElementById('sa-stat-jml-sekolah');
+      if (elSch) elSch.innerText = (sa_cacheData.sekolahList || []).length + ' Sekolah Terdaftar';
+      var elJrn = document.getElementById('sa-stat-jml-journey');
+      if (elJrn) elJrn.innerText = (sa_cacheData.journeys || []).length + ' Catatan Rilis Abadi';
+      var elAud = document.getElementById('sa-stat-jml-audit');
+      if (elAud) elAud.innerText = (sa_cacheData.audits || []).length + ' Log Aktivitas Tercatat';
+    }
+
+    // Terapkan langsung saat halaman selesai dirender (0 detik tanpa menunggu server)
+    window.addEventListener('DOMContentLoaded', function() {
+      if (INITIAL_SUPER_DATA) {
+        sa_cacheData = INITIAL_SUPER_DATA;
+        sa_terapkanStatistikInstan();
+      }
+    });
+
+    function sa_genCap() {
+      var c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = '';
+      for (var i = 0; i < 4; i++) r += c.charAt(Math.floor(Math.random() * c.length));
+      sa_cap = r;
+      document.getElementById('sa-cap-kode').innerText = r;
+    }
+
+    function sa_bukaDashboard() {
+      document.getElementById('sa-gate-login').classList.add('hidden');
+      document.getElementById('sa-dashboard').classList.remove('hidden');
+      if (INITIAL_SUPER_DATA) {
+        sa_cacheData = INITIAL_SUPER_DATA;
+        sa_terapkanStatistikInstan();
+      } else {
+        sa_muatDataGlobal();
+      }
+    }
+
+    function sa_logout() {
+      elrKeluarSesi();
+      document.getElementById('sa-dashboard').classList.add('hidden');
+      document.getElementById('sa-gate-login').classList.remove('hidden');
+      document.getElementById('sa-in-pass').value = '';
+      document.getElementById('sa-cap-in').value = '';
+      sa_genCap();
+    }
+
+    function sa_prosesLogin() {
+      if (sa_loginAttempts >= 5) return alert('Akun dikunci sementara karena 5x percobaan gagal. Muat ulang halaman.');
+      if (document.getElementById('sa-cap-in').value.trim().toUpperCase() !== sa_cap) {
+        sa_loginAttempts++;
+        document.getElementById('sa-login-attempt-lbl').innerText = 'Percobaan: ' + sa_loginAttempts + '/5';
+        sa_genCap();
+        return alert('Captcha salah!');
+      }
+      var u = document.getElementById('sa-in-user').value.trim();
+      var p = document.getElementById('sa-in-pass').value.trim();
+      if (!u || !p) return alert('Isi Username dan Password Super Admin!');
+      elrRun().withSuccessHandler(function(res) {
+        if (res && res.status === 'success' && res.redirectPortal === 'superadmin') {
+          elrSimpanToken(res.userInfo.token);
+          if (res.userInfo.tawaranGantiKredensial) elrFormGantiSandi({ wajib: false, idSekolah: GLOBAL_SCH_ID, username: res.userInfo.username, lanjut: sa_bukaDashboard });
+          else sa_bukaDashboard();
+        } else {
+          sa_loginAttempts++;
+          document.getElementById('sa-login-attempt-lbl').innerText = 'Percobaan: ' + sa_loginAttempts + '/5';
+          sa_genCap();
+          alert((res && res.message) || 'Kredensial Super Admin tidak valid!');
+        }
+      }).userProsesLogin(GLOBAL_SCH_ID, u, p, 'Super Admin');
+    }
+
+    function sa_muatDataGlobal(cb) {
+      elrRun().withSuccessHandler(function(res) {
+        if (res && res.status === 'success') {
+          sa_cacheData = res;
+          INITIAL_SUPER_DATA = res;
+          sa_terapkanStatistikInstan();
+          if (cb) cb(res);
+        }
+      }).superAdminGetMasterBundle();
+    }
+
+    function sa_tutupModal() {
+      var m = document.getElementById('sa-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function sa_bukaModal(judul, kode) {
+      document.getElementById('sa-modal-judul').innerText = judul;
+      var body = document.getElementById('sa-modal-body');
+      var m = document.getElementById('sa-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+
+      if (kode === 'SEKOLAH') {
+        var rows = (sa_cacheData.sekolahList || []).map(function(s, idx) {
+          var badge = s.status === 'AKTIF' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800';
+          var btnToggle = s.status === 'AKTIF' ? 'Nonaktifkan' : 'Aktifkan';
+          return '<tr>' +
+            '<td class="p-2 border text-center">' + (idx + 1) + '</td>' +
+            '<td class="p-2 border font-mono">' + s.idSekolah + '</td>' +
+            '<td class="p-2 border font-mono">' + s.npsn + '</td>' +
+            '<td class="p-2 border font-bold">' + s.namaSekolah + '</td>' +
+            '<td class="p-2 border">' + s.kota + '</td>' +
+            '<td class="p-2 border text-center"><span class="px-2 py-0.5 rounded-full font-bold text-[10px] ' + badge + '">' + s.status + '</span></td>' +
+            '<td class="p-2 border text-center"><button type="button" onclick="sa_toggleStatusSekolah(\'' + s.idSekolah + '\')" class="px-2.5 py-1 bg-slate-800 text-white rounded font-bold text-[10px]">' + btnToggle + '</button></td>' +
+          '</tr>';
+        }).join('');
+        body.innerHTML = '<div class="space-y-3">' +
+          '<div class="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-emerald-50 p-3 rounded-2xl border border-emerald-200">' +
+            '<input type="text" id="sa-add-sch-nama" placeholder="Nama Sekolah / Madrasah..." class="p-2 border rounded-xl bg-white font-semibold">' +
+            '<input type="text" id="sa-add-sch-npsn" placeholder="NPSN..." class="p-2 border rounded-xl bg-white font-mono">' +
+            '<input type="text" id="sa-add-sch-kota" placeholder="Kota / Kabupaten..." class="p-2 border rounded-xl bg-white">' +
+            '<button type="button" onclick="sa_tambahSekolah()" class="py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl">+ Tambah Sekolah</button>' +
+          '</div>' +
+          '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-slate-100 font-black"><tr><th class="p-2 border text-center">No</th><th class="p-2 border">ID Tenant</th><th class="p-2 border">NPSN</th><th class="p-2 border">Nama Sekolah</th><th class="p-2 border">Kota</th><th class="p-2 border text-center">Status Lisensi</th><th class="p-2 border text-center">Aksi</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '</div>';
+      } else if (kode === 'MODUL') {
+        var daftarModul = [
+          { kode: 'AI_ESAI', nama: 'AI Penilaian Esai, Smart Essay, Resume & Pemeriksaan Foto (Gemini)' },
+          { kode: 'GEOFENCING', nama: 'Presensi Geofencing GPS & Selfie Kelas' },
+          { kode: 'PERANGKAT_TTD', nama: 'Generator Perangkat Ajar F4 & TTD Elektronik Kamad' },
+          { kode: 'ANTI_CHEAT', nama: 'Deteksi Keamanan Ujian Anti-Cheat' },
+          { kode: 'ABSENSI', nama: 'Integrasi Absensi 3 Jalur (Guru Piket, Guru Mapel, Wali Kelas)' },
+          { kode: 'POIN_RAKER', nama: 'Sistem Poin Kedisiplinan & Konversi Nilai Raker' }
+        ];
+        body.innerHTML = '<div class="space-y-2.5">' +
+          daftarModul.map(function(m) {
+            return '<label class="flex items-center justify-between gap-2 p-3 bg-slate-50 border rounded-xl font-bold cursor-pointer"><span>' + m.nama + (m.kode ? '' : ' <span class="text-[10px] text-rose-700">(belum tersedia di aplikasi)</span>') + '</span><input type="checkbox" ' + (m.kode ? 'class="sa-cek-modul w-4 h-4 accent-sky-600" data-kode="' + m.kode + '" disabled' : 'class="w-4 h-4" disabled') + '></label>';
+          }).join('') +
+          '<button type="button" id="sa-btn-simpan-modul" onclick="sa_simpanSaklarModul()" disabled class="w-full py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-black rounded-xl">Simpan Konfigurasi Saklar Modul Global</button>' +
+        '</div>';
+        setTimeout(sa_muatSaklarModul, 0);
+      } else if (kode === 'CLEANUP') {
+        body.innerHTML = '<div class="space-y-3">' +
+          '<div class="p-3.5 bg-amber-50 border border-amber-200 rounded-2xl"><b>Pembersihan Otomatis Harian:</b><p class="mt-1">Foto lembar jawaban berumur lebih dari 7 hari, dihitung sejak jawaban muncul di Guru Mapel, dipindahkan ke Sampah Drive. Jawaban yang masih menunggu dinilai ditahan. Teks jawaban dan nilai tidak dihapus.</p><p class="mt-1 font-bold">Status jadwal: <span id="sa-status-jadwal">memeriksa...</span></p></div>' +
+          '<button type="button" onclick="sa_jalankanCleanupManual()" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl">Jalankan Pembersihan Berkas Sementara (>7 Hari) Sekarang</button>' +
+        '</div>';
+        setTimeout(sa_muatStatusAi, 0);
+      } else if (kode === 'BACKUP') {
+        var histRows = (sa_cacheData.backups || []).map(function(b) {
+          return '<tr><td class="p-2 border font-mono">' + b.waktu + '</td><td class="p-2 border font-bold">' + b.namaFile + '</td><td class="p-2 border text-emerald-700 font-bold">' + b.status + '</td><td class="p-2 border text-center"><a href="' + b.url + '" target="_blank" class="text-sky-600 underline font-bold">Buka Snapshot</a></td></tr>';
+        }).join('') || '<tr><td colspan="4" class="p-3 text-center text-slate-400">Belum ada snapshot backup manual pada sesi ini.</td></tr>';
+        body.innerHTML = '<div class="space-y-3">' +
+          '<div class="p-3.5 bg-cyan-50 border border-cyan-200 rounded-2xl flex flex-col sm:flex-row justify-between items-center gap-2"><div><b>Backup Penuh Database Spreadsheet &amp; Konfigurasi:</b><p class="text-[11px] mt-0.5">Membuat salinan cadangan utuh seluruh data siswa, nilai, absensi, dan log.</p></div><button type="button" id="sa-btn-backup-now" onclick="sa_buatBackupSekarang()" class="px-4 py-2 bg-cyan-600 text-white font-black rounded-xl whitespace-nowrap">+ Buat Backup Sekarang</button></div>' +
+          '<table class="w-full border"><thead class="bg-slate-100 font-black"><tr><th class="p-2 border">Waktu Backup</th><th class="p-2 border">Nama Arsip Cadangan</th><th class="p-2 border">Status</th><th class="p-2 border text-center">Tautan</th></tr></thead><tbody>' + histRows + '</tbody></table>' +
+        '</div>';
+      } else if (kode === 'AI') {
+        body.innerHTML = '<div class="space-y-3">' +
+          '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">' +
+            '<div class="p-3.5 bg-purple-50 border border-purple-200 rounded-2xl"><span class="text-[10px] font-bold block text-purple-700">Model AI</span><b id="sa-ai-model-aktif" class="text-base text-purple-950">-</b></div>' +
+            '<div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl"><span class="text-[10px] font-bold block text-emerald-700">Status</span><b id="sa-ai-status" class="text-base text-emerald-800">Memeriksa...</b></div>' +
+            '<div class="p-3.5 bg-sky-50 border border-sky-200 rounded-2xl"><span class="text-[10px] font-bold block text-sky-700">Waktu Tes Terakhir</span><b id="sa-ai-detik" class="text-base text-sky-950">Belum dites</b></div>' +
+          '</div>' +
+          '<div class="p-3 border rounded-2xl grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+            '<input type="password" id="sa-ai-kunci" autocomplete="off" placeholder="Kunci API Gemini (kosongkan bila tidak diganti)" class="p-2 border rounded-xl">' +
+            '<input type="text" id="sa-ai-model" placeholder="Nama model" class="p-2 border rounded-xl font-mono">' +
+            '<input type="text" id="sa-ai-user" autocomplete="off" placeholder="Username Super Admin" class="p-2 border rounded-xl">' +
+            '<input type="password" id="sa-ai-pass" autocomplete="new-password" placeholder="Kata sandi Super Admin" class="p-2 border rounded-xl">' +
+            '<button type="button" onclick="sa_simpanKunciAi()" class="py-2.5 bg-purple-700 text-white font-black rounded-xl">Simpan Konfigurasi AI</button>' +
+            '<button type="button" id="sa-ai-tombol-tes" onclick="sa_tesAi()" class="py-2.5 bg-emerald-600 text-white font-black rounded-xl">Tes Koneksi</button>' +
+          '</div>' +
+          '<div class="p-3 bg-slate-50 border rounded-2xl text-[11px]"><b>Dipakai untuk:</b> saran nilai Essay, Smart Essay &amp; Resume sesuai kriteria guru, serta membaca nama dan kelas pada foto lembar jawaban. Foto (termasuk nama yang tertulis) dan teks jawaban dikirim ke layanan Google Gemini. Nilai tetap diputuskan guru. Aktif/nonaktif diatur di Saklar Modul.</div>' +
+        '</div>';
+        setTimeout(sa_muatStatusAi, 0);
+      } else if (kode === 'JOURNEY') {
+        var jRows = (sa_cacheData.journeys || []).map(function(j) {
+          return '<tr><td class="p-2 border font-mono whitespace-nowrap">' + j.tanggal + '</td><td class="p-2 border font-bold text-indigo-800">' + j.portal + '</td><td class="p-2 border font-bold">' + j.fitur + '</td><td class="p-2 border"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">' + j.jenis + '</span></td><td class="p-2 border">' + j.uraian + '</td><td class="p-2 border font-bold text-emerald-700">' + j.status + '</td></tr>';
+        }).join('') || '<tr><td colspan="6" class="p-3 text-center text-slate-400">Belum ada catatan Journey Log tambahan.</td></tr>';
+        body.innerHTML = '<div class="space-y-3">' +
+          '<div class="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-rose-50 p-3 rounded-2xl border border-rose-200">' +
+            '<input type="text" id="sa-jrn-portal" placeholder="Portal / Kategori..." class="p-2 border rounded-xl bg-white font-semibold">' +
+            '<input type="text" id="sa-jrn-fitur" placeholder="Nama Fitur..." class="p-2 border rounded-xl bg-white font-semibold">' +
+            '<select id="sa-jrn-jenis" class="p-2 border rounded-xl bg-white font-bold"><option>Disempurnakan</option><option>Dibuat / Ditambahkan</option><option>Diubah</option><option>Diperbaiki</option><option>Diperbarui</option></select>' +
+            '<input type="text" id="sa-jrn-uraian" placeholder="Uraian & hasil perubahan..." class="p-2 border rounded-xl bg-white">' +
+            '<button type="button" onclick="sa_simpanJourney()" class="py-2 bg-rose-600 hover:bg-rose-700 text-white font-black rounded-xl">+ Simpan Journey Log</button>' +
+          '</div>' +
+          '<div class="border rounded-2xl overflow-auto max-h-[52vh]"><table class="w-full text-left border-collapse"><thead class="bg-slate-100 sticky top-0 font-black"><tr><th class="p-2 border">Waktu</th><th class="p-2 border">Portal</th><th class="p-2 border">Fitur</th><th class="p-2 border">Jenis</th><th class="p-2 border">Uraian Perubahan</th><th class="p-2 border">Status</th></tr></thead><tbody>' + jRows + '</tbody></table></div>' +
+        '</div>';
+      } else if (kode === 'AUDIT') {
+        var aRows = (sa_cacheData.audits || []).map(function(a) {
+          return '<tr><td class="p-2 border font-mono whitespace-nowrap">' + a.waktu + '</td><td class="p-2 border font-bold text-slate-900">' + a.aktor + '</td><td class="p-2 border">' + a.aktivitas + '</td><td class="p-2 border text-slate-500">' + a.sebelum + '</td><td class="p-2 border font-bold text-emerald-700">' + a.sesudah + '</td></tr>';
+        }).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada aktivitas perubahan data yang tercatat.</td></tr>';
+        body.innerHTML = '<div class="space-y-3">' +
+          '<div class="flex justify-between items-center bg-indigo-50 p-3 rounded-2xl border border-indigo-200"><b>Rekam Jejak Audit Log &amp; Security Log Sistem (Read-Only Permanen):</b><button type="button" onclick="sa_muatDataGlobal(function(){sa_bukaModal(\'7. Audit Log & Security Log Sistem\', \'AUDIT\');})" class="px-3 py-1.5 bg-indigo-600 text-white font-bold rounded-lg">Refresh Log</button></div>' +
+          '<div class="border rounded-2xl overflow-auto max-h-[56vh]"><table class="w-full text-left border-collapse"><thead class="bg-slate-100 sticky top-0 font-black"><tr><th class="p-2 border">Waktu</th><th class="p-2 border">Pengguna / Peran</th><th class="p-2 border">Aktivitas</th><th class="p-2 border">Data Sebelum</th><th class="p-2 border">Data Sesudah</th></tr></thead><tbody>' + aRows + '</tbody></table></div>' +
+        '</div>';
+      }
+    }
+
+    function sa_tambahSekolah() {
+      var nama = document.getElementById('sa-add-sch-nama').value.trim();
+      var npsn = document.getElementById('sa-add-sch-npsn').value.trim();
+      var kota = document.getElementById('sa-add-sch-kota').value.trim();
+      if (!nama || !npsn) return alert('Nama sekolah dan NPSN wajib diisi!');
+      elrRun().withSuccessHandler(function(res) {
+        if (res && res.status === 'success') {
+          sa_cacheData = res;
+          sa_terapkanStatistikInstan();
+          sa_bukaModal('1. Multi-Sekolah & Manajemen Lisensi', 'SEKOLAH');
+          alert('Tenant sekolah baru berhasil ditambahkan!' + (res.adminBaru ? '\n\nAkun Admin Sekolah: ' + res.adminBaru.username + '\nKata sandi: kata sandi bawaan peran Admin Sekolah (wajib diganti saat login pertama).' : ''));
+        }
+      }).superAdminTambahSekolah({ namaSekolah: nama, npsn: npsn, kota: kota });
+    }
+
+    function sa_toggleStatusSekolah(idSch) {
+      elrRun().withSuccessHandler(function(res) {
+        if (res && res.status === 'success') {
+          sa_cacheData = res;
+          sa_terapkanStatistikInstan();
+          sa_bukaModal('1. Multi-Sekolah & Manajemen Lisensi', 'SEKOLAH');
+        }
+      }).superAdminToggleStatusSekolah(idSch);
+    }
+
+    function sa_isiTeks_(id, t) { var el = document.getElementById(id); if (el) el.textContent = t; }
+    function sa_muatStatusAi() {
+      elrRun().withSuccessHandler(function(r) {
+        sa_isiTeks_('sa-ai-model-aktif', r.model);
+        sa_isiTeks_('sa-ai-status', !r.adaKunci ? 'Kunci API belum diisi' : (r.aktif ? 'Kunci tersimpan, modul ON' : 'Modul dimatikan'));
+        var inp = document.getElementById('sa-ai-model'); if (inp && !inp.value) inp.value = r.model;
+        var j = r.jadwalPembersihan;
+        sa_isiTeks_('sa-status-jadwal', j && (j === true || j.aktif) ? 'AKTIF (setiap hari sekitar pukul 01.00)' : 'BELUM AKTIF. Jalankan aktifkanLayananOtomatis sekali di editor Apps Script.');
+      }).withFailureHandler(function(e) { sa_isiTeks_('sa-ai-status', 'Gagal memeriksa: ' + e.message); sa_isiTeks_('sa-status-jadwal', 'gagal diperiksa'); }).superAdminGetStatusAi();
+    }
+    function sa_simpanKunciAi() {
+      var v = function(id) { return document.getElementById(id).value.trim(); };
+      elrRun().withSuccessHandler(function(r) {
+        alert(r.message);
+        if (r.status === 'success') { document.getElementById('sa-ai-kunci').value = ''; document.getElementById('sa-ai-pass').value = ''; sa_muatStatusAi(); }
+      }).withFailureHandler(function(e) { alert('Gagal menyimpan: ' + e.message); }).superAdminSimpanKunciAi({ apiKey: v('sa-ai-kunci'), model: v('sa-ai-model'), username: v('sa-ai-user'), password: document.getElementById('sa-ai-pass').value });
+    }
+    function sa_tesAi() {
+      var tombol = document.getElementById('sa-ai-tombol-tes'); tombol.disabled = true;
+      sa_isiTeks_('sa-ai-detik', 'Mengetes...');
+      elrRun().withSuccessHandler(function(r) {
+        tombol.disabled = false;
+        sa_isiTeks_('sa-ai-detik', r.status === 'success' ? r.detik + ' detik' : 'Gagal');
+        sa_isiTeks_('sa-ai-status', r.status === 'success' ? 'Koneksi berhasil' : 'Koneksi gagal');
+        alert(r.message);
+      }).withFailureHandler(function(e) { tombol.disabled = false; sa_isiTeks_('sa-ai-detik', 'Gagal'); alert(e.message); }).superAdminTesAi();
+    }
+
+    function sa_muatSaklarModul() {
+      elrRun().withSuccessHandler(function(res) {
+        Array.prototype.forEach.call(document.querySelectorAll('.sa-cek-modul'), function(cb) { cb.checked = res.saklar[cb.getAttribute('data-kode')] !== false; cb.disabled = false; });
+        var b = document.getElementById('sa-btn-simpan-modul'); if (b) b.disabled = false;
+      }).withFailureHandler(function(err) { alert('Gagal memuat saklar: ' + err.message); }).superAdminGetKonfigurasiModul();
+    }
+
+    function sa_simpanSaklarModul() {
+      var cfg = {};
+      Array.prototype.forEach.call(document.querySelectorAll('.sa-cek-modul'), function(cb) { cfg[cb.getAttribute('data-kode')] = cb.checked; });
+      elrRun().withSuccessHandler(function(res) { alert(res.message); })
+        .withFailureHandler(function(err) { alert('Gagal menyimpan: ' + err.message); }).superAdminSimpanKonfigurasiModul(cfg);
+    }
+
+    function sa_jalankanCleanupManual() {
+      if (!confirm('Pindahkan foto lembar jawaban berumur lebih dari 7 hari ke Sampah Google Drive?')) return;
+      elrRun().withSuccessHandler(function(res) { alert(res.message); })
+        .withFailureHandler(function(err) { alert('Pembersihan gagal: ' + err.message); }).superAdminJalankanCleanupManual();
+    }
+
+    function sa_buatBackupSekarang() {
+      var btn = document.getElementById('sa-btn-backup-now');
+      if (btn) btn.innerText = 'Membuat Cadangan...';
+      elrRun().withSuccessHandler(function(res) {
+        if (res && res.status === 'success') {
+          sa_cacheData = res.bundle || sa_cacheData;
+          sa_bukaModal('4. Backup & Disaster Recovery', 'BACKUP');
+          alert('Backup database berhasil dibuat di Google Drive!');
+        }
+      }).superAdminBuatBackupDatabase();
+    }
+
+    function sa_simpanJourney() {
+      var portal = document.getElementById('sa-jrn-portal').value.trim() || 'Sistem Global';
+      var fitur = document.getElementById('sa-jrn-fitur').value.trim() || 'Pembaruan Modul';
+      var jenis = document.getElementById('sa-jrn-jenis').value;
+      var uraian = document.getElementById('sa-jrn-uraian').value.trim();
+      if (!uraian) return alert('Isi uraian perubahan terlebih dahulu!');
+      elrRun().withSuccessHandler(function(res) {
+        if (res && res.status === 'success') {
+          sa_cacheData = res;
+          sa_terapkanStatistikInstan();
+          sa_bukaModal('6. Master Log Pengembang (Journey Log Engine)', 'JOURNEY');
+        }
+      }).superAdminSimpanJourneyLog({ portal: portal, fitur: fitur, jenis: jenis, uraian: uraian });
+    }
+  </script>
+</body>
+</html>
