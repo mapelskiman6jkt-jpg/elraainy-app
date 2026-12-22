@@ -1,0 +1,541 @@
+<!-- ==========================================================================
+     MODUL TERISOLASI: PORTAL WAKIL SARPRAS (iOS 27 CRYSTAL GLASS)
+     ========================================================================== -->
+<div id="portal-sarpras" class="portal-view min-h-screen bg-gradient-to-br from-slate-200 via-teal-50 to-emerald-100 p-3 sm:p-8 text-slate-800 hidden">
+  <div class="max-w-7xl mx-auto space-y-5">
+    <header class="ios-glass p-4 sm:p-5 rounded-3xl flex flex-col sm:flex-row justify-between items-center shadow-sm gap-3">
+      <div class="flex items-center space-x-3">
+        <div class="w-12 h-12 rounded-2xl bg-teal-700 text-white flex items-center justify-center text-xl font-bold shadow"><i class="fa-solid fa-boxes-stacked"></i></div>
+        <div>
+          <span class="px-2 py-0.5 bg-teal-100 text-teal-900 rounded-full text-[10px] font-black uppercase">Hak Akses Minimum &bull; Sarana, Prasarana &amp; Aset</span>
+          <h1 class="text-base sm:text-xl font-black text-slate-900">Portal Wakil Sarpras &bull; <span class="pdk-nama-user">Waka Sarpras</span></h1>
+          <p class="text-xs text-slate-600 font-semibold"><span class="pdk-lbl-nama-sekolah">MAN 2 Padang</span> &bull; T.A. <span class="pdk-lbl-ta-sekolah">2026-2027</span></p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="univ_bukaModalInputEksporDokumen(&apos;Waka Sarpras&apos;, &apos;Inventaris & Aset Sarpras&apos;)" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black shadow"><i class="fa-solid fa-file-import mr-1"></i>Input/Ekspor Dokumen</button>
+        <button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-3 py-2 rounded-xl bg-slate-200 text-xs font-bold">Kembali</button>
+        <button type="button" onclick="kembaliKeBerandaPortal()" class="px-3.5 py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">Beranda</button>
+        <button type="button" onclick="keluarKeHalamanSekolah()" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Keluar</button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-teal-300"><div><i class="fa-solid fa-gauge-high text-2xl text-teal-700 mb-2 block"></i><h3 class="font-black text-sm text-teal-950">1. Dashboard Sarpras</h3><p class="text-xs text-slate-500 mt-1">Total aset, kondisi (Baik/Rusak Ringan/Berat), kerusakan terbuka, perbaikan &amp; peminjaman hari ini.</p></div><button type="button" onclick="srp_bukaModal('DASHBOARD')" class="mt-4 w-full py-2 bg-teal-700 text-white rounded-xl font-black text-xs shadow">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-emerald-300"><div><i class="fa-solid fa-barcode text-2xl text-emerald-700 mb-2 block"></i><h3 class="font-black text-sm text-emerald-950">2. Inventaris Aset &amp; QR</h3><p class="text-xs text-slate-500 mt-1">Kode aset otomatis, 7 kategori, ruang, tahun, sumber dana, kondisi, QR &amp; riwayat mutasi.</p></div><button type="button" onclick="srp_bukaModal('ASET')" class="mt-4 w-full py-2 bg-emerald-600 text-white rounded-xl font-black text-xs shadow">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-sky-300"><div><i class="fa-solid fa-door-open text-2xl text-sky-700 mb-2 block"></i><h3 class="font-black text-sm text-sky-950">3. Ruang dan Gedung</h3><p class="text-xs text-slate-500 mt-1">Daftar gedung &amp; ruang (kelas terhubung Master Kelas Admin, lab, perpustakaan, musala, UKS, lapangan).</p></div><button type="button" onclick="srp_bukaModal('RUANG')" class="mt-4 w-full py-2 bg-sky-600 text-white rounded-xl font-black text-xs shadow">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-rose-300"><div><i class="fa-solid fa-screwdriver-wrench text-2xl text-rose-600 mb-2 block"></i><h3 class="font-black text-sm text-rose-950">4. Laporan Kerusakan</h3><p class="text-xs text-slate-500 mt-1">Tiket kerusakan (Baru &rarr; Diverifikasi &rarr; Dijadwalkan &rarr; Dikerjakan &rarr; Selesai / Ditolak) + foto max 200KB.</p></div><button type="button" onclick="srp_bukaModal('KERUSAKAN')" class="mt-4 w-full py-2 bg-rose-600 text-white rounded-xl font-black text-xs shadow">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-amber-300"><div><i class="fa-solid fa-toolbox text-2xl text-amber-600 mb-2 block"></i><h3 class="font-black text-sm text-amber-950">5. Pemeliharaan &amp; Perbaikan</h3><p class="text-xs text-slate-500 mt-1">Jadwal perawatan berkala, riwayat perbaikan, pelaksana internal/eksternal &amp; biaya manual.</p></div><button type="button" onclick="srp_bukaModal('PERBAIKAN')" class="mt-4 w-full py-2 bg-amber-500 text-slate-950 rounded-xl font-black text-xs shadow">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-indigo-300"><div><i class="fa-solid fa-calendar-check text-2xl text-indigo-600 mb-2 block"></i><h3 class="font-black text-sm text-indigo-950">6. Peminjaman Ruang &amp; Alat</h3><p class="text-xs text-slate-500 mt-1">Pengajuan lintas peran + cek bentrok otomatis dengan Jadwal KBM, Kalender Akademik &amp; Ujian.</p></div><button type="button" onclick="srp_bukaModal('PINJAM')" class="mt-4 w-full py-2 bg-indigo-600 text-white rounded-xl font-black text-xs shadow">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-purple-300"><div><i class="fa-solid fa-cart-flatbed text-2xl text-purple-700 mb-2 block"></i><h3 class="font-black text-sm text-purple-950">7. Usulan &amp; Pengadaan</h3><p class="text-xs text-slate-500 mt-1">Kompilasi usulan kebutuhan guru/wakil, persetujuan Kepsek &amp; penerimaan otomatis ke Inventaris.</p></div><button type="button" onclick="srp_bukaModal('PENGADAAN')" class="mt-4 w-full py-2 bg-purple-700 text-white rounded-xl font-black text-xs shadow">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-cyan-300"><div><i class="fa-solid fa-hand-holding-heart text-2xl text-cyan-700 mb-2 block"></i><h3 class="font-black text-sm text-cyan-950">8. Hibah &amp; Sumbangan Sarana</h3><p class="text-xs text-slate-500 mt-1">Pencatatan barang hibah dari mitra/komite/alumni (sinkron dari Humas) + Berita Acara Serah Terima.</p></div><button type="button" onclick="srp_bukaModal('HIBAH')" class="mt-4 w-full py-2 bg-cyan-600 text-white rounded-xl font-black text-xs shadow">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-slate-300"><div><i class="fa-solid fa-clipboard-check text-2xl text-slate-700 mb-2 block"></i><h3 class="font-black text-sm text-slate-900">9. Pemeriksaan Berkala</h3><p class="text-xs text-slate-500 mt-1">Stock opname fisik aset per ruang tiap semester, daftar selisih &amp; tindak lanjut.</p></div><button type="button" onclick="srp_bukaModal('OPNAME')" class="mt-4 w-full py-2 bg-slate-700 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-orange-300"><div><i class="fa-solid fa-right-left text-2xl text-orange-600 mb-2 block"></i><h3 class="font-black text-sm text-orange-950">10. Mutasi &amp; Penghapusan Aset</h3><p class="text-xs text-slate-500 mt-1">Pindah ruang aset &amp; usulan penghapusan aset dengan berita acara resmi (riwayat tetap tersimpan).</p></div><button type="button" onclick="srp_bukaModal('MUTASI')" class="mt-4 w-full py-2 bg-orange-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-lime-300"><div><i class="fa-solid fa-fire-extinguisher text-2xl text-lime-700 mb-2 block"></i><h3 class="font-black text-sm text-lime-950">11. Kebersihan, Keamanan &amp; K3</h3><p class="text-xs text-slate-500 mt-1">Jadwal kebersihan, pemeriksaan APAR/P3K, jalur evakuasi &amp; checklist harian Guru Piket.</p></div><button type="button" onclick="srp_bukaModal('K3')" class="mt-4 w-full py-2 bg-lime-700 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-blue-300"><div><i class="fa-solid fa-bolt text-2xl text-blue-600 mb-2 block"></i><h3 class="font-black text-sm text-blue-950">12. Utilitas (Listrik, Air, Internet)</h3><p class="text-xs text-slate-500 mt-1">Pencatatan pemakaian listrik, air, dan internet bulanan yang diisi manual.</p></div><button type="button" onclick="srp_bukaModal('UTILITAS')" class="mt-4 w-full py-2 bg-blue-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-rose-300 sm:col-span-2 lg:col-span-2"><div><i class="fa-solid fa-file-pdf text-2xl text-rose-700 mb-2 block"></i><h3 class="font-black text-sm text-rose-950">13. Rekap &amp; Ekspor PDF + Cetak Label QR Aset</h3><p class="text-xs text-slate-500 mt-1">Rekap kondisi aset, kerusakan, perbaikan, peminjaman, pengadaan, hibah &amp; opname (Bulanan/3 Bulan/Semester/Tahunan) langsung PDF.</p></div><button type="button" onclick="srp_bukaModal('REKAP')" class="mt-4 w-full py-2 bg-rose-700 text-white rounded-xl font-black text-xs shadow">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-sky-300 sm:col-span-2 lg:col-span-2"><div><i class="fa-solid fa-comments text-2xl text-sky-600 mb-2 block"></i><h3 class="font-black text-sm text-sky-950">14. Percakapan Antar-Guru &amp; Pengumuman Humas</h3><p class="text-xs text-slate-500 mt-1">Koordinasi langsung dengan seluruh pendidik serta pengajuan pengumuman fasilitas ke Humas.</p></div><div class="mt-4 grid grid-cols-2 gap-2"><button type="button" onclick="chat_bukaPercakapanGuru('Waka Sarpras')" class="py-2 bg-sky-600 text-white rounded-xl font-bold text-xs">Percakapan Guru</button><button type="button" onclick="hms_bukaAksesLintasPeran('Waka Sarpras')" class="py-2 bg-teal-600 text-white rounded-xl font-bold text-xs">Ajukan Info ke Humas</button></div></div>
+    </div>
+  </div>
+</div>
+
+<div id="srp-modal-utama" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
+  <div class="bg-white rounded-3xl p-4 sm:p-5 max-w-6xl w-full h-[94vh] max-h-[94vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl my-auto">
+    <div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2 shrink-0">
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-[11px]">Kembali</button>
+        <button type="button" onclick="kembaliKeBerandaPortal()" class="px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[11px]">Beranda</button>
+        <h3 id="srp-judul-modal" class="font-black text-sm text-teal-950">Modul Wakil Sarpras</h3>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="srp_eksporExcelModal()" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black text-[10px]"><i class="fa-solid fa-file-excel mr-1"></i>Ekspor Excel</button>
+        <button type="button" onclick="cetakKartuPdf('srp-konten-dinamis', 'Laporan_Sarpras_PDF')" class="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-black text-[10px]"><i class="fa-solid fa-file-pdf mr-1"></i>Ekspor PDF</button>
+        <button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold px-1">&times;</button>
+      </div>
+    </div>
+    <div id="srp-konten-dinamis" class="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3 pr-1"></div>
+  </div>
+</div>
+
+<script>
+  var srp_bundle = null, srp_fotoKerusakanB64 = '', srp_tabAktif = 'DASHBOARD', srp_metodeInput = 'MANUAL', srp_fileUploadObj = null;
+  try {
+    var _srpCache = sessionStorage.getItem('elraainy_srp_cache_v1');
+    if (_srpCache) srp_bundle = JSON.parse(_srpCache);
+  } catch (eSrpC) {}
+
+  function srp_initPortalSarpras(uInfo) { srp_muatBundle(null, true); }
+
+  function srp_muatBundle(cb, paksaRefresh) {
+    if (srp_bundle && !paksaRefresh) {
+      if (cb) cb(srp_bundle);
+      elrRun().withSuccessHandler(function(res) {
+        if (res && res.status === 'success') {
+          srp_bundle = res;
+          try { sessionStorage.setItem('elraainy_srp_cache_v1', JSON.stringify(res)); } catch (e) {}
+        }
+      }).sarprasGetMasterBundle(GLOBAL_SCH_ID);
+      return;
+    }
+    elrRun().withSuccessHandler(function(res) {
+      srp_bundle = res || { asets: [], ruangs: [], kerusakans: [], pinjams: [], pengadaans: [], hibahs: [], logUmum: [] };
+      try { sessionStorage.setItem('elraainy_srp_cache_v1', JSON.stringify(srp_bundle)); } catch (e) {}
+      if (cb) cb(srp_bundle);
+    }).sarprasGetMasterBundle(GLOBAL_SCH_ID);
+  }
+
+  function srp_eksporExcelModal() {
+    var box = document.getElementById('srp-konten-dinamis');
+    if (!box) return;
+    var tbls = box.querySelectorAll('table');
+    var htmlTbl = tbls.length ? Array.prototype.map.call(tbls, function(t) { return t.outerHTML; }).join('<br>') : box.innerHTML;
+    var judul = (document.getElementById('srp-judul-modal') && document.getElementById('srp-judul-modal').innerText) || 'Laporan_Sarpras';
+    var fullHtml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>table{border-collapse:collapse;}th,td{border:1px solid #333;padding:5px;}</style></head><body><h3>' + judul + '</h3>' + htmlTbl + '</body></html>';
+    var blob = new Blob(['\ufeff', fullHtml], { type: 'application/vnd.ms-excel' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = judul.replace(/[^a-zA-Z0-9_-]/g, '_') + '.xls';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function srp_pilihMetodeInputDok(m) {
+    srp_metodeInput = m;
+    srp_fileUploadObj = null;
+    ['MANUAL', 'WORD', 'EXCEL', 'PDF', 'GDRIVE'].forEach(function(k) {
+      var b = document.getElementById('srp-btn-imp-' + k);
+      if (b) b.className = (k === m) ? 'px-2.5 py-1 rounded-lg bg-teal-700 text-white font-black text-[10px]' : 'px-2.5 py-1 rounded-lg bg-white border text-slate-700 font-bold text-[10px]';
+    });
+    var panelImp = document.getElementById('srp-panel-import-dok');
+    var boxFile = document.getElementById('srp-box-imp-file');
+    var boxGd = document.getElementById('srp-box-imp-gd');
+    if (panelImp) panelImp.classList.toggle('hidden', m === 'MANUAL');
+    if (boxFile) boxFile.classList.toggle('hidden', !(m === 'WORD' || m === 'EXCEL' || m === 'PDF'));
+    if (boxGd) boxGd.classList.toggle('hidden', m !== 'GDRIVE');
+  }
+
+  function srp_bacaFileDokumen(inp) {
+    if (!inp.files || !inp.files[0]) return;
+    var f = inp.files[0];
+    var r = new FileReader();
+    r.onload = function(e) {
+      srp_fileUploadObj = { b64File: e.target.result, fileName: f.name, mimeType: f.type };
+      var lbl = document.getElementById('srp-lbl-imp-file');
+      if (lbl) lbl.innerText = 'Siap diimpor: ' + f.name;
+    };
+    r.readAsDataURL(f);
+  }
+
+  function srp_prosesImportDokumen(tab) {
+    var gdEl = document.getElementById('srp-in-imp-gd');
+    var gdUrl = gdEl ? gdEl.value.trim() : '';
+    if ((srp_metodeInput === 'WORD' || srp_metodeInput === 'EXCEL' || srp_metodeInput === 'PDF') && !srp_fileUploadObj) return alert('Pilih file dokumen terlebih dahulu!');
+    if (srp_metodeInput === 'GDRIVE' && !gdUrl) return alert('Tempel tautan Google Drive / Docs / Sheets terlebih dahulu!');
+    var btn = document.getElementById('srp-btn-proses-imp');
+    if (btn) btn.innerText = 'Memproses Dokumen...';
+    elrRun().withSuccessHandler(function(res) {
+      if (btn) btn.innerText = 'Proses & Simpan Data Dokumen';
+      alert(res.message);
+      if (res && res.bundle) {
+        srp_bundle = res.bundle;
+        try { sessionStorage.setItem('elraainy_srp_cache_v1', JSON.stringify(srp_bundle)); } catch (e) {}
+        srp_renderKonten(tab, srp_bundle);
+      } else {
+        srp_bukaModal(tab);
+      }
+    }).sarprasImportMassalDokumen(GLOBAL_SCH_ID, tab, {
+      b64File: srp_fileUploadObj ? srp_fileUploadObj.b64File : '',
+      fileName: srp_fileUploadObj ? srp_fileUploadObj.fileName : '',
+      mimeType: srp_fileUploadObj ? srp_fileUploadObj.mimeType : '',
+      gdriveUrl: gdUrl
+    });
+  }
+
+  function srp_renderToolbarSumberInput_(tab) {
+    if (tab === 'DASHBOARD' || tab === 'REKAP') return '';
+    return '<div class="p-2.5 bg-slate-100 border border-slate-300 rounded-2xl space-y-2">' +
+      '<div class="flex flex-wrap items-center justify-between gap-2">' +
+        '<span class="text-[10px] font-black text-slate-700 uppercase"><i class="fa-solid fa-file-import mr-1 text-teal-700"></i>Metode Input Data / Dokumen Isian:</span>' +
+        '<div class="flex flex-wrap gap-1">' +
+          '<button type="button" id="srp-btn-imp-MANUAL" onclick="srp_pilihMetodeInputDok(&apos;MANUAL&apos;)" class="px-2.5 py-1 rounded-lg bg-teal-700 text-white font-black text-[10px]">Manual</button>' +
+          '<button type="button" id="srp-btn-imp-WORD" onclick="srp_pilihMetodeInputDok(&apos;WORD&apos;)" class="px-2.5 py-1 rounded-lg bg-white border text-slate-700 font-bold text-[10px]">Word (.doc/.docx)</button>' +
+          '<button type="button" id="srp-btn-imp-EXCEL" onclick="srp_pilihMetodeInputDok(&apos;EXCEL&apos;)" class="px-2.5 py-1 rounded-lg bg-white border text-slate-700 font-bold text-[10px]">Excel (.xls/.xlsx/.csv)</button>' +
+          '<button type="button" id="srp-btn-imp-PDF" onclick="srp_pilihMetodeInputDok(&apos;PDF&apos;)" class="px-2.5 py-1 rounded-lg bg-white border text-slate-700 font-bold text-[10px]">PDF (.pdf)</button>' +
+          '<button type="button" id="srp-btn-imp-GDRIVE" onclick="srp_pilihMetodeInputDok(&apos;GDRIVE&apos;)" class="px-2.5 py-1 rounded-lg bg-white border text-slate-700 font-bold text-[10px]">Link GDrive</button>' +
+        '</div>' +
+      '</div>' +
+      '<div id="srp-panel-import-dok" class="hidden p-2.5 bg-white border border-teal-300 rounded-xl space-y-2">' +
+        '<div id="srp-box-imp-file" class="flex flex-wrap items-center justify-between gap-2"><input type="file" accept=".doc,.docx,.xls,.xlsx,.csv,.pdf,.txt" onchange="srp_bacaFileDokumen(this)" class="text-[11px]"><span id="srp-lbl-imp-file" class="text-[10px] font-bold text-teal-800">Pilih dokumen Word / Excel / PDF</span></div>' +
+        '<div id="srp-box-imp-gd" class="hidden"><input type="text" id="srp-in-imp-gd" placeholder="Tempel Link Google Drive / Google Docs / Google Sheets..." class="w-full p-2 border rounded-xl font-mono text-[11px]"></div>' +
+        '<button type="button" id="srp-btn-proses-imp" onclick="srp_prosesImportDokumen(&apos;' + tab + '&apos;)" class="w-full py-1.5 bg-teal-700 text-white font-black rounded-xl text-[11px]">Proses &amp; Simpan Data Dokumen</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function srp_bukaModal(tab) {
+    srp_tabAktif = tab;
+    srp_metodeInput = 'MANUAL';
+    bukaModalById('srp-modal-utama');
+    var judulMap = {
+      DASHBOARD: '1. Dashboard Ringkasan Sarana & Prasarana',
+      ASET: '2. Inventaris Aset & Kode QR Otomatis',
+      RUANG: '3. Daftar Ruang & Gedung (Sinkron Master Kelas Admin)',
+      KERUSAKAN: '4. Laporan Kerusakan & Alur Status Tiket',
+      PERBAIKAN: '5. Pemeliharaan & Perbaikan Berkala',
+      PINJAM: '6. Peminjaman Ruang & Alat (Deteksi Bentrok Jadwal Otomatis)',
+      PENGADAAN: '7. Usulan Kebutuhan & Pengadaan Barang',
+      HIBAH: '8. Hibah & Sumbangan Sarana (Sinkron dari Humas)',
+      OPNAME: '9. Pemeriksaan Berkala (Stock Opname Semester)',
+      MUTASI: '10. Mutasi Ruang & Penghapusan Aset (Berita Acara)',
+      K3: '11. Kebersihan, Keamanan, APAR, P3K & Checklist Harian Piket',
+      UTILITAS: '12. Catatan Utilitas (Listrik, Air & Internet)',
+      REKAP: '13. Rekapitulasi & Ekspor Excel / PDF Sarpras'
+    };
+    document.getElementById('srp-judul-modal').innerText = judulMap[tab] || 'Portal Wakil Sarpras';
+    if (srp_bundle) {
+      srp_renderKonten(tab, srp_bundle);
+    } else {
+      srp_renderKonten(tab, { asets: [], ruangs: [], kerusakans: [], pinjams: [], pengadaans: [], hibahs: [], logUmum: [] });
+      srp_muatBundle(function(b) { srp_renderKonten(tab, b); }, true);
+    }
+  }
+
+  function srp_renderKonten(tab, b) {
+    var box = document.getElementById('srp-konten-dinamis');
+    var asets = b.asets || [], ruangs = b.ruangs || [], kerusakans = b.kerusakans || [], pinjams = b.pinjams || [], pengadaans = b.pengadaans || [], hibahs = b.hibahs || [];
+    var optRuang = ruangs.map(function(r) { return '<option value="' + r.namaRuang + '">' + r.namaRuang + ' (' + r.jenis + ')</option>'; }).join('');
+    var toolbarImp = srp_renderToolbarSumberInput_(tab);
+
+    if (tab === 'DASHBOARD') {
+      var baik = asets.filter(function(a) { return a.kondisi === 'Baik'; }).length;
+      var rr = asets.filter(function(a) { return a.kondisi === 'Rusak Ringan'; }).length;
+      var rb = asets.filter(function(a) { return a.kondisi === 'Rusak Berat'; }).length;
+      var kOpen = kerusakans.filter(function(k) { return k.status !== 'Selesai' && k.status !== 'Ditolak'; }).length;
+      var pAktif = pinjams.filter(function(p) { return p.status === 'Diajukan' || p.status === 'Disetujui' || p.status === 'Dipakai'; }).length;
+      var uPending = pengadaans.filter(function(u) { return u.status === 'Usulan' || u.status === 'Dikompilasi'; }).length;
+      box.innerHTML =
+        '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">' +
+          '<div class="p-4 bg-teal-50 border border-teal-200 rounded-2xl"><span class="text-[10px] font-bold text-teal-800 block">Total Item Aset</span><b class="text-2xl font-black text-teal-950">' + asets.length + '</b></div>' +
+          '<div class="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl"><span class="text-[10px] font-bold text-emerald-800 block">Kondisi Baik / RR / RB</span><b class="text-sm font-black text-emerald-950">' + baik + ' Baik &bull; ' + rr + ' RR &bull; ' + rb + ' RB</b></div>' +
+          '<div class="p-4 bg-rose-50 border border-rose-200 rounded-2xl"><span class="text-[10px] font-bold text-rose-800 block">Laporan Kerusakan Terbuka</span><b class="text-2xl font-black text-rose-900">' + kOpen + ' Tiket</b></div>' +
+          '<div class="p-4 bg-indigo-50 border border-indigo-200 rounded-2xl"><span class="text-[10px] font-bold text-indigo-800 block">Peminjaman &amp; Pengadaan</span><b class="text-sm font-black text-indigo-950">' + pAktif + ' Pinjam &bull; ' + uPending + ' Usulan</b></div>' +
+        '</div>';
+      return;
+    }
+
+    if (tab === 'ASET') {
+      box.innerHTML =
+        toolbarImp +
+        '<div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl space-y-2">' +
+          '<b class="text-emerald-950 block">Tambah Inventaris Aset Baru (Kode Aset &amp; QR Otomatis):</b>' +
+          '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">' +
+            '<input type="text" id="srp-as-nama" placeholder="Nama Barang / Aset..." class="p-2 border rounded-xl bg-white font-bold">' +
+            '<select id="srp-as-kat" class="p-2 border rounded-xl bg-white font-bold"><option>Elektronik/IT</option><option>Mebeler</option><option>Bangunan</option><option>Alat Lab</option><option>Alat Olahraga</option><option>Kendaraan</option><option>Lainnya</option></select>' +
+            '<select id="srp-as-ruang" class="p-2 border rounded-xl bg-white font-bold">' + optRuang + '</select>' +
+            '<input type="number" id="srp-as-jml" value="1" min="1" class="p-2 border rounded-xl bg-white text-center font-bold">' +
+          '</div>' +
+          '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">' +
+            '<input type="text" id="srp-as-tahun" value="2026" class="p-2 border rounded-xl bg-white">' +
+            '<input type="text" id="srp-as-dana" placeholder="Sumber Dana (Manual)..." class="p-2 border rounded-xl bg-white">' +
+            '<select id="srp-as-kondisi" class="p-2 border rounded-xl bg-white font-bold"><option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option></select>' +
+            '<input type="text" id="srp-as-pj" placeholder="Penanggung Jawab..." class="p-2 border rounded-xl bg-white">' +
+          '</div>' +
+          '<button type="button" onclick="srp_simpanAset()" class="w-full py-2 bg-emerald-600 text-white font-black rounded-xl">Simpan Aset &amp; Terbitkan Kode QR &rarr;</button>' +
+        '</div>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-emerald-100 font-black text-[10px]"><tr><th class="p-2 border">Kode Aset / QR</th><th class="p-2 border">Nama Aset</th><th class="p-2 border">Kategori</th><th class="p-2 border">Ruang</th><th class="p-2 border text-center">Jml</th><th class="p-2 border">Sumber Dana</th><th class="p-2 border text-center">Kondisi</th><th class="p-2 border text-center">Status</th></tr></thead><tbody class="divide-y">' +
+        (asets.map(function(a) { return '<tr><td class="p-2 border font-mono font-bold">' + a.kodeAset + '</td><td class="p-2 border font-bold">' + a.nama + '</td><td class="p-2 border">' + a.kategori + '</td><td class="p-2 border">' + a.ruang + '</td><td class="p-2 border text-center">' + a.jumlah + '</td><td class="p-2 border">' + a.sumberDana + '</td><td class="p-2 border text-center font-bold">' + a.kondisi + '</td><td class="p-2 border text-center">' + a.status + '</td></tr>'; }).join('') || '<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada data inventaris aset.</td></tr>') +
+        '</tbody></table></div>';
+      return;
+    }
+
+    if (tab === 'RUANG') {
+      box.innerHTML =
+        toolbarImp +
+        '<div class="p-3 bg-sky-50 border border-sky-200 rounded-2xl flex flex-wrap gap-2 items-end">' +
+          '<div class="flex-1 min-w-[160px]"><label class="text-[10px] font-bold block">Nama Ruang / Gedung:</label><input type="text" id="srp-rg-nama" placeholder="Lab Komputer / Aula / Ruang Kelas..." class="w-full p-2 border rounded-xl bg-white font-bold"></div>' +
+          '<div><label class="text-[10px] font-bold block">Jenis Ruang:</label><select id="srp-rg-jenis" class="p-2 border rounded-xl bg-white font-bold"><option>Ruang Kelas</option><option>Laboratorium</option><option>Perpustakaan</option><option>Musala</option><option>UKS</option><option>Kantor</option><option>Toilet</option><option>Lapangan</option></select></div>' +
+          '<div><label class="text-[10px] font-bold block">Kapasitas:</label><input type="number" id="srp-rg-kap" value="36" class="w-20 p-2 border rounded-xl bg-white text-center font-bold"></div>' +
+          '<div><label class="text-[10px] font-bold block">PJ Ruang:</label><input type="text" id="srp-rg-pj" placeholder="Nama PJ..." class="p-2 border rounded-xl bg-white"></div>' +
+          '<button type="button" onclick="srp_simpanRuang()" class="px-4 py-2 bg-sky-600 text-white font-black rounded-xl">+ Tambah Ruang</button>' +
+        '</div>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-sky-100 font-black text-[10px]"><tr><th class="p-2 border">No</th><th class="p-2 border">Nama Ruang</th><th class="p-2 border">Jenis</th><th class="p-2 border text-center">Kapasitas</th><th class="p-2 border text-center">Kondisi</th><th class="p-2 border">PJ Ruang</th></tr></thead><tbody class="divide-y">' +
+        ruangs.map(function(r, i) { return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-bold">' + r.namaRuang + '</td><td class="p-2 border">' + r.jenis + '</td><td class="p-2 border text-center">' + r.kapasitas + ' Org</td><td class="p-2 border text-center font-bold text-emerald-700">' + r.kondisi + '</td><td class="p-2 border">' + r.pj + '</td></tr>'; }).join('') +
+        '</tbody></table></div>';
+      return;
+    }
+
+    if (tab === 'KERUSAKAN') {
+      box.innerHTML =
+        toolbarImp +
+        '<div class="p-3 bg-rose-50 border border-rose-200 rounded-2xl space-y-2">' +
+          '<b class="text-rose-950 block">Formulir Laporan Kerusakan Sarana (Foto Maksimal 200 KB):</b>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-4 gap-2">' +
+            '<select id="srp-kr-ruang" class="p-2 border rounded-xl bg-white font-bold">' + optRuang + '</select>' +
+            '<input type="text" id="srp-kr-aset" placeholder="Nama Aset..." class="p-2 border rounded-xl bg-white">' +
+            '<select id="srp-kr-prio" class="p-2 border rounded-xl bg-white font-bold"><option value="Sedang">Prioritas Sedang</option><option value="Tinggi (Darurat)">Prioritas Tinggi</option><option value="Rendah">Prioritas Rendah</option></select>' +
+            '<input type="file" id="srp-kr-foto" accept="image/*" onchange="srp_validasiFoto200Kb(this)" class="p-1.5 border rounded-xl bg-white text-[10px]">' +
+          '</div>' +
+          '<div class="flex gap-2"><input type="text" id="srp-kr-uraian" placeholder="Uraian kerusakan..." class="flex-1 p-2 border rounded-xl bg-white"><button type="button" onclick="srp_kirimLaporanKerusakan(&apos;Waka Sarpras&apos;)" class="px-4 py-2 bg-rose-600 text-white font-black rounded-xl">Kirim Tiket</button></div>' +
+        '</div>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-rose-100 font-black text-[10px]"><tr><th class="p-2 border">ID Tiket</th><th class="p-2 border">Tanggal</th><th class="p-2 border">Pelapor</th><th class="p-2 border">Ruang &amp; Aset</th><th class="p-2 border">Uraian</th><th class="p-2 border text-center">Status</th><th class="p-2 border text-center">Aksi Status</th></tr></thead><tbody class="divide-y">' +
+        (kerusakans.map(function(k) {
+          return '<tr><td class="p-2 border font-mono font-bold">' + k.idTiket + '</td><td class="p-2 border">' + k.tanggal + '</td><td class="p-2 border font-bold">' + k.pelapor + '</td><td class="p-2 border">' + k.ruang + ' (' + k.aset + ')</td><td class="p-2 border">' + k.uraian + '</td><td class="p-2 border text-center font-black">' + k.status + '</td>' +
+            '<td class="p-2 border text-center"><select onchange="if(this.value) srp_ubahStatus(&apos;KERUSAKAN&apos;,&apos;' + k.idTiket + '&apos;,this.value)" class="p-1 border rounded bg-white text-[10px] font-bold"><option value="">-- Status --</option><option value="Diverifikasi">Diverifikasi</option><option value="Dijadwalkan">Dijadwalkan</option><option value="Dikerjakan">Dikerjakan</option><option value="Selesai">Selesai</option><option value="Ditolak">Ditolak</option></select></td></tr>';
+        }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada laporan kerusakan.</td></tr>') +
+        '</tbody></table></div>';
+      return;
+    }
+
+    if (tab === 'PINJAM') {
+      box.innerHTML =
+        toolbarImp +
+        '<div class="p-3 bg-indigo-50 border border-indigo-200 rounded-2xl space-y-2">' +
+          '<b class="text-indigo-950 block">Ajukan Peminjaman Ruang &amp; Alat (Cek Bentrok Otomatis):</b>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-5 gap-2">' +
+            '<select id="srp-pj-ruang" class="p-2 border rounded-xl bg-white font-bold">' + optRuang + '</select>' +
+            '<input type="text" id="srp-pj-alat" placeholder="Alat..." class="p-2 border rounded-xl bg-white">' +
+            '<input type="date" id="srp-pj-tgl" class="p-2 border rounded-xl bg-white font-bold">' +
+            '<input type="text" id="srp-pj-jam" value="08.00 - 10.00" class="p-2 border rounded-xl bg-white font-mono">' +
+            '<input type="text" id="srp-pj-keperluan" placeholder="Keperluan..." class="p-2 border rounded-xl bg-white">' +
+          '</div>' +
+          '<button type="button" onclick="srp_ajukanPinjam(&apos;Waka Sarpras&apos;)" class="w-full py-2 bg-indigo-600 text-white font-black rounded-xl">Ajukan Peminjaman &rarr;</button>' +
+        '</div>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-indigo-100 font-black text-[10px]"><tr><th class="p-2 border">ID</th><th class="p-2 border">Pemohon</th><th class="p-2 border">Ruang &amp; Alat</th><th class="p-2 border">Tanggal &amp; Jam</th><th class="p-2 border">Keperluan</th><th class="p-2 border text-center">Status</th><th class="p-2 border text-center">Aksi</th></tr></thead><tbody class="divide-y">' +
+        (pinjams.map(function(p) {
+          return '<tr><td class="p-2 border font-mono">' + p.idPinjam + '</td><td class="p-2 border font-bold">' + p.pemohon + '</td><td class="p-2 border">' + p.ruang + ' / ' + p.alat + '</td><td class="p-2 border font-mono text-[10px]">' + p.tanggal + ' (' + p.jam + ')</td><td class="p-2 border">' + p.keperluan + '</td><td class="p-2 border text-center font-black">' + p.status + '</td>' +
+            '<td class="p-2 border text-center space-x-1"><button type="button" onclick="srp_ubahStatus(&apos;PINJAM&apos;,&apos;' + p.idPinjam + '&apos;,&apos;Disetujui&apos;)" class="px-2 py-0.5 bg-emerald-600 text-white rounded text-[10px] font-bold">Setujui</button><button type="button" onclick="srp_ubahStatus(&apos;PINJAM&apos;,&apos;' + p.idPinjam + '&apos;,&apos;Dikembalikan&apos;)" class="px-2 py-0.5 bg-sky-600 text-white rounded text-[10px] font-bold">Kembali</button><button type="button" onclick="srp_ubahStatus(&apos;PINJAM&apos;,&apos;' + p.idPinjam + '&apos;,&apos;Ditolak&apos;)" class="px-2 py-0.5 bg-rose-600 text-white rounded text-[10px] font-bold">Tolak</button></td></tr>';
+        }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada pengajuan peminjaman.</td></tr>') +
+        '</tbody></table></div>';
+      return;
+    }
+
+    if (tab === 'PENGADAAN') {
+      box.innerHTML =
+        toolbarImp +
+        '<div class="p-3 bg-purple-50 border border-purple-200 rounded-2xl grid grid-cols-1 sm:grid-cols-4 gap-2">' +
+          '<input type="text" id="srp-pg-barang" placeholder="Nama Barang..." class="p-2 border rounded-xl bg-white font-bold">' +
+          '<input type="number" id="srp-pg-jml" value="1" min="1" class="p-2 border rounded-xl bg-white text-center font-bold">' +
+          '<input type="text" id="srp-pg-biaya" placeholder="Perkiraan Biaya (Manual)..." class="p-2 border rounded-xl bg-white">' +
+          '<button type="button" onclick="srp_ajukanPengadaan(&apos;Waka Sarpras&apos;)" class="py-2 bg-purple-700 text-white font-black rounded-xl">+ Ajukan</button>' +
+        '</div>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-purple-100 font-black text-[10px]"><tr><th class="p-2 border">ID</th><th class="p-2 border">Pengusul</th><th class="p-2 border">Barang</th><th class="p-2 border text-center">Jml</th><th class="p-2 border">Biaya</th><th class="p-2 border text-center">Status</th><th class="p-2 border text-center">Proses &amp; Surat</th></tr></thead><tbody class="divide-y">' +
+        (pengadaans.map(function(u) {
+          return '<tr><td class="p-2 border font-mono">' + u.idUsulan + '</td><td class="p-2 border font-bold">' + u.pengusul + '</td><td class="p-2 border font-bold">' + u.namaBarang + '</td><td class="p-2 border text-center">' + u.jumlah + '</td><td class="p-2 border">' + u.biaya + '</td><td class="p-2 border text-center font-black">' + u.status + '</td>' +
+            '<td class="p-2 border text-center">' + srp_aksiPengadaan_(u) + '</td></tr>';
+        }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada usulan pengadaan.</td></tr>') +
+        '</tbody></table></div>';
+      return;
+    }
+
+    if (tab === 'HIBAH') {
+      box.innerHTML =
+        toolbarImp +
+        '<div class="p-3 bg-cyan-50 border border-cyan-200 rounded-2xl grid grid-cols-1 sm:grid-cols-4 gap-2">' +
+          '<input type="text" id="srp-hb-pemberi" placeholder="Pemberi Hibah..." class="p-2 border rounded-xl bg-white font-bold">' +
+          '<input type="text" id="srp-hb-barang" placeholder="Nama Barang..." class="p-2 border rounded-xl bg-white font-bold">' +
+          '<input type="number" id="srp-hb-jml" value="1" min="1" class="p-2 border rounded-xl bg-white text-center font-bold">' +
+          '<button type="button" onclick="srp_simpanHibah()" class="py-2 bg-cyan-600 text-white font-black rounded-xl">Catat Hibah</button>' +
+        '</div>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-cyan-100 font-black text-[10px]"><tr><th class="p-2 border">Tanggal</th><th class="p-2 border">Pemberi</th><th class="p-2 border">Barang</th><th class="p-2 border text-center">Jml</th><th class="p-2 border text-center">Status</th></tr></thead><tbody class="divide-y">' +
+        (hibahs.map(function(h) { return '<tr><td class="p-2 border">' + h.tanggal + '</td><td class="p-2 border font-bold">' + h.pemberi + '</td><td class="p-2 border font-bold">' + h.namaBarang + '</td><td class="p-2 border text-center">' + h.jumlah + '</td><td class="p-2 border text-center font-bold">' + h.status + '</td></tr>'; }).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada catatan hibah.</td></tr>') +
+        '</tbody></table></div>';
+      return;
+    }
+
+    box.innerHTML =
+      toolbarImp +
+      '<div class="p-3.5 bg-slate-50 border rounded-2xl space-y-2">' +
+        '<b class="text-slate-900 block">Pencatatan ' + tab + ' (Audit Log &amp; Ekspor PDF):</b>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' +
+          '<input type="text" id="srp-gen-judul" placeholder="Judul / Objek / Ruang..." class="p-2 border rounded-xl bg-white font-bold">' +
+          '<input type="text" id="srp-gen-detail" placeholder="Keterangan / Biaya Manual..." class="p-2 border rounded-xl bg-white">' +
+          '<button type="button" onclick="srp_simpanLogUmum(&apos;' + tab + '&apos;)" class="py-2 bg-teal-700 text-white font-black rounded-xl">Simpan ' + tab + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-teal-100 font-black text-[10px]"><tr><th class="p-2 border">Waktu</th><th class="p-2 border">Kategori</th><th class="p-2 border">Objek</th><th class="p-2 border">Detail</th><th class="p-2 border text-center">Status</th></tr></thead><tbody class="divide-y">' +
+      ((b.logUmum || []).filter(function(l) { return String(l.kategori) === String(tab); }).map(function(l) { return '<tr><td class="p-2 border font-mono text-[10px]">' + l.waktu + '</td><td class="p-2 border font-bold">' + l.kategori + '</td><td class="p-2 border font-bold">' + l.judul + '</td><td class="p-2 border">' + l.detail + '</td><td class="p-2 border text-center font-bold">' + l.status + '</td></tr>'; }).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Siap dicatat atau diekspor ke PDF.</td></tr>') +
+      '</tbody></table></div>';
+  }
+
+  function srp_validasiFoto200Kb(inp) {
+    if (!inp.files || !inp.files[0]) return;
+    if (inp.files[0].size > 200 * 1024) {
+      alert('Ukuran foto melebihi batas maksimal 200 KB!');
+      inp.value = '';
+      srp_fotoKerusakanB64 = '';
+      return;
+    }
+    var r = new FileReader();
+    r.onload = function(e) { srp_fotoKerusakanB64 = e.target.result; };
+    r.readAsDataURL(inp.files[0]);
+  }
+
+  function srp_simpanAset() {
+    var nm = document.getElementById('srp-as-nama').value.trim();
+    if (!nm) return alert('Isi nama aset!');
+    elrRun().withSuccessHandler(function(res) { alert(res.message); srp_bundle = null; sessionStorage.removeItem('elraainy_srp_cache_v1'); srp_bukaModal('ASET'); }).sarprasSimpanAset(GLOBAL_SCH_ID, {
+      nama: nm, kategori: document.getElementById('srp-as-kat').value, ruang: document.getElementById('srp-as-ruang').value,
+      jumlah: document.getElementById('srp-as-jml').value, tahun: document.getElementById('srp-as-tahun').value,
+      sumberDana: document.getElementById('srp-as-dana').value, kondisi: document.getElementById('srp-as-kondisi').value, pj: document.getElementById('srp-as-pj').value
+    });
+  }
+
+  function srp_simpanRuang() {
+    var nm = document.getElementById('srp-rg-nama').value.trim();
+    if (!nm) return alert('Isi nama ruang!');
+    elrRun().withSuccessHandler(function(res) { alert(res.message); srp_bundle = null; sessionStorage.removeItem('elraainy_srp_cache_v1'); srp_bukaModal('RUANG'); }).sarprasSimpanRuang(GLOBAL_SCH_ID, {
+      namaRuang: nm, jenis: document.getElementById('srp-rg-jenis').value, kapasitas: document.getElementById('srp-rg-kap').value, pj: document.getElementById('srp-rg-pj').value
+    });
+  }
+
+  function srp_kirimLaporanKerusakan(pelaporDefault) {
+    var u = pdk_getUserLogin();
+    var pelapor = (u && u.nama && u.nama.indexOf('Pratinjau') === -1) ? (u.nama + ' (' + (u.role || pelaporDefault) + ')') : pelaporDefault;
+    var ur = document.getElementById('srp-kr-uraian').value.trim();
+    if (!ur) return alert('Isi uraian kerusakan!');
+    elrRun().withSuccessHandler(function(res) { alert(res.message); srp_fotoKerusakanB64 = ''; srp_bundle = null; sessionStorage.removeItem('elraainy_srp_cache_v1'); srp_setelahKirim_(pelaporDefault, 'KERUSAKAN'); }).sarprasLaporKerusakan(GLOBAL_SCH_ID, {
+      pelapor: pelapor, ruang: document.getElementById('srp-kr-ruang').value, aset: document.getElementById('srp-kr-aset').value,
+      prioritas: document.getElementById('srp-kr-prio').value, uraian: ur, fotoB64: srp_fotoKerusakanB64
+    });
+  }
+
+  function srp_ajukanPinjam(pemohonDefault) {
+    var u = pdk_getUserLogin();
+    var pemohon = (u && u.nama && u.nama.indexOf('Pratinjau') === -1) ? (u.nama + ' (' + (u.role || pemohonDefault) + ')') : pemohonDefault;
+    var tgl = document.getElementById('srp-pj-tgl').value;
+    if (!tgl) return alert('Pilih tanggal peminjaman!');
+    elrRun().withSuccessHandler(function(res) { alert(res.message); srp_bundle = null; sessionStorage.removeItem('elraainy_srp_cache_v1'); srp_setelahKirim_(pemohonDefault, 'PINJAM'); }).sarprasAjukanPeminjaman(GLOBAL_SCH_ID, {
+      pemohon: pemohon, ruang: document.getElementById('srp-pj-ruang').value, alat: document.getElementById('srp-pj-alat').value,
+      tanggal: tgl, jam: document.getElementById('srp-pj-jam').value, keperluan: document.getElementById('srp-pj-keperluan').value
+    });
+  }
+
+  function srp_ajukanPengadaan(pengusulDefault) {
+    var u = pdk_getUserLogin();
+    var pengusul = (u && u.nama && u.nama.indexOf('Pratinjau') === -1) ? (u.nama + ' (' + (u.role || pengusulDefault) + ')') : pengusulDefault;
+    var brg = document.getElementById('srp-pg-barang').value.trim();
+    if (!brg) return alert('Isi nama barang!');
+    elrRun().withSuccessHandler(function(res) { alert(res.message); srp_bundle = null; sessionStorage.removeItem('elraainy_srp_cache_v1'); srp_setelahKirim_(pengusulDefault, 'PENGADAAN'); }).sarprasAjukanPengadaan(GLOBAL_SCH_ID, {
+      pengusul: pengusul, namaBarang: brg, jumlah: document.getElementById('srp-pg-jml').value, biaya: document.getElementById('srp-pg-biaya').value
+    });
+  }
+
+  function srp_simpanHibah() {
+    var brg = document.getElementById('srp-hb-barang').value.trim();
+    if (!brg) return alert('Isi nama barang hibah!');
+    elrRun().withSuccessHandler(function(res) { alert(res.message); srp_bundle = null; sessionStorage.removeItem('elraainy_srp_cache_v1'); srp_bukaModal('HIBAH'); }).sarprasSimpanHibah(GLOBAL_SCH_ID, {
+      pemberi: document.getElementById('srp-hb-pemberi').value, namaBarang: brg, jumlah: document.getElementById('srp-hb-jml').value
+    });
+  }
+
+  // Peran selain Waka Sarpras kembali ke layar layanan miliknya (bukan tabel pengelola yang hanya boleh dipakai Waka Sarpras).
+  function srp_setelahKirim_(peran, tab) {
+    if (peran && peran !== 'Waka Sarpras' && peran !== 'Waka Sarana') { srp_bukaAksesLintasPeran(peran); } else { srp_bukaModal(tab); }
+  }
+
+  function srp_ubahStatus(jenis, idItem, statusBaru) {
+    elrRun().withSuccessHandler(function(res) { alert(res.message); srp_bundle = null; sessionStorage.removeItem('elraainy_srp_cache_v1'); srp_bukaModal(jenis === 'KERUSAKAN' ? 'KERUSAKAN' : (jenis === 'PINJAM' ? 'PINJAM' : 'PENGADAAN')); }).sarprasUbahStatusAlur(GLOBAL_SCH_ID, jenis, idItem, statusBaru);
+  }
+
+  function srp_simpanLogUmum(kat) {
+    var jdl = document.getElementById('srp-gen-judul').value.trim();
+    if (!jdl) return alert('Isi judul/objek catatan!');
+    elrRun().withSuccessHandler(function(res) { alert(res.message); srp_bundle = null; sessionStorage.removeItem('elraainy_srp_cache_v1'); srp_bukaModal(kat); }).sarprasSimpanLogUmum(GLOBAL_SCH_ID, kat, jdl, document.getElementById('srp-gen-detail').value);
+  }
+
+  // ===== Alur pengadaan: usulan -> surat resmi -> Kepala Madrasah setuju -> surat kembali ke Waka Sarpras -> Tata Usaha =====
+  function srp_aksiPengadaan_(u) {
+    var q = function(t, st, w) { return '<button type="button" onclick="srp_ubahStatus(&apos;PENGADAAN&apos;,&apos;' + u.idUsulan + '&apos;,&apos;' + st + '&apos;)" class="px-2 py-1 ' + w + ' text-white rounded-lg font-bold text-[10px] m-0.5">' + t + '</button>'; };
+    var aksi = '';
+    if (u.status === 'Usulan') aksi = q('Ajukan ke Kepala', 'Diajukan ke Kepala', 'bg-purple-700');
+    else if (u.status === 'Disetujui') aksi = q('Ajukan ke Tata Usaha', 'Diajukan ke Tata Usaha', 'bg-emerald-700');
+    else if (u.status === 'Diajukan ke Tata Usaha') aksi = q('Barang Diterima', 'Diterima', 'bg-teal-700');
+    else if (u.status === 'Diajukan ke Kepala') aksi = '<span class="text-[10px] text-amber-700 font-bold">Menunggu Kepala Madrasah</span>';
+    return aksi + '<button type="button" onclick="srp_lihatSurat(&apos;' + u.idUsulan + '&apos;)" class="px-2 py-1 bg-slate-700 text-white rounded-lg font-bold text-[10px] m-0.5">Surat</button>' + (u.catatan ? '<div class="text-[9px] text-slate-500 mt-0.5">Catatan: ' + u.catatan + '</div>' : '');
+  }
+
+  function srp_lihatSurat(idUsulan) {
+    elrRun().withSuccessHandler(function(r) {
+      if (!r || r.status !== 'success') return alert((r && r.message) || 'Surat tidak dapat dibuat.');
+      var m = document.getElementById('srp-modal-surat');
+      if (!m) { m = document.createElement('div'); m.id = 'srp-modal-surat'; m.className = 'app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-2 sm:p-4'; document.body.appendChild(m); }
+      m.innerHTML = '<div class="bg-white rounded-3xl p-4 max-w-3xl w-full max-h-[94vh] flex flex-col overflow-hidden text-xs shadow-2xl space-y-2"><div class="flex justify-between items-center border-b pb-2"><h3 class="font-black text-sm text-indigo-950">Surat Permohonan Pengadaan &mdash; ' + r.nomor + '</h3><button type="button" onclick="srp_tutupSurat()" class="text-2xl font-bold px-1">&times;</button></div><div class="flex-1 overflow-auto">' + elrBlokDokumen('srp-surat', 'Surat ' + r.nomor + ' (' + r.statusUsulan + ')', r.html, 'Surat_Pengadaan_' + r.nomor, true) + '</div></div>';
+      bukaModalById('srp-modal-surat');
+    }).withFailureHandler(function(e) { alert('Gagal membuka surat: ' + e.message); }).sarprasSuratPengadaan(GLOBAL_SCH_ID, idUsulan);
+  }
+  function srp_tutupSurat() { var m = document.getElementById('srp-modal-surat'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
+
+  // Persetujuan pengadaan oleh Kepala Madrasah
+  function srp_bukaPersetujuanKamad() {
+    bukaModalById('srp-modal-utama');
+    document.getElementById('srp-judul-modal').innerText = 'Persetujuan Pengadaan Sarana — Kepala Madrasah';
+    document.getElementById('srp-konten-dinamis').innerHTML = '<div class="p-4 text-center text-slate-400 font-bold">Memuat usulan pengadaan...</div>';
+    srp_bundle = null; sessionStorage.removeItem('elraainy_srp_cache_v1');
+    srp_muatBundle(function(b) {
+      var L = b.pengadaans || [], tunggu = L.filter(function(u) { return u.status === 'Diajukan ke Kepala'; }), lain = L.filter(function(u) { return u.status !== 'Diajukan ke Kepala' && u.status !== 'Usulan'; });
+      var kartu = function(u, aksi) { return '<div class="p-3 bg-white border rounded-2xl space-y-1"><div class="flex justify-between gap-2"><span><b>' + u.namaBarang + '</b> (' + u.jumlah + ' unit &bull; ' + u.biaya + ')<br><span class="text-slate-500">Pengusul: ' + u.pengusul + ' &bull; Status: <b>' + u.status + '</b></span></span><button type="button" onclick="srp_lihatSurat(&apos;' + u.idUsulan + '&apos;)" class="px-3 py-1 bg-slate-700 text-white rounded-lg font-bold text-[10px] h-8">Lihat Surat</button></div>' + (aksi || '') + (u.catatan ? '<div class="text-[10px] text-slate-500">Catatan: ' + u.catatan + '</div>' : '') + '</div>'; };
+      var html = '<div class="p-3 bg-amber-50 border-2 border-amber-300 rounded-2xl space-y-2"><b class="text-amber-950 block">Menunggu keputusan Anda (' + tunggu.length + '):</b>' +
+        (tunggu.map(function(u) { return kartu(u, '<div class="flex gap-2"><input type="text" id="srp-kt-' + u.idUsulan + '" placeholder="Catatan keputusan (opsional)" class="flex-1 p-2 border rounded-xl"><button type="button" onclick="srp_keputusanKamad(&apos;' + u.idUsulan + '&apos;,&apos;Disetujui&apos;)" class="px-3 py-1 bg-emerald-600 text-white rounded-lg font-black">Setuju</button><button type="button" onclick="srp_keputusanKamad(&apos;' + u.idUsulan + '&apos;,&apos;Ditolak&apos;)" class="px-3 py-1 bg-rose-600 text-white rounded-lg font-black">Tolak</button></div>'); }).join('') || '<p class="text-slate-400">Tidak ada usulan yang menunggu.</p>') + '</div>' +
+        '<div class="p-3 bg-slate-50 border rounded-2xl space-y-2"><b class="block">Riwayat keputusan (' + lain.length + '):</b>' + (lain.map(function(u) { return kartu(u, ''); }).join('') || '<p class="text-slate-400">Belum ada riwayat.</p>') + '</div>';
+      document.getElementById('srp-konten-dinamis').innerHTML = html;
+    });
+  }
+  function srp_keputusanKamad(id, st) {
+    var c = document.getElementById('srp-kt-' + id);
+    elrRun().withSuccessHandler(function(res) { alert(res.message); srp_bukaPersetujuanKamad(); }).sarprasUbahStatusAlur(GLOBAL_SCH_ID, 'PENGADAAN', id, st, c ? c.value : '');
+  }
+
+  // Bukti pengiriman: apa yang sudah dikirim peran ini ke Waka Sarpras beserta statusnya
+  function srp_milikSaya_(teks, peran) {
+    var u = pdk_getUserLogin(), t = String(teks || '');
+    if (u && u.nama && u.nama.indexOf('Pratinjau') === -1) return t.indexOf(u.nama + ' (') === 0;
+    return t === peran || t.indexOf(peran) === 0;
+  }
+  function srp_buktiPengiriman_(b, peran) {
+    var kr = (b.kerusakans || []).filter(function(k) { return srp_milikSaya_(k.pelapor, peran); }), pj = (b.pinjams || []).filter(function(k) { return srp_milikSaya_(k.pemohon, peran); }), pg = (b.pengadaans || []).filter(function(k) { return srp_milikSaya_(k.pengusul, peran); });
+    var baris = function(arr, f) { return arr.map(f).join('') || '<tr><td colspan="4" class="p-2 text-center text-slate-400">Belum ada kiriman.</td></tr>'; };
+    var tb = function(judul, th, isi) { return '<div class="border rounded-2xl overflow-auto bg-white"><div class="p-2 font-black bg-slate-100 text-[11px]">' + judul + '</div><table class="w-full text-left border-collapse text-[11px]"><thead class="bg-slate-50 font-black"><tr>' + th + '</tr></thead><tbody>' + isi + '</tbody></table></div>'; };
+    var c = function(t, k) { return '<td class="p-2 border ' + (k || '') + '">' + t + '</td>'; };
+    var html = '<div class="p-3 bg-slate-50 border-2 border-slate-300 rounded-2xl space-y-2"><b class="text-slate-900 block">Bukti Pengiriman Saya (' + peran + ')</b>' +
+      tb('Laporan Kerusakan (' + kr.length + ')', '<th class="p-2 border">No. Tiket</th><th class="p-2 border">Lokasi &amp; Aset</th><th class="p-2 border">Uraian</th><th class="p-2 border">Status</th>', baris(kr, function(k) { return '<tr>' + c(k.idTiket + '<br><span class="text-[9px] text-slate-400">' + k.tanggal + '</span>', 'font-mono') + c(k.ruang + ' - ' + k.aset) + c(k.uraian) + c(k.status, 'font-black') + '</tr>'; })) +
+      tb('Peminjaman Ruang/Alat (' + pj.length + ')', '<th class="p-2 border">No.</th><th class="p-2 border">Ruang &amp; Alat</th><th class="p-2 border">Tanggal</th><th class="p-2 border">Status</th>', baris(pj, function(k) { return '<tr>' + c(k.idPinjam, 'font-mono') + c(k.ruang + ' / ' + k.alat) + c(k.tanggal + ' ' + k.jam) + c(k.status, 'font-black') + '</tr>'; })) +
+      tb('Usulan Pengadaan (' + pg.length + ')', '<th class="p-2 border">No.</th><th class="p-2 border">Barang</th><th class="p-2 border">Status</th><th class="p-2 border">Surat</th>', baris(pg, function(k) { return '<tr>' + c(k.idUsulan, 'font-mono') + c(k.namaBarang + ' (' + k.jumlah + ')') + c(k.status + (k.catatan ? '<br><span class="text-[9px] text-slate-500">' + k.catatan + '</span>' : ''), 'font-black') + c('<button type="button" onclick="srp_lihatSurat(&apos;' + k.idUsulan + '&apos;)" class="px-2 py-1 bg-slate-700 text-white rounded-lg font-bold text-[10px]">Surat</button>') + '</tr>'; })) + '</div>';
+    return html;
+  }
+
+  function srp_bukaAksesLintasPeran(peran) {
+    bukaModalById('srp-modal-utama');
+    document.getElementById('srp-judul-modal').innerText = 'Layanan Sarpras Terpadu — ' + peran;
+    srp_muatBundle(function(b) {
+      var optRuang = (b.ruangs || []).map(function(r) { return '<option value="' + r.namaRuang + '">' + r.namaRuang + ' (' + r.kondisi + ')</option>'; }).join('');
+      var html =
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+          '<div class="p-3 bg-rose-50 border border-rose-200 rounded-2xl space-y-2">' +
+            '<b class="text-rose-950 block">1. Lapor Kerusakan Sarana / Ruang Kelas:</b>' +
+            '<select id="srp-kr-ruang" class="w-full p-2 border rounded-xl bg-white font-bold">' + optRuang + '</select>' +
+            '<input type="text" id="srp-kr-aset" placeholder="Nama Aset..." class="w-full p-2 border rounded-xl bg-white">' +
+            '<input type="hidden" id="srp-kr-prio" value="Sedang">' +
+            '<input type="text" id="srp-kr-uraian" placeholder="Uraian kerusakan..." class="w-full p-2 border rounded-xl bg-white">' +
+            '<button type="button" onclick="srp_kirimLaporanKerusakan(&apos;' + peran + '&apos;)" class="w-full py-2 bg-rose-600 text-white font-black rounded-xl">Kirim Laporan Kerusakan</button>' +
+          '</div>' +
+          '<div class="p-3 bg-indigo-50 border border-indigo-200 rounded-2xl space-y-2">' +
+            '<b class="text-indigo-950 block">2. Ajukan Peminjaman Ruang &amp; Alat:</b>' +
+            '<select id="srp-pj-ruang" class="w-full p-2 border rounded-xl bg-white font-bold">' + optRuang + '</select>' +
+            '<input type="text" id="srp-pj-alat" placeholder="Alat..." class="w-full p-2 border rounded-xl bg-white">' +
+            '<div class="grid grid-cols-2 gap-1.5"><input type="date" id="srp-pj-tgl" class="p-2 border rounded-xl bg-white"><input type="text" id="srp-pj-jam" value="08.00 - 10.00" class="p-2 border rounded-xl bg-white font-mono"></div>' +
+            '<input type="text" id="srp-pj-keperluan" placeholder="Keperluan..." class="w-full p-2 border rounded-xl bg-white">' +
+            '<button type="button" onclick="srp_ajukanPinjam(&apos;' + peran + '&apos;)" class="w-full py-2 bg-indigo-600 text-white font-black rounded-xl">Ajukan Peminjaman</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="p-3 bg-purple-50 border border-purple-200 rounded-2xl space-y-2">' +
+          '<b class="text-purple-950 block">3. Usulan Kebutuhan Sarana / Alat:</b>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-4 gap-2"><input type="text" id="srp-pg-barang" placeholder="Nama Barang..." class="p-2 border rounded-xl bg-white font-bold"><input type="number" id="srp-pg-jml" value="1" class="p-2 border rounded-xl bg-white text-center"><input type="text" id="srp-pg-biaya" placeholder="Perkiraan Biaya (Opsional)..." class="p-2 border rounded-xl bg-white"><button type="button" onclick="srp_ajukanPengadaan(&apos;' + peran + '&apos;)" class="py-2 bg-purple-700 text-white font-black rounded-xl">Kirim Usulan</button></div>' +
+        '</div>';
+      if (peran === 'Kepala Madrasah') { html += '<button type="button" onclick="srp_bukaPersetujuanKamad()" class="w-full py-2 bg-amber-500 text-slate-950 rounded-xl font-black">Buka Persetujuan Pengadaan Sarana</button>'; }
+      html += srp_buktiPengiriman_(b, peran);
+      document.getElementById('srp-konten-dinamis').innerHTML = html;
+    });
+  }
+</script>
