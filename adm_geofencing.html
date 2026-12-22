@@ -1,0 +1,36 @@
+<div id="adm-modal-geofencing" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5">
+  <div class="bg-white rounded-3xl p-5 max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2"><h3 class="font-black text-sm text-amber-950">4. Konfigurasi Geofencing Presensi Guru</h3><button type="button" onclick="adm_tutupModalId('adm-modal-geofencing')" class="text-2xl font-bold text-slate-400">&times;</button></div>
+    <div class="space-y-3">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div><label class="font-bold block mb-1">Latitude Titik Tengah Sekolah:</label><input type="text" id="geo-lat" value="<?= profilSekolah.latitude ?>" class="w-full p-2 border rounded-xl font-mono"></div>
+        <div><label class="font-bold block mb-1">Longitude Titik Tengah Sekolah:</label><input type="text" id="geo-lng" value="<?= profilSekolah.longitude ?>" class="w-full p-2 border rounded-xl font-mono"></div>
+        <div><label class="font-bold block mb-1">Radius Toleransi (50–100 Meter):</label><input type="number" id="geo-rad" value="<?= profilSekolah.radius ?>" min="20" max="500" class="w-full p-2 border rounded-xl font-bold"></div>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="adm_ambilGpsLokasiSekarang()" class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold rounded-xl"><i class="fa-solid fa-crosshairs mr-1"></i>Ambil Koordinat Lokasi Saya Sekarang</button>
+        <button type="button" onclick="adm_simpanGeoAction()" class="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl">Simpan Konfigurasi Geofencing</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  function adm_ambilGpsLokasiSekarang() {
+    if (!navigator.geolocation) return alert('Browser tidak mendukung GPS.');
+    navigator.geolocation.getCurrentPosition(function(pos) {
+      document.getElementById('geo-lat').value = pos.coords.latitude.toFixed(6);
+      document.getElementById('geo-lng').value = pos.coords.longitude.toFixed(6);
+    }, function(err) { alert('Gagal mengambil GPS: ' + err.message); });
+  }
+  function adm_simpanGeoAction() {
+    var form = {
+      latitude: document.getElementById('geo-lat').value.trim(),
+      longitude: document.getElementById('geo-lng').value.trim(),
+      radius: document.getElementById('geo-rad').value.trim()
+    };
+    google.script.run.withSuccessHandler(function(res) {
+      alert((res && res.message) || 'Koordinat Geofencing tersimpan!');
+      adm_tutupModalId('adm-modal-geofencing');
+    }).adminSimpanGeofencing(GLOBAL_SCH_ID, form);
+  }
+</script>
