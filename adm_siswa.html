@@ -1,0 +1,281 @@
+<!-- ==========================================================================
+     MODUL TERISOLASI KARTU 1 ADMIN SEKOLAH: MASTER DATA SISWA (5 TAB MENYAMPING)
+     Data langsung terisi instan (0 detik) dari server tanpa menunggu fetch ulang
+     ========================================================================== -->
+<div id="adm-modal-siswa" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-2 sm:p-4">
+  <div class="bg-white rounded-3xl p-4 sm:p-5 max-w-7xl w-full max-h-[96vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h3 class="font-black text-sm text-slate-900">1. Master Data Siswa &amp; Generator NIS Unik</h3>
+      <button type="button" onclick="adm_tutupModalSiswa()" class="text-2xl font-bold text-slate-400 hover:text-slate-700">&times;</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto space-y-3 pr-1">
+      <!-- 5 TAB MENYAMPING -->
+      <div class="flex flex-wrap gap-1.5 pb-2 border-b">
+        <button type="button" id="adm-tab-btn-AKTIF" onclick="adm_pilihTabKategoriSiswa('AKTIF')" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white font-black text-xs shadow">1. Siswa Aktif (<span id="adm-cnt-AKTIF">0</span>)</button>
+        <button type="button" id="adm-tab-btn-MUTASI_MASUK" onclick="adm_pilihTabKategoriSiswa('MUTASI_MASUK')" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">2. Mutasi Masuk (<span id="adm-cnt-MUTASI_MASUK">0</span>)</button>
+        <button type="button" id="adm-tab-btn-MUTASI_KELUAR" onclick="adm_pilihTabKategoriSiswa('MUTASI_KELUAR')" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">3. Mutasi Keluar (<span id="adm-cnt-MUTASI_KELUAR">0</span>)</button>
+        <button type="button" id="adm-tab-btn-LULUS" onclick="adm_pilihTabKategoriSiswa('LULUS')" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">4. Lulus (<span id="adm-cnt-LULUS">0</span>)</button>
+        <button type="button" id="adm-tab-btn-TIDAK_NAIK" onclick="adm_pilihTabKategoriSiswa('TIDAK_NAIK')" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">5. Tidak Naik (<span id="adm-cnt-TIDAK_NAIK">0</span>)</button>
+      </div>
+
+      <!-- PANEL 3 METODE INPUT SERAGAM UNTUK TAB AKTIF -->
+      <div class="p-3 bg-sky-50 border border-sky-200 rounded-2xl space-y-2.5">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <span class="font-black text-sky-950">Target Input: <span id="adm-lbl-target-tab-form" class="px-2 py-0.5 bg-sky-600 text-white rounded">Siswa Aktif</span></span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" id="adm-btn-mode-MANUAL" onclick="adm_pilihMetodeInputSiswa('MANUAL')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-black text-[11px]">Input Manual</button>
+            <button type="button" id="adm-btn-mode-FILE" onclick="adm_pilihMetodeInputSiswa('FILE')" class="px-3 py-1.5 rounded-lg bg-white border font-bold text-[11px]">Massal: Word / Excel / PDF</button>
+            <button type="button" id="adm-btn-mode-GDRIVE" onclick="adm_pilihMetodeInputSiswa('GDRIVE')" class="px-3 py-1.5 rounded-lg bg-white border font-bold text-[11px]">Massal: Link Google Drive</button>
+          </div>
+        </div>
+
+        <!-- MODE A: INPUT MANUAL -->
+        <div id="adm-box-input-MANUAL" class="space-y-2">
+          <input type="hidden" id="adm-sis-row-idx" value="0">
+          <div class="grid grid-cols-1 sm:grid-cols-6 gap-2">
+            <input type="text" id="adm-sis-nama" placeholder="Nama Lengkap Siswa..." class="sm:col-span-2 p-2 border rounded-xl bg-white font-semibold">
+            <input type="text" id="adm-sis-kelas" placeholder="Kelas (X-1 / XI-A)" class="p-2 border rounded-xl bg-white font-bold">
+            <input type="text" id="adm-sis-nisn" placeholder="NISN..." class="p-2 border rounded-xl bg-white font-mono">
+            <input type="text" id="adm-gen-nis" placeholder="NIS Unik..." class="p-2 border rounded-xl bg-white font-mono">
+            <input type="text" id="adm-sis-wali" placeholder="Nama Wali Kelas..." class="p-2 border rounded-xl bg-white">
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="adm-sis-ket" placeholder="Keterangan / Sekolah Asal / Tujuan / Tahun Lulus..." class="flex-1 min-w-[200px] p-2 border rounded-xl bg-white">
+            <button type="button" onclick="document.getElementById('adm-gen-nis').value='26'+Math.floor(1000+Math.random()*9000)" class="px-3.5 py-2 bg-amber-400 hover:bg-amber-500 text-slate-950 font-black rounded-xl"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Generate NIS Unik</button>
+            <button type="button" id="adm-btn-simpan-siswa" onclick="adm_simpanSiswaManual()" class="px-5 py-2 bg-sky-600 hover:bg-sky-700 text-white font-black rounded-xl">+ Simpan Data Manual</button>
+          </div>
+        </div>
+
+        <!-- MODE B: IMPORT MASSAL FILE WORD, EXCEL, PDF ATAU PASTE TEKS -->
+        <div id="adm-box-input-FILE" class="hidden space-y-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="p-2.5 bg-white border rounded-xl"><label class="text-[11px] font-bold block mb-1">Pilih File Word (.doc/.docx), Excel (.xls/.xlsx/.csv), atau PDF (.pdf):</label><input type="file" id="adm-file-import-siswa" accept=".doc,.docx,.xls,.xlsx,.csv,.pdf,.txt" class="w-full text-[11px]"></div>
+            <div><textarea id="adm-teks-import-siswa" rows="2" placeholder="Atau copy-paste langsung dari tabel Word/Excel (Format: Nama | Kelas | NISN | NIS | Wali Kelas | Keterangan)..." class="w-full p-2 border rounded-xl bg-white text-[11px]"></textarea></div>
+          </div>
+          <button type="button" id="adm-btn-import-file" onclick="adm_prosesImportFileAtauTeks()" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl">Import dari File / Teks ke Tab Aktif</button>
+        </div>
+
+        <!-- MODE C: IMPORT MASSAL VIA LINK GOOGLE DRIVE -->
+        <div id="adm-box-input-GDRIVE" class="hidden space-y-2">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="adm-link-gdrive-siswa" placeholder="Tempel Link Google Sheets / Google Docs / File Google Drive (https://drive.google.com/...)..." class="flex-1 p-2.5 border rounded-xl bg-white font-mono text-[11px]">
+            <button type="button" id="adm-btn-import-gdrive" onclick="adm_prosesImportGDrive()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl">Tarik &amp; Import dari Google Drive</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BAR PENCARIAN & FILTER KELAS -->
+      <div class="flex flex-wrap justify-between items-center gap-2 bg-slate-50 p-2 rounded-xl border">
+        <div class="flex flex-wrap items-center gap-2 flex-1">
+          <select id="adm-filter-kelas-siswa" onchange="adm_renderTabelSiswaModal()" class="p-2 border rounded-xl bg-white font-bold"><option value="SEMUA">Semua Kelas</option></select>
+          <input type="text" id="adm-cari-siswa" oninput="adm_renderTabelSiswaModal()" placeholder="Cari Nama Siswa / NISN / NIS / Wali Kelas..." class="flex-1 min-w-[200px] p-2 border rounded-xl bg-white font-semibold">
+        </div>
+        <div class="flex items-center gap-2"><span id="adm-lbl-count-siswa" class="font-black text-sky-900">Siap</span><button type="button" onclick="adm_prefetchSemuaSiswa(function(){adm_renderTabelSiswaModal();})" class="px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-[10px]">Refresh</button></div>
+      </div>
+
+      <!-- TABEL DATA SISWA -->
+      <div class="border rounded-2xl overflow-auto max-h-[48vh]">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-100 sticky top-0 font-black text-[11px] z-10"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Nama Lengkap Siswa</th><th class="p-2 border text-center">Kelas</th><th class="p-2 border text-center">NISN</th><th class="p-2 border text-center">NIS Unik</th><th class="p-2 border">Wali Kelas</th><th class="p-2 border text-center">Status</th><th class="p-2 border">Keterangan / Riwayat</th><th class="p-2 border text-center">Aksi</th></tr></thead>
+          <tbody id="adm-tbody-master-siswa" class="divide-y text-[11px]"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var adm_dataByTab = (typeof INITIAL_ADMIN_SISWA !== 'undefined' && INITIAL_ADMIN_SISWA && INITIAL_ADMIN_SISWA.dataByTab)
+    ? INITIAL_ADMIN_SISWA.dataByTab
+    : { AKTIF: [], MUTASI_MASUK: [], MUTASI_KELUAR: [], LULUS: [], TIDAK_NAIK: [] };
+  var adm_tabSiswaAktif = 'AKTIF';
+  var adm_daftarKelasMaster = (typeof INITIAL_ADMIN_SISWA !== 'undefined' && INITIAL_ADMIN_SISWA && INITIAL_ADMIN_SISWA.daftarKelas)
+    ? INITIAL_ADMIN_SISWA.daftarKelas
+    : [];
+  var adm_siswaSudahDimuat = !!(typeof INITIAL_ADMIN_SISWA !== 'undefined' && INITIAL_ADMIN_SISWA && INITIAL_ADMIN_SISWA.dataByTab);
+
+  function adm_prefetchSemuaSiswa(cb) {
+    google.script.run.withSuccessHandler(function(res) {
+      if (res && res.status === 'success') {
+        adm_dataByTab = res.dataByTab || { AKTIF: [], MUTASI_MASUK: [], MUTASI_KELUAR: [], LULUS: [], TIDAK_NAIK: [] };
+        adm_daftarKelasMaster = res.daftarKelas || [];
+        adm_siswaSudahDimuat = true;
+        var badge = document.getElementById('adm-badge-jumlah-siswa');
+        if (badge) badge.innerText = 'Siswa Aktif: ' + adm_dataByTab.AKTIF.length + ' Siswa';
+        var selK = document.getElementById('adm-filter-kelas-siswa');
+        if (selK) {
+          selK.innerHTML = '<option value="SEMUA">Semua Kelas (' + adm_daftarKelasMaster.length + ' Rombel)</option>' +
+            adm_daftarKelasMaster.map(function(k) { return '<option value="' + k + '">Kelas ' + k + '</option>'; }).join('');
+        }
+        if (cb) cb(res);
+      }
+    }).adminGetSemuaDataSiswaMultiTab(GLOBAL_SCH_ID);
+  }
+
+  function adm_bukaModulSiswa() {
+    if (typeof INITIAL_ADMIN_SISWA !== 'undefined' && INITIAL_ADMIN_SISWA && INITIAL_ADMIN_SISWA.dataByTab && !adm_siswaSudahDimuat) {
+      adm_dataByTab = INITIAL_ADMIN_SISWA.dataByTab;
+      adm_daftarKelasMaster = INITIAL_ADMIN_SISWA.daftarKelas || [];
+      adm_siswaSudahDimuat = true;
+    }
+    var selK = document.getElementById('adm-filter-kelas-siswa');
+    if (selK && adm_daftarKelasMaster.length > 0) {
+      selK.innerHTML = '<option value="SEMUA">Semua Kelas (' + adm_daftarKelasMaster.length + ' Rombel)</option>' +
+        adm_daftarKelasMaster.map(function(k) { return '<option value="' + k + '">Kelas ' + k + '</option>'; }).join('');
+    }
+    var m = document.getElementById('adm-modal-siswa');
+    m.classList.remove('hidden'); m.classList.add('flex');
+    adm_pilihTabKategoriSiswa('AKTIF');
+    if (!adm_siswaSudahDimuat) adm_prefetchSemuaSiswa(function() { adm_renderTabelSiswaModal(); });
+  }
+
+  function adm_tutupModalSiswa() {
+    var m = document.getElementById('adm-modal-siswa');
+    m.classList.add('hidden'); m.classList.remove('flex');
+  }
+
+  function adm_pilihTabKategoriSiswa(tab) {
+    adm_tabSiswaAktif = tab;
+    ['AKTIF', 'MUTASI_MASUK', 'MUTASI_KELUAR', 'LULUS', 'TIDAK_NAIK'].forEach(function(t) {
+      var btn = document.getElementById('adm-tab-btn-' + t);
+      if (btn) btn.className = (t === tab) ? 'px-3.5 py-2 rounded-xl bg-sky-600 text-white font-black text-xs shadow' : 'px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs';
+    });
+    var labelMap = { AKTIF: 'Siswa Aktif', MUTASI_MASUK: 'Mutasi Masuk', MUTASI_KELUAR: 'Mutasi Keluar', LULUS: 'Siswa Lulus', TIDAK_NAIK: 'Tidak Naik Kelas' };
+    document.getElementById('adm-lbl-target-tab-form').innerText = labelMap[tab] || tab;
+    adm_resetFormSiswa();
+    adm_renderTabelSiswaModal();
+  }
+
+  function adm_pilihMetodeInputSiswa(mode) {
+    ['MANUAL', 'FILE', 'GDRIVE'].forEach(function(m) {
+      document.getElementById('adm-box-input-' + m).classList.toggle('hidden', m !== mode);
+      document.getElementById('adm-btn-mode-' + m).className = (m === mode) ? 'px-3 py-1.5 rounded-lg bg-slate-900 text-white font-black text-[11px]' : 'px-3 py-1.5 rounded-lg bg-white border font-bold text-[11px]';
+    });
+  }
+
+  function adm_renderTabelSiswaModal() {
+    ['AKTIF', 'MUTASI_MASUK', 'MUTASI_KELUAR', 'LULUS', 'TIDAK_NAIK'].forEach(function(t) {
+      var sp = document.getElementById('adm-cnt-' + t);
+      if (sp) sp.innerText = (adm_dataByTab[t] || []).length;
+    });
+    var sumberData = adm_dataByTab[adm_tabSiswaAktif] || [];
+    var q = (document.getElementById('adm-cari-siswa').value || '').toLowerCase().trim();
+    var fKls = document.getElementById('adm-filter-kelas-siswa').value || 'SEMUA';
+    var hasil = sumberData.filter(function(s) {
+      if (fKls !== 'SEMUA' && s.kelas.toLowerCase() !== fKls.toLowerCase()) return false;
+      if (!q) return true;
+      return s.nama.toLowerCase().indexOf(q) !== -1 || s.kelas.toLowerCase().indexOf(q) !== -1 || s.nisn.toLowerCase().indexOf(q) !== -1 || s.nis.toLowerCase().indexOf(q) !== -1 || s.waliKelas.toLowerCase().indexOf(q) !== -1;
+    });
+    document.getElementById('adm-lbl-count-siswa').innerText = 'Menampilkan ' + hasil.length + ' dari ' + sumberData.length + ' Data';
+    var tbody = document.getElementById('adm-tbody-master-siswa');
+    if (hasil.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="9" class="p-6 text-center text-slate-400 font-bold">Tabel kosong — Silakan isi data menggunakan Input Manual, File (Word/Excel/PDF), atau Link Google Drive di atas.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = hasil.map(function(s, idx) {
+      return '<tr class="hover:bg-sky-50/70"><td class="p-2 border text-center">' + (idx + 1) + '</td><td class="p-2 border font-bold text-slate-900">' + s.nama + '</td><td class="p-2 border text-center font-black text-sky-900">' + s.kelas + '</td><td class="p-2 border font-mono text-center">' + s.nisn + '</td><td class="p-2 border font-mono text-center font-bold text-indigo-800">' + s.nis + '</td><td class="p-2 border text-slate-700">' + s.waliKelas + '</td><td class="p-2 border text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">' + s.status + '</span></td><td class="p-2 border text-[10px] text-slate-600">' + (s.keterangan !== '-' ? s.keterangan : s.riwayat) + '</td><td class="p-2 border text-center space-x-1 whitespace-nowrap"><button type="button" onclick="adm_siapkanEditSiswa(' + s.rowIndex + ')" class="px-2 py-1 bg-amber-400 text-slate-950 rounded font-bold text-[10px]">Edit</button><button type="button" onclick="adm_hapusSiswa(' + s.rowIndex + ',\'' + s.nama.replace(/'/g, "\\'") + '\')" class="px-2 py-1 bg-rose-100 text-rose-700 rounded font-bold text-[10px]">Hapus</button></td></tr>';
+    }).join('');
+  }
+
+  function adm_siapkanEditSiswa(rowIndex) {
+    adm_pilihMetodeInputSiswa('MANUAL');
+    var s = (adm_dataByTab[adm_tabSiswaAktif] || []).find(function(item) { return item.rowIndex === rowIndex; });
+    if (!s) return;
+    document.getElementById('adm-sis-row-idx').value = s.rowIndex;
+    document.getElementById('adm-sis-nama').value = s.nama;
+    document.getElementById('adm-sis-kelas').value = s.kelas === '-' ? '' : s.kelas;
+    document.getElementById('adm-sis-nisn').value = s.nisn === '-' ? '' : s.nisn;
+    document.getElementById('adm-gen-nis').value = s.nis === '-' ? '' : s.nis;
+    document.getElementById('adm-sis-wali').value = s.waliKelas === '-' ? '' : s.waliKelas;
+    document.getElementById('adm-sis-ket').value = s.keterangan === '-' ? '' : s.keterangan;
+    document.getElementById('adm-btn-simpan-siswa').innerText = 'Simpan Perubahan (' + s.nama + ')';
+  }
+
+  function adm_resetFormSiswa() {
+    document.getElementById('adm-sis-row-idx').value = '0';
+    document.getElementById('adm-sis-nama').value = '';
+    document.getElementById('adm-sis-kelas').value = '';
+    document.getElementById('adm-sis-nisn').value = '';
+    document.getElementById('adm-gen-nis').value = '';
+    document.getElementById('adm-sis-wali').value = '';
+    document.getElementById('adm-sis-ket').value = '';
+    document.getElementById('adm-btn-simpan-siswa').innerText = '+ Simpan Data Manual';
+  }
+
+  function adm_simpanSiswaManual() {
+    var nama = document.getElementById('adm-sis-nama').value.trim(), kelas = document.getElementById('adm-sis-kelas').value.trim();
+    if (!nama || !kelas) return alert('Nama Siswa dan Kelas wajib diisi!');
+    var btn = document.getElementById('adm-btn-simpan-siswa'); btn.innerText = 'Menyimpan...';
+    google.script.run.withSuccessHandler(function(res) {
+      if (res && res.status === 'success') {
+        adm_dataByTab = res.dataByTab;
+        adm_resetFormSiswa();
+        adm_renderTabelSiswaModal();
+        var badge = document.getElementById('adm-badge-jumlah-siswa');
+        if (badge) badge.innerText = 'Siswa Aktif: ' + adm_dataByTab.AKTIF.length + ' Siswa';
+      }
+    }).adminSimpanSiswaKeTab(GLOBAL_SCH_ID, adm_tabSiswaAktif, {
+      rowIndex: Number(document.getElementById('adm-sis-row-idx').value || 0), nama: nama, kelas: kelas,
+      nisn: document.getElementById('adm-sis-nisn').value.trim(), nis: document.getElementById('adm-gen-nis').value.trim(),
+      waliKelas: document.getElementById('adm-sis-wali').value.trim(), keterangan: document.getElementById('adm-sis-ket').value.trim()
+    });
+  }
+
+  function adm_hapusSiswa(rowIndex, nama) {
+    if (!confirm('Hapus data [' + nama + ']?')) return;
+    google.script.run.withSuccessHandler(function(res) {
+      if (res && res.status === 'success') {
+        adm_dataByTab = res.dataByTab;
+        adm_renderTabelSiswaModal();
+        var badge = document.getElementById('adm-badge-jumlah-siswa');
+        if (badge) badge.innerText = 'Siswa Aktif: ' + adm_dataByTab.AKTIF.length + ' Siswa';
+      }
+    }).adminHapusSiswaDiTab(GLOBAL_SCH_ID, adm_tabSiswaAktif, rowIndex);
+  }
+
+  function adm_prosesImportFileAtauTeks() {
+    var fileInput = document.getElementById('adm-file-import-siswa'), rawText = document.getElementById('adm-teks-import-siswa').value.trim(), btn = document.getElementById('adm-btn-import-file');
+    if (fileInput && fileInput.files && fileInput.files.length > 0) {
+      var f = fileInput.files[0]; btn.innerText = 'Memproses File (' + f.name + ')...';
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        google.script.run.withSuccessHandler(function(res) {
+          btn.innerText = 'Import dari File / Teks ke Tab Aktif';
+          if (res && res.status === 'success') {
+            adm_dataByTab = res.dataByTab;
+            fileInput.value = '';
+            adm_renderTabelSiswaModal();
+            alert('Berhasil mengimpor ' + (res.importedCount || 0) + ' data siswa!');
+          }
+        }).withFailureHandler(function(err) { btn.innerText = 'Import dari File / Teks ke Tab Aktif'; alert('Gagal: ' + err.message); }).adminImportMassalSiswaKeTab(GLOBAL_SCH_ID, adm_tabSiswaAktif, { b64File: e.target.result, fileName: f.name, mimeType: f.type });
+      };
+      reader.readAsDataURL(f);
+    } else if (rawText) {
+      btn.innerText = 'Memproses Teks...';
+      google.script.run.withSuccessHandler(function(res) {
+        btn.innerText = 'Import dari File / Teks ke Tab Aktif';
+        if (res && res.status === 'success') {
+          adm_dataByTab = res.dataByTab;
+          document.getElementById('adm-teks-import-siswa').value = '';
+          adm_renderTabelSiswaModal();
+          alert('Berhasil mengimpor ' + (res.importedCount || 0) + ' data siswa!');
+        }
+      }).withFailureHandler(function(err) { btn.innerText = 'Import dari File / Teks ke Tab Aktif'; alert('Gagal: ' + err.message); }).adminImportMassalSiswaKeTab(GLOBAL_SCH_ID, adm_tabSiswaAktif, { rawText: rawText });
+    } else alert('Pilih file Word/Excel/PDF atau tempel daftar nama siswa!');
+  }
+
+  function adm_prosesImportGDrive() {
+    var url = document.getElementById('adm-link-gdrive-siswa').value.trim(); if (!url) return alert('Tempel Link Google Drive!');
+    var btn = document.getElementById('adm-btn-import-gdrive'); btn.innerText = 'Membaca Google Drive...';
+    google.script.run.withSuccessHandler(function(res) {
+      btn.innerText = 'Tarik & Import dari Google Drive';
+      if (res && res.status === 'success') {
+        adm_dataByTab = res.dataByTab;
+        document.getElementById('adm-link-gdrive-siswa').value = '';
+        adm_renderTabelSiswaModal();
+        alert('Berhasil mengimpor ' + (res.importedCount || 0) + ' data siswa!');
+      }
+    }).withFailureHandler(function(err) { btn.innerText = 'Tarik & Import dari Google Drive'; alert('Gagal: ' + err.message); }).adminImportMassalSiswaKeTab(GLOBAL_SCH_ID, adm_tabSiswaAktif, { gdriveUrl: url });
+  }
+</script>
