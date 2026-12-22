@@ -1,0 +1,1419 @@
+<!-- ==========================================================================
+     MODUL TERISOLASI: PORTAL SISWA (SESUAI DESAIN HALAMAN 4/20 & SKEMA LENGKAP)
+     ========================================================================== -->
+<div id="portal-siswa" class="portal-view min-h-screen bg-gradient-to-br from-slate-200 via-cyan-50 to-sky-100 p-3 sm:p-6 text-slate-800 <?= (portalAwal === 'siswa') ? '' : 'hidden' ?>">
+  <div class="max-w-7xl mx-auto space-y-4">
+    <!-- HEADER iOS 27 CRYSTAL GLASS -->
+    <header class="ios-glass p-3.5 sm:p-4 rounded-3xl flex flex-wrap justify-between items-center shadow-sm gap-3">
+      <div class="flex items-center space-x-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-600 to-cyan-500 text-white flex items-center justify-center text-xl font-black shadow">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div>
+          <div class="text-sm sm:text-base font-black text-sky-950 tracking-tight">EL-RAAINY <span class="text-cyan-600">APPS</span> &bull; <span class="pdk-lbl-nama-sekolah">MAN 2 Padang</span></div>
+          <p class="text-[11px] text-slate-600 font-semibold">Portal Peserta Didik &bull; T.A. <span class="pdk-lbl-ta-sekolah">2026-2027</span></p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="univ_bukaModalInputEksporDokumen(&apos;Siswa&apos;, &apos;Tugas &amp; Portofolio Siswa&apos;)" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black shadow"><i class="fa-solid fa-file-import mr-1"></i>Input/Ekspor Dokumen</button>
+        <button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold"><i class="fa-solid fa-arrow-left mr-1"></i>Kembali</button>
+        <button type="button" onclick="kembaliKeBerandaPortal()" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold"><i class="fa-solid fa-house mr-1"></i>Beranda</button>
+        <button type="button" onclick="keluarKeHalamanSekolah()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"><i class="fa-solid fa-right-from-bracket mr-1"></i>Keluar</button>
+      </div>
+    </header>
+
+    <!-- LAYOUT UTAMA SIMETRIS (KIRI: PROFIL FOTO | KANAN: 8 KARTU MENU SEJAJAR & SIMETRIS) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+      <!-- KOLOM KIRI (3 KOLOM): KARTU IDENTITAS & FOTO PROFIL SISWA (WAJIB UNGGAH 1X SEUMUR HIDUP) -->
+      <div class="lg:col-span-3 flex flex-col">
+        <div class="ios-card p-5 rounded-3xl flex-1 flex flex-col justify-between items-center text-center border-cyan-300 space-y-3">
+          <div class="w-full flex flex-col items-center space-y-3">
+            <div class="relative group">
+              <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 bg-gradient-to-tr from-sky-500 to-cyan-400 shadow-lg">
+                <div class="w-full h-full rounded-full bg-slate-100 overflow-hidden flex items-center justify-center">
+                  <img id="sis-avatar-img" src="" alt="Foto Profil Siswa" class="hidden w-full h-full object-cover">
+                  <div id="sis-avatar-placeholder" class="flex flex-col items-center justify-center text-slate-400">
+                    <i class="fa-solid fa-user text-4xl"></i>
+                    <span class="text-[9px] font-bold mt-1">Belum Ada Foto</span>
+                  </div>
+                </div>
+              </div>
+              <button type="button" onclick="sis_bukaModalUploadFoto(false)" title="Ganti Foto Profil" class="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-sky-600 hover:bg-sky-700 text-white border-2 border-white shadow flex items-center justify-center text-xs cursor-pointer">
+                <i class="fa-solid fa-camera"></i>
+              </button>
+            </div>
+
+            <div>
+              <h2 class="text-base sm:text-lg font-black text-slate-900"><span class="pdk-nama-user">Peserta Didik</span></h2>
+              <p id="sis-card-kelas" class="text-xs font-extrabold text-sky-800 mt-0.5">Kelas XI-1</p>
+              <p id="sis-card-nisn" class="text-[11px] font-mono text-slate-500 mt-0.5">NIS/NISN: -</p>
+              <p class="text-[10px] font-bold text-slate-400 mt-0.5"><span class="pdk-lbl-nama-sekolah">MAN 2 Padang</span></p>
+            </div>
+
+            <button type="button" onclick="sis_bukaModalUploadFoto(false)" class="w-full py-1.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 font-bold text-[11px]">
+              <i class="fa-solid fa-image mr-1"></i>Ganti Foto Profil (Max 200 KB)
+            </button>
+
+            <!-- SALDO POIN KEDISIPLINAN SISWA -->
+            <div id="sis-card-poin-banner" class="w-full p-3 rounded-2xl bg-rose-50 border border-rose-200 text-left space-y-1">
+              <span class="text-[10px] font-black uppercase text-rose-700 block">Status Kedisiplinan</span>
+              <b id="sis-teks-poin-sd" class="text-xs text-slate-900 block leading-snug">Jumlah point anda s/d tanggal hari ini: 0 Poin</b>
+            </div>
+          </div>
+
+          <!-- KONEKSI LINTAS PERAN (SARPRAS, HUMAS & HELPDESK ADMIN) -->
+          <div class="w-full pt-2 border-t space-y-1.5">
+            <span class="text-[10px] font-black text-slate-500 uppercase block text-left">Layanan Terpadu Sekolah:</span>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="srp_bukaAksesLintasPeran(&apos;Siswa&apos;)" class="py-2 px-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-bold text-[10px]"><i class="fa-solid fa-screwdriver-wrench mr-1"></i>Lapor Sarpras</button>
+              <button type="button" onclick="hms_bukaAksesLintasPeran(&apos;Siswa&apos;)" class="py-2 px-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-[10px]"><i class="fa-solid fa-bullhorn mr-1"></i>Info &amp; Aspirasi</button>
+            </div>
+            <button type="button" onclick="sis_bukaModalHelpdesk()" class="w-full py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-bold text-[10px]"><i class="fa-solid fa-headset mr-1 text-sky-700"></i>Helpdesk &amp; Pengaduan Teknis</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KOLOM KANAN (9 KOLOM): 8 KARTU MENU SIMETRIS (2 KOLOM x 4 BARIS SEJAJAR) -->
+      <div class="lg:col-span-9 space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="font-black text-sm text-slate-900">Menu Utama Peserta Didik</h3>
+          <span class="text-[10px] font-bold text-cyan-800 bg-cyan-100 px-2.5 py-0.5 rounded-full">iOS 27 Crystal Glass</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- KARTU 1: RUANG BELAJAR, JADWAL PELAJARAN & PENGUMPULAN TUGAS -->
+          <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-sky-300">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center"><i class="fa-solid fa-book-open"></i></span>
+                <h4 class="font-black text-xs sm:text-sm text-slate-900">1. Ruang Belajar &amp; Jadwal Pelajaran</h4>
+              </div>
+              <div id="sis-mini-jadwal-hari-ini" class="text-[11px] text-slate-600 space-y-0.5 pl-1">
+                <div>&bull; Memuat jadwal pelajaran hari ini...</div>
+              </div>
+            </div>
+            <button type="button" onclick="sis_bukaJadwal()" class="mt-3 w-full py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+          </div>
+
+          <!-- KARTU 2: RUANG UJIAN & ASESMEN TERPADU (ANTI-CHEAT) -->
+          <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-indigo-300">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center"><i class="fa-solid fa-laptop-file"></i></span>
+                <h4 class="font-black text-xs sm:text-sm text-slate-900">2. Ruang Ujian &amp; Asesmen Terpadu</h4>
+              </div>
+              <p id="sis-mini-info-ujian" class="text-[11px] text-slate-600">Pemberitahuan ujian aktif (PH, ATS, ASAS) &amp; tombol kerjakan Anti-Cheat.</p>
+            </div>
+            <div class="mt-3 grid grid-cols-1 gap-1.5">
+              
+              <button type="button" onclick="sis_bukaUjian(false)" class="py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 rounded-xl font-bold text-xs cursor-pointer">Selengkapnya &gt;</button>
+            </div>
+          </div>
+
+          <!-- KARTU 3: PRESENSI KEHADIRAN SISWA (3 JALUR + ALERT ALPA 3/5/7/10) -->
+          <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-emerald-300">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-clipboard-check"></i></span>
+                <h4 class="font-black text-xs sm:text-sm text-slate-900">3. Presensi Kehadiran Siswa</h4>
+              </div>
+              <p id="sis-mini-presensi" class="text-[11px] text-slate-600">Status kehadiran harian, bulanan &amp; akumulasi Alpa (3/5/7/10).</p>
+            </div>
+            <button type="button" onclick="sis_bukaPresensiSaya()" class="mt-3 w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+          </div>
+
+          <!-- KARTU 4: STATUS & SOAL REMEDIAL -->
+          <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-amber-300">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-rotate"></i></span>
+                <h4 class="font-black text-xs sm:text-sm text-slate-900">4. Status &amp; Soal Remedial</h4>
+              </div>
+              <p id="sis-mini-remedial" class="text-[11px] text-slate-600">Indikator perbaikan nilai di bawah KKTP &amp; status tuntas remedial.</p>
+            </div>
+            <button type="button" onclick="sis_bukaNilai()" class="mt-3 w-full py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+          </div>
+
+          <!-- KARTU 5: TRANSKRIP NILAI (TAHUN AJARAN BERJALAN — ADAPTIF MAPEL SEKOLAH, SAMPLING + SELENGKAPNYA) -->
+          <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-cyan-300">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-xl bg-cyan-100 text-cyan-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-file-invoice"></i></span>
+                  <h4 class="font-black text-xs sm:text-sm text-slate-900">5. Transkrip Nilai (T.A. Berjalan)</h4>
+                </div>
+                <span id="sis-badge-total-mapel-tr" class="text-[9px] font-black text-cyan-900 bg-cyan-100 px-2 py-0.5 rounded-full">Adaptif Mapel</span>
+              </div>
+              <div id="sis-mini-transkrip-ta" class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-[10px]">
+                  <thead class="bg-cyan-50 font-black text-cyan-950">
+                    <tr><th class="p-1.5 border">Mata Pelajaran</th><th class="p-1.5 border text-center">PH</th><th class="p-1.5 border text-center">ATS</th><th class="p-1.5 border text-center">ASAS</th></tr>
+                  </thead>
+                  <tbody id="sis-tbody-sampling-transkrip" class="divide-y font-semibold">
+                    <tr><td colspan="4" class="p-2 text-center text-slate-400">Menyesuaikan daftar mapel sekolah...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <button type="button" onclick="sis_bukaTranskripTahunBerjalan()" class="mt-3 w-full py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+          </div>
+
+          <!-- KARTU 6: RIWAYAT NILAI 3 TAHUN (ASAS GANJIL & GENAP — ADAPTIF MAPEL SEKOLAH + SIMBOL PANAH NAIK/TURUN/TETAP) -->
+          <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-indigo-300">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-chart-line"></i></span>
+                  <h4 class="font-black text-xs sm:text-sm text-slate-900">6. Riwayat Nilai 3 Tahun (ASAS)</h4>
+                </div>
+                <span class="text-[9px] font-black text-indigo-900 bg-indigo-100 px-2 py-0.5 rounded-full">&uarr; Naik &bull; &darr; Turun &bull; &rarr; Tetap</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-[9px]">
+                  <thead class="bg-indigo-50 font-black text-indigo-950">
+                    <tr>
+                      <th class="p-1 border" rowspan="2">Mapel</th>
+                      <th class="p-1 border text-center" colspan="2">Th1 Gjl</th>
+                      <th class="p-1 border text-center" colspan="2">Th1 Gnp</th>
+                      <th class="p-1 border text-center" colspan="2">Th2 Gjl</th>
+                      <th class="p-1 border text-center" colspan="2">Th2 Gnp</th>
+                      <th class="p-1 border text-center" colspan="2">Th3 Gjl</th>
+                      <th class="p-1 border text-center" colspan="2">Th3 Gnp</th>
+                    </tr>
+                    <tr>
+                      <th class="p-0.5 border text-center">Nil</th><th class="p-0.5 border text-center bg-amber-50">Tren</th>
+                      <th class="p-0.5 border text-center">Nil</th><th class="p-0.5 border text-center bg-amber-50">Tren</th>
+                      <th class="p-0.5 border text-center">Nil</th><th class="p-0.5 border text-center bg-amber-50">Tren</th>
+                      <th class="p-0.5 border text-center">Nil</th><th class="p-0.5 border text-center bg-amber-50">Tren</th>
+                      <th class="p-0.5 border text-center">Nil</th><th class="p-0.5 border text-center bg-amber-50">Tren</th>
+                      <th class="p-0.5 border text-center">Nil</th><th class="p-0.5 border text-center bg-amber-50">Tren</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sis-tbody-transkrip-3thn" class="divide-y font-semibold">
+                    <tr><td colspan="13" class="p-2 text-center text-slate-400">Menyesuaikan daftar mapel sekolah...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <button type="button" onclick="sis_bukaTranskripLengkap()" class="mt-3 w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+          </div>
+
+          <!-- KARTU 7: CATATAN KEDISIPLINAN & POIN + PENGAJUAN SERTIFIKAT SISWA -->
+          <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-purple-300">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center"><i class="fa-solid fa-award"></i></span>
+                <h4 class="font-black text-xs sm:text-sm text-slate-900">7. Kedisiplinan Poin &amp; Sertifikat</h4>
+              </div>
+              <p id="sis-mini-poin-card" class="text-[11px] text-slate-600">Riwayat transaksi poin kedisiplinan &amp; unggah piagam prestasi (Max 200 KB).</p>
+            </div>
+            <div class="mt-3 grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="sis_bukaRiwayatPoin()" class="py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-[11px] cursor-pointer">Riwayat Poin</button>
+              <button type="button" onclick="sis_bukaAjukanSertifikat()" class="py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold text-[11px] cursor-pointer">Sertifikat &gt;</button>
+            </div>
+          </div>
+
+          <!-- KARTU 8: PUSAT NOTIFIKASI TERPADU -->
+          <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-pink-300">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center"><i class="fa-solid fa-bell"></i></span>
+                <h4 class="font-black text-xs sm:text-sm text-slate-900">8. Pusat Notifikasi Terpadu</h4>
+              </div>
+              <p id="sis-mini-notif" class="text-[11px] text-slate-600">Pesan guru, jadwal ujian, publikasi nilai rapor &amp; peringatan Alpa (3/5/7/10).</p>
+            </div>
+            <button type="button" onclick="sis_bukaNotif()" class="mt-3 w-full py-2 bg-pink-600 hover:bg-pink-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     MODAL WAJIB UNGGAH FOTO PROFIL SISWA 1X SAAT LOGIN PERTAMA (MAX 200 KB)
+     ========================================================================== -->
+<div id="sis-modal-foto-profil" class="app-modal fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5">
+  <div class="bg-white rounded-3xl p-5 max-w-md w-full space-y-4 text-xs text-slate-800 shadow-2xl border border-white">
+    <div class="flex justify-between items-center border-b pb-2.5">
+      <div>
+        <span class="px-2 py-0.5 bg-cyan-100 text-cyan-900 rounded-full text-[10px] font-black uppercase">Identitas Resmi Peserta Didik</span>
+        <h3 id="sis-foto-modal-judul" class="font-black text-sm text-slate-900 mt-1">Wajib Unggah Foto Profil (1x Seumur Hidup)</h3>
+      </div>
+      <button type="button" id="sis-btn-tutup-foto" onclick="tutupSemuaModal()" class="text-2xl font-bold text-slate-400">&times;</button>
+    </div>
+
+    <div id="sis-foto-info-wajib" class="p-3 bg-amber-50 border border-amber-300 rounded-2xl text-amber-950 font-semibold leading-relaxed">
+      <i class="fa-solid fa-circle-info mr-1 text-amber-600"></i>Pada login pertama, Anda <b>wajib mengunggah foto wajah resmi</b> (maksimal <b>200 KB</b>) untuk dijadikan foto profil permanen. Pada login berikutnya Anda tidak perlu mengunggah ulang.
+    </div>
+
+    <div class="flex flex-col items-center space-y-3">
+      <div class="w-32 h-32 rounded-full border-4 border-cyan-200 bg-slate-100 overflow-hidden flex items-center justify-center shadow">
+        <img id="sis-modal-foto-preview" src="" alt="Pratinjau Foto" class="hidden w-full h-full object-cover">
+        <i id="sis-modal-foto-icon" class="fa-solid fa-user-circle text-6xl text-slate-300"></i>
+      </div>
+      <label class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-black cursor-pointer shadow">
+        <i class="fa-solid fa-upload mr-1.5"></i>Pilih Foto / Ambil Kamera (Max 200 KB)
+        <input type="file" id="sis-in-foto-profil" accept="image/*" onchange="sis_previewFotoProfilInput(this)" class="hidden">
+      </label>
+      <span id="sis-lbl-ukuran-foto" class="text-[10px] font-bold text-slate-500">Format JPG/PNG &bull; Maksimal 200 KB</span>
+    </div>
+
+    <button type="button" id="sis-btn-simpan-foto-profil" onclick="sis_simpanFotoProfilSekarang()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl shadow">Simpan Foto Profil Permanen &rarr;</button>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     MODAL DETAIL DINAMIS KHUSUS SISWA (JADWAL & TUGAS, PRESENSI, NILAI, POIN, SERTIFIKAT, TRANSKRIP)
+     ========================================================================== -->
+<div id="sis-modal-detail-menu" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
+  <div class="bg-white rounded-3xl p-4 sm:p-5 max-w-5xl w-full h-[90vh] max-h-[90vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl my-auto">
+    <div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2 shrink-0">
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-[11px]">Kembali</button>
+        <button type="button" onclick="kembaliKeBerandaPortal()" class="px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[11px]">Beranda</button>
+        <h3 id="sis-detail-judul" class="font-black text-sm text-sky-950">Detail Informasi Siswa</h3>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="eksporKeWordDariEl(&apos;sis-detail-konten&apos;, &apos;Dokumen_Siswa_Word&apos;)" class="px-2.5 py-1 bg-blue-700 text-white rounded-xl font-black text-[10px]"><i class="fa-solid fa-file-word mr-1"></i>Word</button>
+        <button type="button" onclick="eksporKeExcelDariEl(&apos;sis-detail-konten&apos;, &apos;Dokumen_Siswa_Excel&apos;)" class="px-2.5 py-1 bg-emerald-700 text-white rounded-xl font-black text-[10px]"><i class="fa-solid fa-file-excel mr-1"></i>Excel</button>
+        <button type="button" onclick="cetakKartuPdf(&apos;sis-detail-konten&apos;, &apos;Dokumen_Siswa_PDF&apos;)" class="px-2.5 py-1 bg-rose-600 text-white rounded-xl font-black text-[10px]"><i class="fa-solid fa-file-pdf mr-1"></i>PDF</button>
+        <button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold px-1">&times;</button>
+      </div>
+    </div>
+    <div id="sis-detail-konten" class="flex-1 min-h-0 overflow-y-auto space-y-3 pr-1"></div>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     MODAL RUANG UJIAN SISWA LENGKAP (PG INTERAKTIF, ARAB/ASING/RUMUS, KAMERA LANGSUNG, COUNTDOWN TIMER)
+     ========================================================================== -->
+<div id="sis-modal-ujian" class="app-modal fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md hidden items-center justify-center p-2 sm:p-4">
+  <div class="bg-white rounded-3xl p-4 sm:p-5 max-w-4xl w-full max-h-[95vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl">
+    <div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2">
+      <div>
+        <h3 class="font-black text-sm text-indigo-950">Ruang Ujian &amp; Asesmen Siswa (Mode Anti-Cheat Aktif)</h3>
+        <span id="sis-ujian-sub-info" class="text-[11px] text-slate-500 font-semibold">Pilih paket ujian aktif di bawah ini</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="sis-countdown-badge" class="hidden px-3 py-1 rounded-full bg-rose-600 text-white font-mono font-black text-xs shadow"><i class="fa-solid fa-stopwatch mr-1"></i><span id="sis-countdown-text">00:00:00</span></span>
+        <button type="button" onclick="sis_tutupUjian()" class="text-2xl font-bold text-slate-400">&times;</button>
+      </div>
+    </div>
+
+    <div class="p-2 bg-rose-50 border border-rose-300 rounded-xl text-rose-900 font-bold text-[11px]">
+      Peringatan Keamanan Ujian: Dilarang meminimalkan layar, berpindah tab, atau split-screen. Pelanggaran menghentikan ujian otomatis dengan nilai 0.
+    </div>
+
+    <div class="flex-1 overflow-y-auto space-y-3 pr-1">
+      <div id="sis-list-ujian-aktif" class="space-y-2"></div>
+
+      <div id="sis-box-pengerjaan-aktif" class="hidden space-y-3 border-t pt-3">
+        <div id="sis-box-email-wajib" class="hidden p-2.5 bg-amber-50 border border-amber-300 rounded-xl space-y-1">
+          <label class="font-black text-amber-950 block">Email Aktif Siswa (Wajib Diisi Sesuai Pengaturan Guru):</label>
+          <input type="email" id="sis-in-email-aktif" placeholder="contoh: nama.siswa@gmail.com" class="w-full p-2 border rounded-lg bg-white font-semibold">
+        </div>
+
+        <div id="sis-render-soal-interaktif" class="space-y-3"></div>
+
+        <div class="p-3 bg-indigo-50/70 border border-indigo-200 rounded-2xl space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <b class="text-indigo-950">Jawaban Ketikan (Bahasa Indonesia / Bahasa Arab / Bahasa Asing / Rumus Eksakta):</b>
+            <div class="flex flex-wrap gap-1">
+              <button type="button" onclick="sis_sisipSimbol(&apos;²&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">x²</button>
+              <button type="button" onclick="sis_sisipSimbol(&apos;³&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">x³</button>
+              <button type="button" onclick="sis_sisipSimbol(&apos;√&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">&radic;</button>
+              <button type="button" onclick="sis_sisipSimbol(&apos;∑&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">&sum;</button>
+              <button type="button" onclick="sis_sisipSimbol(&apos;π&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">&pi;</button>
+              <button type="button" onclick="sis_sisipSimbol(&apos;∫&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">&int;</button>
+              <button type="button" onclick="sis_sisipSimbol(&apos;≠&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">&ne;</button>
+              <button type="button" onclick="sis_sisipSimbol(&apos;≤&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">&le;</button>
+              <button type="button" onclick="sis_sisipSimbol(&apos;≥&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">&ge;</button>
+              <button type="button" onclick="sis_sisipSimbol(&apos;÷&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">&divide;</button>
+              <button type="button" onclick="sis_sisipSimbol(&apos;×&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">&times;</button>
+              <button type="button" onclick="sis_sisipSimbol(&apos;→&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">&rarr;</button><button type="button" onclick="sis_sisipSimbol(&apos;⁴&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">⁴</button><button type="button" onclick="sis_sisipSimbol(&apos;⁻&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">⁻</button><button type="button" onclick="sis_sisipSimbol(&apos;⁺&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">⁺</button><button type="button" onclick="sis_sisipSimbol(&apos;₂&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">₂</button><button type="button" onclick="sis_sisipSimbol(&apos;₃&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">₃</button><button type="button" onclick="sis_sisipSimbol(&apos;₄&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">₄</button><button type="button" onclick="sis_sisipSimbol(&apos;±&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">±</button><button type="button" onclick="sis_sisipSimbol(&apos;≈&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">≈</button><button type="button" onclick="sis_sisipSimbol(&apos;°&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">°</button><button type="button" onclick="sis_sisipSimbol(&apos;θ&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">θ</button><button type="button" onclick="sis_sisipSimbol(&apos;Δ&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">Δ</button><button type="button" onclick="sis_sisipSimbol(&apos;λ&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">λ</button><button type="button" onclick="sis_sisipSimbol(&apos;µ&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">µ</button><button type="button" onclick="sis_sisipSimbol(&apos;Ω&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">Ω</button><button type="button" onclick="sis_sisipSimbol(&apos;∞&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">∞</button><button type="button" onclick="sis_sisipSimbol(&apos;∩&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">∩</button><button type="button" onclick="sis_sisipSimbol(&apos;∪&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">∪</button><button type="button" onclick="sis_sisipSimbol(&apos;⇌&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">⇌</button><button type="button" onclick="sis_sisipSimbol(&apos;½&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">½</button><button type="button" onclick="document.getElementById(&apos;sis-keyboard-arab&apos;).classList.toggle(&apos;hidden&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">Huruf Arab</button>
+            </div>
+          </div>
+          <div id="sis-keyboard-arab" dir="rtl" class="hidden flex flex-wrap gap-1"><button type="button" onclick="sis_sisipSimbol(&apos;ا&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ا</button><button type="button" onclick="sis_sisipSimbol(&apos;ب&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ب</button><button type="button" onclick="sis_sisipSimbol(&apos;ت&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ت</button><button type="button" onclick="sis_sisipSimbol(&apos;ث&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ث</button><button type="button" onclick="sis_sisipSimbol(&apos;ج&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ج</button><button type="button" onclick="sis_sisipSimbol(&apos;ح&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ح</button><button type="button" onclick="sis_sisipSimbol(&apos;خ&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">خ</button><button type="button" onclick="sis_sisipSimbol(&apos;د&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">د</button><button type="button" onclick="sis_sisipSimbol(&apos;ذ&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ذ</button><button type="button" onclick="sis_sisipSimbol(&apos;ر&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ر</button><button type="button" onclick="sis_sisipSimbol(&apos;ز&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ز</button><button type="button" onclick="sis_sisipSimbol(&apos;س&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">س</button><button type="button" onclick="sis_sisipSimbol(&apos;ش&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ش</button><button type="button" onclick="sis_sisipSimbol(&apos;ص&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ص</button><button type="button" onclick="sis_sisipSimbol(&apos;ض&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ض</button><button type="button" onclick="sis_sisipSimbol(&apos;ط&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ط</button><button type="button" onclick="sis_sisipSimbol(&apos;ظ&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ظ</button><button type="button" onclick="sis_sisipSimbol(&apos;ع&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ع</button><button type="button" onclick="sis_sisipSimbol(&apos;غ&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">غ</button><button type="button" onclick="sis_sisipSimbol(&apos;ف&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ف</button><button type="button" onclick="sis_sisipSimbol(&apos;ق&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ق</button><button type="button" onclick="sis_sisipSimbol(&apos;ك&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ك</button><button type="button" onclick="sis_sisipSimbol(&apos;ل&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ل</button><button type="button" onclick="sis_sisipSimbol(&apos;م&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">م</button><button type="button" onclick="sis_sisipSimbol(&apos;ن&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ن</button><button type="button" onclick="sis_sisipSimbol(&apos;ه&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ه</button><button type="button" onclick="sis_sisipSimbol(&apos;و&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">و</button><button type="button" onclick="sis_sisipSimbol(&apos;ي&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ي</button><button type="button" onclick="sis_sisipSimbol(&apos;ى&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ى</button><button type="button" onclick="sis_sisipSimbol(&apos;ة&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ة</button><button type="button" onclick="sis_sisipSimbol(&apos;ء&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ء</button><button type="button" onclick="sis_sisipSimbol(&apos;أ&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">أ</button><button type="button" onclick="sis_sisipSimbol(&apos;إ&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">إ</button><button type="button" onclick="sis_sisipSimbol(&apos;آ&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">آ</button><button type="button" onclick="sis_sisipSimbol(&apos;ؤ&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ؤ</button><button type="button" onclick="sis_sisipSimbol(&apos;ئ&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ئ</button><button type="button" onclick="sis_sisipSimbol(&apos;،&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">،</button><button type="button" onclick="sis_sisipSimbol(&apos;؟&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">؟</button><button type="button" title="fathah" onclick="sis_sisipSimbol(&apos;َ&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ـَ</button><button type="button" title="dammah" onclick="sis_sisipSimbol(&apos;ُ&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ـُ</button><button type="button" title="kasrah" onclick="sis_sisipSimbol(&apos;ِ&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ـِ</button><button type="button" title="sukun" onclick="sis_sisipSimbol(&apos;ْ&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ـْ</button><button type="button" title="tasydid" onclick="sis_sisipSimbol(&apos;ّ&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ـّ</button><button type="button" title="fathatain" onclick="sis_sisipSimbol(&apos;ً&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ـً</button><button type="button" title="dammatain" onclick="sis_sisipSimbol(&apos;ٌ&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ـٌ</button><button type="button" title="kasratain" onclick="sis_sisipSimbol(&apos;ٍ&apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">ـٍ</button><button type="button" onclick="sis_sisipSimbol(&apos; &apos;)" class="px-2 py-0.5 bg-white border rounded font-bold">مَسَافَة (spasi)</button></div>
+          <textarea id="sis-jwb-esai" dir="auto" rows="4" placeholder="Ketik jawaban uraian / Smart Essay / Resume di sini (Mendukung Arab ا ب ت, Inggris, maupun rumus eksakta)..." class="w-full p-2.5 border rounded-xl bg-white font-semibold leading-relaxed"></textarea>
+        </div>
+
+        <div class="p-3 bg-emerald-50/80 border-2 border-emerald-300 rounded-2xl space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <b class="text-emerald-950 block"><i class="fa-solid fa-camera mr-1 text-emerald-700"></i>Foto Lembar Jawaban Langsung dari Aplikasi (Tanpa Keluar Aplikasi)</b>
+              <span class="text-[10px] text-rose-700 font-black">WAJIB menulis Nama Lengkap &amp; Kelas pada bagian atas kertas lembar jawaban sebelum difoto!</span>
+            </div>
+            <label class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black cursor-pointer shadow">
+              <i class="fa-solid fa-camera mr-1"></i>Ambil Foto Lembar Jawaban
+              <input type="file" id="sis-foto-jawaban-input" accept="image/*" capture="environment" onchange="sis_prosesFotoLembarJawaban(this)" class="hidden">
+            </label>
+          </div>
+          <div id="sis-preview-foto-box" class="hidden space-y-2 pt-1">
+            <img id="sis-preview-foto-img" src="" alt="Preview Lembar Jawaban" class="max-h-48 rounded-xl border shadow-sm mx-auto">
+            <div class="p-2 bg-white border rounded-xl space-y-1.5">
+              <label class="text-[11px] font-bold text-slate-800 block">Verifikasi Tulisan Nama &amp; Kelas pada Lembar Jawaban yang Difoto:</label>
+              <input type="text" id="sis-verif-teks-lembar" placeholder="Ketik ulang Nama & Kelas yang tertulis di kertas jawaban Anda..." class="w-full p-2 border rounded-lg bg-slate-50 font-semibold">
+              <label class="flex items-center gap-2 font-bold text-emerald-950 cursor-pointer">
+                <input type="checkbox" id="sis-cek-identitas-lembar" class="w-4 h-4 accent-emerald-600">
+                <span>Saya memastikan pada lembar jawaban yang difoto sudah tertulis jelas Nama Lengkap dan Kelas saya.</span>
+              </label>
+            </div>
+          </div>
+          <div id="sis-foto-reject-alert" class="hidden p-2.5 bg-rose-100 border-2 border-rose-400 rounded-xl text-rose-900 font-black text-center"></div>
+        </div>
+
+        <div id="sis-hasil-submit-box" class="hidden p-3.5 bg-sky-50 border-2 border-sky-400 rounded-2xl space-y-2"></div>
+
+        <button type="button" id="sis-btn-kirim-jawaban" onclick="sis_kirimJawaban()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl shadow-lg">Kirim Seluruh Jawaban Ujian &rarr;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     CONTROLLER JAVASCRIPT PORTAL SISWA (FOTO PROFIL 1X, DASHBOARD 3 KOLOM & UJIAN)
+     ========================================================================== -->
+<script>
+  var sis_bundleData = null, sis_ujianBerjalan = false, sis_pelanggaranCount = 0;
+  var sis_ujianAktifDipilih = null, sis_soalRenderList = [], sis_jawabanPgDipilih = {};
+  var sis_fotoJawabanB64 = '', sis_countdownInterval = null, sis_fotoProfilDraftB64 = '';
+
+  function sis_terapkanFotoKeAvatar_(url) {
+    var img = document.getElementById('sis-avatar-img');
+    var ph = document.getElementById('sis-avatar-placeholder');
+    if (!img || !ph) return;
+    if (url && url.length > 5) {
+      img.src = url;
+      img.classList.remove('hidden');
+      ph.classList.add('hidden');
+    } else {
+      img.classList.add('hidden');
+      ph.classList.remove('hidden');
+    }
+  }
+
+  function sis_bukaModalUploadFoto(wajibPertamaKali) {
+    sis_fotoProfilDraftB64 = '';
+    var btnClose = document.getElementById('sis-btn-tutup-foto');
+    var infoBox = document.getElementById('sis-foto-info-wajib');
+    var judulEl = document.getElementById('sis-foto-modal-judul');
+    if (btnClose) btnClose.classList.toggle('hidden', !!wajibPertamaKali);
+    if (judulEl) judulEl.innerText = wajibPertamaKali ? 'Wajib Unggah Foto Profil (Login Pertama 1x Seumur Hidup)' : 'Ganti Foto Profil Peserta Didik';
+    if (infoBox) infoBox.classList.toggle('hidden', !wajibPertamaKali);
+    bukaModalById('sis-modal-foto-profil');
+  }
+
+  function sis_previewFotoProfilInput(inp) {
+    if (!inp.files || !inp.files[0]) return;
+    var f = inp.files[0];
+    if (f.size > 200 * 1024) {
+      alert('Ukuran foto melebihi batas maksimal 200 KB! Silakan pilih foto dengan ukuran <= 200 KB.');
+      inp.value = '';
+      return;
+    }
+    var r = new FileReader();
+    r.onload = function(e) {
+      sis_fotoProfilDraftB64 = e.target.result;
+      var prev = document.getElementById('sis-modal-foto-preview');
+      var ico = document.getElementById('sis-modal-foto-icon');
+      if (prev) { prev.src = sis_fotoProfilDraftB64; prev.classList.remove('hidden'); }
+      if (ico) ico.classList.add('hidden');
+      var lbl = document.getElementById('sis-lbl-ukuran-foto');
+      if (lbl) lbl.innerText = 'Foto siap disimpan (' + Math.round(f.size / 1024) + ' KB)';
+    };
+    r.readAsDataURL(f);
+  }
+
+  function sis_simpanFotoProfilSekarang() {
+    if (!sis_fotoProfilDraftB64) return alert('Silakan pilih atau ambil foto terlebih dahulu (maksimal 200 KB)!');
+    var uInfo = pdk_getUserLogin();
+    var nm = (uInfo && uInfo.nama) || 'Peserta Didik';
+    var kls = (sis_bundleData && sis_bundleData.profil && sis_bundleData.profil.kelas) || 'X-1';
+    var nisn = (sis_bundleData && sis_bundleData.profil && sis_bundleData.profil.nisn) || '-';
+    var btn = document.getElementById('sis-btn-simpan-foto-profil');
+    if (btn) btn.innerText = 'Menyimpan Foto Permanen...';
+
+    // Langsung terapkan ke tampilan & localStorage agar login berikutnya langsung tampil instan
+    sis_terapkanFotoKeAvatar_(sis_fotoProfilDraftB64);
+    try { localStorage.setItem('elraainy_foto_siswa_' + nm.toLowerCase().trim(), sis_fotoProfilDraftB64); } catch (eLs) {}
+
+    elrRun().withSuccessHandler(function(res) {
+      if (btn) btn.innerHTML = 'Simpan Foto Profil Permanen &rarr;';
+      if (res && res.fotoUrl) {
+        sis_terapkanFotoKeAvatar_(res.fotoUrl);
+        try { localStorage.setItem('elraainy_foto_siswa_' + nm.toLowerCase().trim(), res.fotoUrl); } catch (eLs2) {}
+      }
+      alert((res && res.message) || 'Foto profil berhasil disimpan secara permanen!');
+      tutupSemuaModal();
+    }).siswaSimpanFotoProfilPermanen(GLOBAL_SCH_ID, {
+      namaSiswa: nm,
+      kelas: kls,
+      nisn: nisn,
+      fotoB64: sis_fotoProfilDraftB64
+    });
+  }
+
+  function sis_renderRingkasanDashboard_(nm) {
+    if (!sis_bundleData) return;
+    var prof = sis_bundleData.profil || { nama: nm, kelas: 'X-1', nisn: '-' };
+    if (document.getElementById('sis-card-kelas')) document.getElementById('sis-card-kelas').innerText = 'Kelas ' + (prof.kelas || 'X-1');
+    if (document.getElementById('sis-card-nisn')) document.getElementById('sis-card-nisn').innerText = 'NIS/NISN: ' + (prof.nis || '-') + ' / ' + (prof.nisn || '-');
+
+    // Jadwal Hari Ini di Kartu 1
+    var hariIni = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][new Date().getDay()];
+    var jdwKelas = (sis_bundleData.jadwal || []).filter(function(j) {
+      return String(j.kelas || '').toLowerCase() === String(prof.kelas || '').toLowerCase() && String(j.hari || '').toLowerCase() === hariIni.toLowerCase();
+    });
+    if (!jdwKelas.length) jdwKelas = (sis_bundleData.jadwal || []).filter(function(j) { return String(j.kelas || '').toLowerCase() === String(prof.kelas || '').toLowerCase(); }).slice(0, 4);
+    var boxJdw = document.getElementById('sis-mini-jadwal-hari-ini');
+    if (boxJdw) {
+      boxJdw.innerHTML = jdwKelas.slice(0, 4).map(function(j) {
+        return '<div>&bull; <b>' + j.mapel + '</b> (' + j.waktu + ')</div>';
+      }).join('') || '<div>&bull; Tidak ada jadwal KBM hari ini</div>';
+    }
+
+    // Ujian Aktif di Kartu 2
+    var uAktif = (sis_bundleData.ujianAktif || []).filter(function(u) { return u.statusAktif === 'AKTIF'; });
+    var boxUjn = document.getElementById('sis-mini-info-ujian');
+    if (boxUjn) {
+      boxUjn.innerHTML = uAktif.length
+        ? ('<b class="text-indigo-800">' + uAktif.length + ' Ujian Aktif:</b> ' + uAktif[0].mapel + ' (' + uAktif[0].kategori + ')')
+        : 'Belum ada jadwal ujian aktif saat ini.';
+    }
+
+    // Nilai Berjalan & Status Remedial di Kartu 4
+    var nList = sis_bundleData.nilaiBerjalan || [];
+    var remCount = nList.filter(function(n) { return Number(n.nilai || 0) < 75; }).length;
+    var boxRem = document.getElementById('sis-mini-remedial');
+    if (boxRem) {
+      boxRem.innerHTML = nList.length
+        ? ('<b>' + nList.length + ' Nilai Tercatat</b> &bull; ' + (remCount > 0 ? ('<span class="text-rose-700 font-black">' + remCount + ' Perlu Remedial</span>') : '<span class="text-emerald-700 font-bold">Semua Tuntas (&ge; KKTP)</span>'))
+        : 'Menunggu hasil PH / ATS / ASAS semester berjalan.';
+    }
+
+    // Ambil daftar mapel adaptif sesuai yang terdaftar di Admin Sekolah
+    var daftarMapelSekolah = sis_getDaftarMapelAdaptif_();
+    if (document.getElementById('sis-badge-total-mapel-tr')) {
+      document.getElementById('sis-badge-total-mapel-tr').innerText = daftarMapelSekolah.length + ' Mapel Sekolah';
+    }
+
+    var terbitPeriods = (sis_bundleData && sis_bundleData.raporTerbitPeriods) || [];
+    var hasAts = terbitPeriods.indexOf('ATS Ganjil') !== -1 || terbitPeriods.indexOf('ATS Genap') !== -1;
+    var hasAsas = terbitPeriods.indexOf('ASAS Ganjil') !== -1 || terbitPeriods.indexOf('ASAS Genap') !== -1;
+
+    // 1. Kartu 5: Sampling Transkrip Nilai Tahun Ajaran Berjalan (nilai setiap PH yang dibuat guru mapel + status Belum Dikerjakan)
+    var ujianAll = (sis_bundleData && sis_bundleData.ujianAktif) || [];
+    var tbSamplingTr = document.getElementById('sis-tbody-sampling-transkrip');
+    if (tbSamplingTr) {
+      tbSamplingTr.innerHTML = daftarMapelSekolah.slice(0, 4).map(function(mp) {
+        var phSlots = sis_getDaftarStatusPhMapel_(nList, ujianAll, mp, prof.kelas);
+        var phLabel = phSlots.length
+          ? phSlots.map(function(sl, idx) {
+              return sl.status === 'SELESAI'
+                ? ('<span class="text-emerald-800 font-black">PH' + (idx + 1) + ':' + sl.nilai + '</span>')
+                : ('<span class="text-rose-600 font-bold">PH' + (idx + 1) + ':Belum</span>');
+            }).join(' | ')
+          : '-';
+        var atsVal = hasAts ? sis_cariNilaiMapelKategori_(nList, mp, 'ATS', terbitPeriods.indexOf('ATS Genap') !== -1 ? 'Genap' : 'Ganjil') : '-';
+        var asasVal = hasAsas ? sis_cariNilaiMapelKategori_(nList, mp, 'ASAS', terbitPeriods.indexOf('ASAS Genap') !== -1 ? 'Genap' : 'Ganjil') : '-';
+        return '<tr>' +
+          '<td class="p-1.5 border truncate max-w-[125px]" title="' + mp + '">' + mp + '</td>' +
+          '<td class="p-1.5 border text-center">' + phLabel + '</td>' +
+          '<td class="p-1.5 border text-center font-bold text-indigo-800">' + atsVal + '</td>' +
+          '<td class="p-1.5 border text-center font-black text-emerald-800">' + asasVal + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    // 2. Kartu 6: Riwayat Nilai 3 Tahun (ASAS Ganjil & Genap per semester lengkap dengan kolom Nilai & kolom Tren Panah Naik ↑, Turun ↓, Tetap →)
+    var tbTr = document.getElementById('sis-tbody-transkrip-3thn');
+    if (tbTr) {
+      tbTr.innerHTML = daftarMapelSekolah.slice(0, 4).map(function(mp) {
+        var row3 = sis_hitungBarisRiwayat3Tahun_(nList, terbitPeriods, mp);
+        return '<tr>' +
+          '<td class="p-1 border truncate max-w-[100px]" title="' + mp + '">' + mp + '</td>' +
+          row3.th1GjlCells +
+          row3.th1GnpCells +
+          row3.th2GjlCells +
+          row3.th2GnpCells +
+          row3.th3GjlCells +
+          row3.th3GnpCells +
+        '</tr>';
+      }).join('');
+    }
+  }
+
+  function sis_getDaftarMapelAdaptif_() {
+    var raw = (sis_bundleData && sis_bundleData.daftarMapel) || (typeof INITIAL_FAST_BUNDLE !== 'undefined' && INITIAL_FAST_BUNDLE && INITIAL_FAST_BUNDLE.daftarMapel) || [];
+    var hasil = [];
+    raw.forEach(function(m) {
+      var s = String(m || '').trim();
+      if (!s || s === '-' || s.toLowerCase() === 'mapel') return;
+      var up = s.toUpperCase();
+      if (up === 'BK' || up === 'BP' || up.indexOf('BIMBINGAN') !== -1 || up.indexOf('KONSELING') !== -1) return;
+      if (hasil.indexOf(s) === -1) hasil.push(s);
+    });
+    return hasil.length ? hasil : ['Sejarah Kebudayaan Islam', 'Akidah Akhlak', 'Fikih', 'Al-Quran Hadis', 'Bahasa Arab', 'Bahasa Indonesia', 'Bahasa Inggris', 'Matematika'];
+  }
+
+  function sis_getDaftarStatusPhMapel_(nList, ujianList, mapelNama, kelasSiswa) {
+    var mpLow = String(mapelNama || '').toLowerCase();
+    var klsLow = String(kelasSiswa || '').toLowerCase();
+    var nilaiPhSelesai = (nList || []).filter(function(n) {
+      var nMp = String(n.mapel || '').toLowerCase();
+      var nKat = String(n.kategori || '').toUpperCase();
+      var matchMp = (nMp === mpLow || nMp.indexOf(mpLow) !== -1 || mpLow.indexOf(nMp) !== -1);
+      return matchMp && nKat.indexOf('PH') !== -1;
+    }).map(function(n) { return Number(n.nilai || 0); });
+
+    var soalPhDibuatGuru = (ujianList || []).filter(function(u) {
+      var uMp = String(u.mapel || '').toLowerCase();
+      var uKat = String(u.kategori || '').toUpperCase();
+      var uKls = String(u.kelas || '').toLowerCase();
+      var matchMp = (uMp === mpLow || uMp.indexOf(mpLow) !== -1 || mpLow.indexOf(uMp) !== -1);
+      var matchKls = !klsLow || uKls === klsLow || uKls === 'semua';
+      return matchMp && matchKls && uKat.indexOf('PH') !== -1;
+    });
+
+    // Jumlah PH mengikuti yang ditetapkan Guru Mapel di daftar nilainya (satu sumber), bukan jumlah soal lama yang tersisa.
+    var dekl = (sis_bundleData && sis_bundleData.phDeklarasi) || {}, cap = null;
+    Object.keys(dekl).forEach(function(k) { var kl = k.toLowerCase(); if (kl === mpLow || kl.indexOf(mpLow) !== -1 || mpLow.indexOf(kl) !== -1) cap = dekl[k]; });
+    var totalSlot = Math.max(nilaiPhSelesai.length, cap !== null ? Math.min(soalPhDibuatGuru.length, cap) : soalPhDibuatGuru.length);
+    var slots = [];
+    for (var i = 0; i < totalSlot; i++) {
+      if (nilaiPhSelesai[i] !== undefined) {
+        slots.push({ status: 'SELESAI', nilai: nilaiPhSelesai[i] });
+      } else {
+        slots.push({ status: 'BELUM', judul: (soalPhDibuatGuru[i] && soalPhDibuatGuru[i].tanggal) || ('PH ' + (i + 1)) });
+      }
+    }
+    return slots;
+  }
+
+  function sis_cariNilaiMapelKategori_(nList, mapelNama, katPrefix, semester) {
+    var mpLow = String(mapelNama || '').toLowerCase();
+    var cocok = (nList || []).filter(function(n) {
+      var nMp = String(n.mapel || '').toLowerCase();
+      var nKat = String(n.kategori || '').toUpperCase();
+      var matchMp = (nMp === mpLow || nMp.indexOf(mpLow) !== -1 || mpLow.indexOf(nMp) !== -1);
+      if (semester && ((n.semester && n.semester !== semester) || n.taAktif === false)) return false;
+      return matchMp && nKat.indexOf(katPrefix) !== -1;
+    });
+    if (!cocok.length) return '-';
+    if (katPrefix === 'PH') {
+      var tot = cocok.reduce(function(acc, cur) { return acc + Number(cur.nilai || 0); }, 0);
+      return Math.round(tot / cocok.length);
+    }
+    return Number(cocok[cocok.length - 1].nilai || 0);
+  }
+
+  function sis_buatDuaKolomNilaiDanPanah_(valCur, valPrev, padCls) {
+    var p = padCls || 'p-1';
+    if (valCur === '-' || valCur === null || valCur === undefined || valCur === '') {
+      return '<td class="' + p + ' border text-center text-slate-400">-</td><td class="' + p + ' border text-center bg-amber-50/40 text-slate-400">-</td>';
+    }
+    var cur = Number(valCur);
+    if (valPrev === '-' || valPrev === null || valPrev === undefined || valPrev === '') {
+      return '<td class="' + p + ' border text-center font-bold text-slate-800">' + cur + '</td><td class="' + p + ' border text-center bg-amber-50/40 font-black text-amber-700" title="Nilai Awal / Tetap">&rarr;</td>';
+    }
+    var prev = Number(valPrev);
+    if (cur > prev) {
+      return '<td class="' + p + ' border text-center font-bold text-slate-900">' + cur + '</td><td class="' + p + ' border text-center bg-emerald-50 font-black text-emerald-700" title="Naik dari ' + prev + '">&uarr;</td>';
+    }
+    if (cur < prev) {
+      return '<td class="' + p + ' border text-center font-bold text-slate-900">' + cur + '</td><td class="' + p + ' border text-center bg-rose-50 font-black text-rose-600" title="Turun dari ' + prev + '">&darr;</td>';
+    }
+    return '<td class="' + p + ' border text-center font-bold text-slate-900">' + cur + '</td><td class="' + p + ' border text-center bg-amber-50 font-black text-amber-700" title="Tetap (' + prev + ')">&rarr;</td>';
+  }
+
+  function sis_hitungBarisRiwayat3Tahun_(nList, terbitPeriods, mp, padCls) {
+    var asasAll = (nList || []).filter(function(n) {
+      var nMp = String(n.mapel || '').toLowerCase();
+      var nKat = String(n.kategori || '').toUpperCase();
+      return (nMp === mp.toLowerCase() || nMp.indexOf(mp.toLowerCase()) !== -1 || mp.toLowerCase().indexOf(nMp) !== -1) && nKat.indexOf('ASAS') !== -1;
+    });
+    // Hanya nilai yang benar-benar tersimpan yang ditampilkan. Kolom tanpa data berisi tanda '-'.
+    var taAwalAngka = function(t) { return parseInt(String(t || ''), 10) || 0; };
+    var taKini = 0;
+    (nList || []).forEach(function(n) { if (n.taAktif) taKini = taAwalAngka(n.tahunAjaran); });
+    var bd = (typeof sis_bundleData !== 'undefined' && sis_bundleData) || {};
+    if (!taKini) taKini = taAwalAngka(bd.profilSekolah && bd.profilSekolah.tahunAjaran);
+    if (!taKini) (nList || []).forEach(function(n) { taKini = Math.max(taKini, taAwalAngka(n.tahunAjaran)); });
+    var romawi = (String((bd.profil && bd.profil.kelas) || '').toUpperCase().match(/^\s*(XII|XI|IX|VIII|VII|X)(?![A-Z])/) || [])[1];
+    var tingkat = { X: 1, VII: 1, XI: 2, VIII: 2, XII: 3, IX: 3 }[romawi] || 3;
+    var taPertama = taKini - (tingkat - 1);
+    var ambil = function(tahunKe, semester) {
+      var cocok = asasAll.filter(function(n) {
+        return taAwalAngka(n.tahunAjaran) === taPertama + tahunKe && n.semester === semester;
+      });
+      if (!cocok.length) return '-';
+      // Tahun berjalan baru tampil setelah Wali Kelas mengirim periode tersebut.
+      if (taPertama + tahunKe === taKini && (terbitPeriods || []).indexOf('ASAS ' + semester) === -1) return '-';
+      return Number(cocok[cocok.length - 1].nilai || 0);
+    };
+    var th1Gjl = ambil(0, 'Ganjil'), th1Gnp = ambil(0, 'Genap');
+    var th2Gjl = ambil(1, 'Ganjil'), th2Gnp = ambil(1, 'Genap');
+    var th3Gjl = ambil(2, 'Ganjil'), th3Gnp = ambil(2, 'Genap');
+    return {
+      th1GjlCells: sis_buatDuaKolomNilaiDanPanah_(th1Gjl, '-', padCls),
+      th1GnpCells: sis_buatDuaKolomNilaiDanPanah_(th1Gnp, th1Gjl, padCls),
+      th2GjlCells: sis_buatDuaKolomNilaiDanPanah_(th2Gjl, th1Gnp, padCls),
+      th2GnpCells: sis_buatDuaKolomNilaiDanPanah_(th2Gnp, th2Gjl, padCls),
+      th3GjlCells: sis_buatDuaKolomNilaiDanPanah_(th3Gjl, th2Gnp, padCls),
+      th3GnpCells: sis_buatDuaKolomNilaiDanPanah_(th3Gnp, th3Gjl, padCls)
+    };
+  }
+
+  function sis_bukaTranskripTahunBerjalan() {
+    var prof = (sis_bundleData && sis_bundleData.profil) || { nama: 'Peserta Didik', kelas: 'XI-1' };
+    var nList = (sis_bundleData && sis_bundleData.nilaiBerjalan) || [];
+    var ujianAll = (sis_bundleData && sis_bundleData.ujianAktif) || [];
+    var terbitPeriods = (sis_bundleData && sis_bundleData.raporTerbitPeriods) || [];
+    var daftarMapelSekolah = sis_getDaftarMapelAdaptif_();
+
+    // Hitung jumlah kolom PH maksimum secara adaptif menyesuaikan jumlah PH yang dibuat masing-masing Guru Mapel (tanpa kolom rerata)
+    var maxKolomPh = 1;
+    var belumDikerjakanList = [];
+    daftarMapelSekolah.forEach(function(mp) {
+      var slots = sis_getDaftarStatusPhMapel_(nList, ujianAll, mp, prof.kelas);
+      if (slots.length > maxKolomPh) maxKolomPh = slots.length;
+      slots.forEach(function(sl, idx) {
+        if (sl.status === 'BELUM') belumDikerjakanList.push(mp + ' (PH ' + (idx + 1) + ')');
+      });
+    });
+
+    var hasAtsGjl = terbitPeriods.indexOf('ATS Ganjil') !== -1;
+    var hasAsasGjl = terbitPeriods.indexOf('ASAS Ganjil') !== -1;
+    var hasAtsGnp = terbitPeriods.indexOf('ATS Genap') !== -1;
+    var hasAsasGnp = terbitPeriods.indexOf('ASAS Genap') !== -1;
+
+    var badgePeriode = terbitPeriods.length
+      ? terbitPeriods.map(function(p) { return '<span class="px-2 py-0.5 bg-emerald-600 text-white rounded font-black text-[10px]"><i class="fa-solid fa-check mr-1"></i>' + p + '</span>'; }).join(' ')
+      : '<span class="px-2 py-0.5 bg-amber-100 text-amber-900 rounded font-bold text-[10px]">Menunggu Wali Kelas Mengirim Nilai Rapor ATS / ASAS</span>';
+
+    var alertBelumPh = belumDikerjakanList.length
+      ? '<div class="p-2.5 bg-rose-50 border border-rose-300 rounded-xl text-rose-900 font-bold text-[11px]"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Daftar Penilaian Harian (PH) yang Belum Dikerjakan: ' + belumDikerjakanList.join(', ') + '</div>'
+      : '';
+
+    var thPhCols = '';
+    for (var pIdx = 1; pIdx <= maxKolomPh; pIdx++) {
+      thPhCols += '<th class="p-2 border text-center bg-sky-50">PH ' + pIdx + '</th>';
+    }
+
+    var rows = daftarMapelSekolah.map(function(mp, i) {
+      var slots = sis_getDaftarStatusPhMapel_(nList, ujianAll, mp, prof.kelas);
+      var tdPhCols = '';
+      for (var cIdx = 0; cIdx < maxKolomPh; cIdx++) {
+        var sl = slots[cIdx];
+        if (!sl) {
+          tdPhCols += '<td class="p-2 border text-center text-slate-400 bg-sky-50/20 text-[9px] leading-tight">Tidak ada PH</td>';
+        } else if (sl.status === 'SELESAI') {
+          tdPhCols += '<td class="p-2 border text-center font-black text-slate-900 bg-sky-50/40">' + sl.nilai + '</td>';
+        } else {
+          tdPhCols += '<td class="p-2 border text-center bg-rose-50"><span class="px-1.5 py-0.5 bg-rose-600 text-white rounded font-black text-[9px]">Belum Dikerjakan</span></td>';
+        }
+      }
+      var atsGjl = hasAtsGjl ? sis_cariNilaiMapelKategori_(nList, mp, 'ATS', 'Ganjil') : '-';
+      var asasGjl = hasAsasGjl ? sis_cariNilaiMapelKategori_(nList, mp, 'ASAS', 'Ganjil') : '-';
+      var atsGnp = hasAtsGnp ? sis_cariNilaiMapelKategori_(nList, mp, 'ATS', 'Genap') : '-';
+      var asasGnp = hasAsasGnp ? sis_cariNilaiMapelKategori_(nList, mp, 'ASAS', 'Genap') : '-';
+      return '<tr>' +
+        '<td class="p-2 border text-center">' + (i + 1) + '</td>' +
+        '<td class="p-2 border font-bold text-slate-900">' + mp + '</td>' +
+        tdPhCols +
+        '<td class="p-2 border text-center font-bold text-indigo-800">' + atsGjl + '</td>' +
+        '<td class="p-2 border text-center font-black text-emerald-800">' + asasGjl + '</td>' +
+        '<td class="p-2 border text-center font-bold text-indigo-800">' + atsGnp + '</td>' +
+        '<td class="p-2 border text-center font-black text-emerald-800">' + asasGnp + '</td>' +
+      '</tr>';
+    }).join('');
+
+    var html =
+      '<div class="p-3 bg-cyan-50 border border-cyan-200 rounded-2xl space-y-1.5">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+          '<b class="text-cyan-950">Transkrip Nilai Tahun Pelajaran Berjalan (' + GLOBAL_PROFIL_SEKOLAH.tahunAjaranAktif + ' — ' + daftarMapelSekolah.length + ' Mata Pelajaran):</b>' +
+          '<div class="flex flex-wrap gap-1">' + badgePeriode + '</div>' +
+        '</div>' +
+        '<p class="text-[11px] text-slate-600">Menampilkan nilai setiap Penilaian Harian (<b>PH 1 s.d. PH ' + maxKolomPh + '</b>) yang dibuat oleh masing-masing Guru Mapel beserta status <b>Belum Dikerjakan</b>, serta nilai <b>ATS &amp; ASAS</b> sesuai periode rapor yang dikirim Wali Kelas <b>' + (prof.kelas || '') + '</b>.</p>' +
+      '</div>' +
+      alertBelumPh +
+      '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-cyan-100 font-black text-[11px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Mata Pelajaran</th>' + thPhCols + '<th class="p-2 border text-center">ATS Ganjil</th><th class="p-2 border text-center">ASAS Ganjil</th><th class="p-2 border text-center">ATS Genap</th><th class="p-2 border text-center">ASAS Genap</th></tr></thead><tbody class="divide-y">' + rows + '</tbody></table></div>';
+    sis_bukaDetailModal('Transkrip Nilai Tahun Ajaran Berjalan — ' + prof.nama + ' (' + prof.kelas + ')', html);
+  }
+
+  function sis_initPortalSiswa(uInfo) {
+    var nm = (uInfo && uInfo.nama) || 'Peserta Didik';
+    var isPreview = !uInfo || String(uInfo.username || '').indexOf('pratinjau') !== -1 || nm.indexOf('Pratinjau') !== -1;
+    var tgl = new Date().toLocaleDateString('id-ID');
+
+    // 1. Cek foto profil dari localStorage terlebih dahulu agar instan
+    var savedLocalFoto = '';
+    try { savedLocalFoto = localStorage.getItem('elraainy_foto_siswa_' + nm.toLowerCase().trim()) || ''; } catch (e) {}
+    if (savedLocalFoto) {
+      sis_terapkanFotoKeAvatar_(savedLocalFoto);
+    } else {
+      sis_terapkanFotoKeAvatar_('');
+    }
+
+    // 2. Isi data awal instan dari INITIAL_FAST_BUNDLE jika tersedia
+    if (typeof INITIAL_FAST_BUNDLE !== 'undefined' && INITIAL_FAST_BUNDLE) {
+      var matchS = (INITIAL_FAST_BUNDLE.daftarSiswa || []).find(function(s) { return s.nama.toLowerCase() === nm.toLowerCase(); });
+      sis_bundleData = {
+        profil: matchS || { nama: nm, kelas: (uInfo && uInfo.tugas) || 'XI-1', nisn: '-', nis: '-' },
+        jadwal: INITIAL_FAST_BUNDLE.jadwalKbm || [],
+        ujianAktif: [],
+        nilaiBerjalan: [],
+        notifikasi: []
+      };
+      sis_renderRingkasanDashboard_(nm);
+    }
+
+    // 3. Cek ke server apakah foto profil permanen sudah ada; jika belum ada & bukan pratinjau -> wajib unggah 1x!
+    elrRun().withSuccessHandler(function(fRes) {
+      var serverFoto = (fRes && fRes.fotoUrl) || savedLocalFoto || '';
+      if (serverFoto) {
+        sis_terapkanFotoKeAvatar_(serverFoto);
+        try { localStorage.setItem('elraainy_foto_siswa_' + nm.toLowerCase().trim(), serverFoto); } catch (e) {}
+      } else if (!isPreview && !(uInfo && uInfo.modeExambro)) {
+        sis_bukaModalUploadFoto(true);
+      }
+    }).siswaCekFotoProfil(GLOBAL_SCH_ID, nm);
+
+    // 4. Muat data lengkap siswa secara paralel
+    elrRun().withSuccessHandler(function(res) {
+      if (res && res.status === 'success') {
+        sis_bundleData = res;
+        sis_renderRingkasanDashboard_(nm);
+      }
+    }).getPipelineMasterBundle(GLOBAL_SCH_ID, nm);
+
+    elrRun().withSuccessHandler(function(kRes) {
+      var tot = (kRes && kRes.akumulasiPoin && kRes.akumulasiPoin[nm]) ? kRes.akumulasiPoin[nm].totalPoin : 0;
+      var al = (kRes && kRes.akumulasiAlpa && kRes.akumulasiAlpa[nm]) || { totalAlpa: 0 };
+      document.getElementById('sis-teks-poin-sd').innerText = 'Jumlah point anda s/d tanggal ' + tgl + ': ' + tot + ' Poin (Total Alpa: ' + (al.totalAlpa || 0) + 'x)';
+      if (document.getElementById('sis-mini-presensi')) {
+        document.getElementById('sis-mini-presensi').innerHTML = 'Akumulasi Alpa Tahun Ini: <b class="' + ((al.totalAlpa || 0) >= 3 ? 'text-rose-700' : 'text-emerald-700') + '">' + (al.totalAlpa || 0) + ' Kali</b> &bull; Klik untuk rincian harian.';
+      }
+    }).kesiswaanGetMasterPelanggaranDanKelas(GLOBAL_SCH_ID);
+  }
+
+  function sis_bukaDetailModal(judul, htmlKonten) {
+    bukaModalById('sis-modal-detail-menu');
+    document.getElementById('sis-detail-judul').innerText = judul;
+    document.getElementById('sis-detail-konten').innerHTML = htmlKonten;
+  }
+
+  function sis_bukaJadwal() {
+    var prof = (sis_bundleData && sis_bundleData.profil) || { kelas: 'XI-1' };
+    var list = ((sis_bundleData && sis_bundleData.jadwal) || (typeof INITIAL_FAST_BUNDLE !== 'undefined' && INITIAL_FAST_BUNDLE && INITIAL_FAST_BUNDLE.jadwalKbm) || []).filter(function(j) {
+      return !prof.kelas || String(j.kelas || '').toLowerCase() === String(prof.kelas).toLowerCase();
+    });
+    var rows = list.map(function(j, i) {
+      return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-bold">' + j.hari + '</td><td class="p-2 border text-center">' + j.jp + '</td><td class="p-2 border font-mono">' + j.waktu + '</td><td class="p-2 border font-bold text-sky-950">' + j.mapel + '</td><td class="p-2 border">' + j.guru + '</td></tr>';
+    }).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada jadwal pelajaran terdaftar untuk kelas Anda.</td></tr>';
+
+    var html =
+      '<div class="p-3 bg-sky-50 border border-sky-200 rounded-2xl space-y-2">' +
+        '<b class="text-sky-950 block"><i class="fa-solid fa-cloud-arrow-up mr-1"></i>Pengumpulan Tugas Mandiri / Proyek Siswa:</b>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' +
+          '<input type="text" id="sis-tgs-mapel" placeholder="Mata Pelajaran..." class="p-2 border rounded-xl bg-white font-bold">' +
+          '<input type="text" id="sis-tgs-link" placeholder="Tautan Google Drive / Jawaban Tugas..." class="p-2 border rounded-xl bg-white">' +
+          '<button type="button" onclick="sis_kirimTugasMandiri()" class="py-2 bg-sky-600 text-white font-black rounded-xl">Kirim Tugas ke Guru &rarr;</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-sky-100 font-black text-[11px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Hari</th><th class="p-2 border text-center">JP</th><th class="p-2 border">Waktu</th><th class="p-2 border">Mata Pelajaran</th><th class="p-2 border">Guru Pengampu</th></tr></thead><tbody class="divide-y">' + rows + '</tbody></table></div>';
+    sis_bukaDetailModal('Ruang Belajar, Jadwal Pelajaran & Pengumpulan Tugas (' + (prof.kelas || '-') + ')', html);
+  }
+
+  function sis_kirimTugasMandiri() {
+    var mp = (document.getElementById('sis-tgs-mapel') && document.getElementById('sis-tgs-mapel').value.trim()) || '';
+    var lk = (document.getElementById('sis-tgs-link') && document.getElementById('sis-tgs-link').value.trim()) || '';
+    if (!mp || !lk) return alert('Isi Mata Pelajaran dan Tautan / Jawaban Tugas terlebih dahulu!');
+    var u = pdk_getUserLogin();
+    elrRun().withSuccessHandler(function(res) { alert(res.message); }).siswaKirimJawabanUjianDanRemedial(GLOBAL_SCH_ID, {
+      namaSiswa: u ? u.nama : 'Siswa',
+      kelas: (sis_bundleData && sis_bundleData.profil && sis_bundleData.profil.kelas) || 'XI-1',
+      mapel: mp,
+      kategori: 'TUGAS_MANDIRI',
+      teksJawaban: 'Pengumpulan Tugas Mandiri: ' + lk,
+      statusCurang: false
+    });
+  }
+
+  var sis_presSeq = 0;
+  function sis_bukaPresensiSaya() {
+    var u = pdk_getUserLogin();
+    var nm = (u && u.nama) || 'Peserta Didik';
+    var kls = (sis_bundleData && sis_bundleData.profil && sis_bundleData.profil.kelas) || 'XI-1';
+    sis_bukaDetailModal('Rekap Presensi Kehadiran Saya (' + nm + ' — ' + kls + ')', '<div class="mb-3"><select id="sis-pres-bulan" onchange="sis_muatPresensiBulan_()" class="p-2 border rounded-xl font-bold text-xs"></select></div><div id="sis-pres-isi"></div>');
+    elrPasangPeriode_(document.getElementById('sis-pres-bulan'));
+    sis_muatPresensiBulan_();
+  }
+  function sis_muatPresensiBulan_() {
+    var u = pdk_getUserLogin();
+    var nm = (u && u.nama) || 'Peserta Didik';
+    var kls = (sis_bundleData && sis_bundleData.profil && sis_bundleData.profil.kelas) || 'XI-1';
+    var bln = document.getElementById('sis-pres-bulan').value, seq = ++sis_presSeq, box = document.getElementById('sis-pres-isi');
+    box.innerHTML = '<div class="p-5 text-center text-slate-400 font-bold">Memuat data kehadiran 3 jalur...</div>';
+    elrRun().withSuccessHandler(function(res) {
+      if (seq !== sis_presSeq) return;
+      var row = ((res && res.matriks) || []).find(function(r) { return r.nama.toLowerCase() === nm.toLowerCase(); });
+      if (!row) {
+        box.innerHTML = '<div class="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-950 font-bold">Status Kehadiran: Tertib (0 Alpa tercatat).</div>';
+        return;
+      }
+      var rk = row.rekapBulanIni || {};
+      box.innerHTML =
+        '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">' +
+          '<div class="p-3.5 bg-sky-50 border border-sky-200 rounded-2xl"><span class="text-[10px] font-bold block">Jalur 1: Absensi Piket</span><b>H:' + rk.pH + ' | I:' + rk.pI + ' | S:' + rk.pS + ' | A:' + rk.pA + '</b></div>' +
+          '<div class="p-3.5 bg-indigo-50 border border-indigo-200 rounded-2xl"><span class="text-[10px] font-bold block">Jalur 2: Absensi Mapel</span><b>H:' + rk.mH + ' | I:' + rk.mI + ' | S:' + rk.mS + ' | A:' + rk.mA + '</b></div>' +
+          '<div class="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl"><span class="text-[10px] font-bold block">Total Akumulasi Alpa</span><b class="text-lg text-rose-800">' + rk.totalAlpa + ' Kali</b></div>' +
+          '<div class="p-3.5 bg-amber-50 border border-amber-200 rounded-2xl"><span class="text-[10px] font-bold block">Status Peringatan</span><b>' + rk.statusTahap + '</b></div>' +
+        '</div><div class="mt-2 p-3 bg-rose-50 border border-rose-200 rounded-2xl text-[11px] font-bold text-rose-900">Rincian Alpa (seluruh tahun ajaran): ' + elrRincianAlpa_(rk) + '</div>';
+    }).walasGetAbsensi3JalurDanRekap(GLOBAL_SCH_ID, bln, kls, 'BULANAN');
+  }
+
+  function sis_bukaNilai() {
+    var list = (sis_bundleData && sis_bundleData.nilaiBerjalan) || [];
+    var rows = list.map(function(n, i) {
+      var val = Number(n.nilai || 0);
+      var perluRem = val < 75;
+      var statusHtml = perluRem
+        ? '<span class="px-2 py-0.5 bg-rose-600 text-white rounded font-black text-[10px]">Remedial (Di bawah KKTP 75)</span>'
+        : '<span class="px-2 py-0.5 bg-emerald-100 text-emerald-900 rounded font-bold text-[10px]">Tidak Perlu Remedial</span>';
+      return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-bold">' + n.mapel + '</td><td class="p-2 border text-center">' + n.kategori + '</td><td class="p-2 border text-center font-black text-sm">' + val + '</td><td class="p-2 border text-center">' + statusHtml + '</td></tr>';
+    }).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Nilai PH / ATS / ASAS tahun berjalan akan tampil setelah ujian selesai dikerjakan.</td></tr>';
+
+    var html =
+      '<div class="p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-950 font-bold text-[11px]"><i class="fa-solid fa-circle-info mr-1"></i>Menampilkan nilai tahun pelajaran berjalan (PH, ATS, ASAS) beserta status Remedial otomatis (tanpa format buku rapor).</div>' +
+      '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-amber-100 font-black text-[11px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Mata Pelajaran</th><th class="p-2 border text-center">Penilaian</th><th class="p-2 border text-center">Nilai</th><th class="p-2 border text-center">Keterangan Remedial</th></tr></thead><tbody class="divide-y">' + rows + '</tbody></table></div>';
+    sis_bukaDetailModal('Nilai Tahun Pelajaran Berjalan & Status Remedial', html);
+  }
+
+  function sis_bukaRiwayatPoin() {
+    var u = pdk_getUserLogin();
+    var nm = (u && u.nama) || 'Peserta Didik';
+    sis_bukaDetailModal('Riwayat Transaksi Poin Kedisiplinan (' + nm + ')', '<div class="p-5 text-center text-slate-400 font-bold">Memuat riwayat poin...</div>');
+    elrRun().withSuccessHandler(function(kRes) {
+      var list = (kRes && kRes.riwayatPelanggaran && kRes.riwayatPelanggaran[nm]) || [];
+      var saldo = 0;
+      var rows = list.map(function(r, i) {
+        var pv = Number(r.poin || 0);
+        saldo += pv;
+        return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-mono">' + r.tanggal + '</td><td class="p-2 border">' + r.keterangan + '</td><td class="p-2 border text-center font-bold text-rose-700">' + (pv >= 0 ? ('+' + pv) : pv) + '</td><td class="p-2 border text-center font-black">' + saldo + '</td></tr>';
+      }).join('') || '<tr><td colspan="5" class="p-4 text-center text-emerald-700 font-bold">0 Poin Pelanggaran — Tetap pertahankan kedisiplinan Anda!</td></tr>';
+      document.getElementById('sis-detail-konten').innerHTML =
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-rose-100 font-black text-[11px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Tanggal</th><th class="p-2 border">Uraian Catatan</th><th class="p-2 border text-center">Perubahan</th><th class="p-2 border text-center">Saldo Poin</th></tr></thead><tbody class="divide-y">' + rows + '</tbody></table></div>';
+    }).kesiswaanGetMasterPelanggaranDanKelas(GLOBAL_SCH_ID);
+  }
+
+  function sis_bukaAjukanSertifikat() {
+    var u = pdk_getUserLogin();
+    var nm = (u && u.nama) || 'Peserta Didik';
+    var kls = (sis_bundleData && sis_bundleData.profil && sis_bundleData.profil.kelas) || 'XI-1';
+    var html =
+      '<div class="p-3.5 bg-purple-50 border border-purple-200 rounded-2xl space-y-2.5">' +
+        '<b class="text-purple-950 block">Ajukan Sertifikat Prestasi Akademik / Non-Akademik (Berkas PDF/JPG Max 200 KB atau Link GDrive):</b>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' +
+          '<select id="sis-srt-kat" class="p-2 border rounded-xl bg-white font-bold"><option value="Akademik">Akademik</option><option value="Non-Akademik">Non-Akademik</option></select>' +
+          '<select id="sis-srt-tkt" class="p-2 border rounded-xl bg-white font-bold"><option value="Nasional">Tingkat Nasional</option><option value="Provinsi">Tingkat Provinsi</option><option value="Kota/Kabupaten">Tingkat Kota/Kabupaten</option></select>' +
+          '<select id="sis-srt-juara" class="p-2 border rounded-xl bg-white font-bold"><option value="Juara 1">Juara 1</option><option value="Juara 2">Juara 2</option><option value="Juara 3">Juara 3</option></select>' +
+        '</div>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+          '<input type="text" id="sis-srt-lomba" placeholder="Nama / Tentang Lomba..." class="p-2 border rounded-xl bg-white font-semibold">' +
+          '<input type="text" id="sis-srt-penyelenggara" placeholder="Instansi Penyelenggara..." class="p-2 border rounded-xl bg-white">' +
+        '</div>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+          '<input type="file" id="sis-srt-file" accept=".pdf,image/*" onchange="if(this.files[0] && this.files[0].size > 200*1024){alert(&apos;Ukuran berkas maksimal 200 KB!&apos;);this.value=&apos;&apos;;}" class="p-1.5 border rounded-xl bg-white text-[11px]">' +
+          '<input type="text" id="sis-srt-gdrive" placeholder="Atau Tempel Tautan Google Drive Sertifikat..." class="p-2 border rounded-xl bg-white font-mono">' +
+        '</div>' +
+        '<button type="button" onclick="sis_kirimSertifikatSaya()" class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-black rounded-xl shadow">Kirim Pengajuan Sertifikat ke Waka Kurikulum &amp; Kesiswaan &rarr;</button>' +
+      '</div>';
+    sis_bukaDetailModal('Pengajuan Sertifikat Prestasi (' + nm + ' — ' + kls + ')', html);
+  }
+
+  function sis_kirimSertifikatSaya() {
+    var u = pdk_getUserLogin();
+    var nm = (u && u.nama) || 'Peserta Didik';
+    var kls = (sis_bundleData && sis_bundleData.profil && sis_bundleData.profil.kelas) || 'XI-1';
+    var lomba = (document.getElementById('sis-srt-lomba') && document.getElementById('sis-srt-lomba').value.trim()) || '';
+    if (!lomba) return alert('Isi nama/tentang lomba terlebih dahulu!');
+    elrRun().withSuccessHandler(function(res) {
+      alert(res.message);
+      tutupSemuaModal();
+    }).ajukanSertifikatPrestasi(GLOBAL_SCH_ID, {
+      namaSiswa: nm,
+      kelas: kls,
+      kategori: document.getElementById('sis-srt-kat').value,
+      tingkat: document.getElementById('sis-srt-tkt').value,
+      juara: document.getElementById('sis-srt-juara').value,
+      tentangLomba: lomba,
+      penyelenggara: document.getElementById('sis-srt-penyelenggara').value.trim() || '-',
+      linkGDrive: document.getElementById('sis-srt-gdrive').value.trim() || '-',
+      penginput: nm + ' (Siswa)'
+    });
+  }
+
+  function sis_bukaTranskripLengkap() {
+    var nList = (sis_bundleData && sis_bundleData.nilaiBerjalan) || [];
+    var terbitPeriods = (sis_bundleData && sis_bundleData.raporTerbitPeriods) || [];
+    var daftarMapelSekolah = sis_getDaftarMapelAdaptif_();
+    var rowsHtml = daftarMapelSekolah.map(function(mp, idx) {
+      var row3 = sis_hitungBarisRiwayat3Tahun_(nList, terbitPeriods, mp, 'p-1.5');
+      return '<tr>' +
+        '<td class="p-1.5 border text-center">' + (idx + 1) + '</td>' +
+        '<td class="p-1.5 border font-bold">' + mp + '</td>' +
+        row3.th1GjlCells +
+        row3.th1GnpCells +
+        row3.th2GjlCells +
+        row3.th2GnpCells +
+        row3.th3GjlCells +
+        row3.th3GnpCells +
+      '</tr>';
+    }).join('');
+    var html =
+      '<div class="p-2.5 bg-indigo-50 border border-indigo-200 rounded-xl text-indigo-950 font-bold text-[11px] flex flex-wrap justify-between items-center gap-2">' +
+        '<span>Riwayat Nilai ASAS (Ganjil &amp; Genap) Selama 3 Tahun Bersekolah (' + daftarMapelSekolah.length + ' Mata Pelajaran Terdaftar di Admin Sekolah):</span>' +
+        '<span class="px-2.5 py-0.5 bg-white border rounded-lg text-[10px]"><b class="text-emerald-700">&uarr; Naik</b> &bull; <b class="text-rose-600">&darr; Turun</b> &bull; <b class="text-amber-700">&rarr; Tetap</b></span>' +
+      '</div>' +
+      '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse text-[10.5px]">' +
+        '<thead class="bg-indigo-100 font-black">' +
+          '<tr>' +
+            '<th class="p-1.5 border text-center w-9" rowspan="3">No</th>' +
+            '<th class="p-1.5 border min-w-[150px]" rowspan="3">Mata Pelajaran</th>' +
+            '<th class="p-1.5 border text-center" colspan="4">Tahun ke-1 (Kelas X / VII)</th>' +
+            '<th class="p-1.5 border text-center" colspan="4">Tahun ke-2 (Kelas XI / VIII)</th>' +
+            '<th class="p-1.5 border text-center" colspan="4">Tahun ke-3 (Kelas XII / IX)</th>' +
+          '</tr>' +
+          '<tr>' +
+            '<th class="p-1 border text-center" colspan="2">ASAS Ganjil</th>' +
+            '<th class="p-1 border text-center" colspan="2">ASAS Genap</th>' +
+            '<th class="p-1 border text-center" colspan="2">ASAS Ganjil</th>' +
+            '<th class="p-1 border text-center" colspan="2">ASAS Genap</th>' +
+            '<th class="p-1 border text-center" colspan="2">ASAS Ganjil</th>' +
+            '<th class="p-1 border text-center" colspan="2">ASAS Genap</th>' +
+          '</tr>' +
+          '<tr class="bg-indigo-50 text-[9.5px]">' +
+            '<th class="p-1 border text-center">Nilai</th><th class="p-1 border text-center bg-amber-100">Tren</th>' +
+            '<th class="p-1 border text-center">Nilai</th><th class="p-1 border text-center bg-amber-100">Tren</th>' +
+            '<th class="p-1 border text-center">Nilai</th><th class="p-1 border text-center bg-amber-100">Tren</th>' +
+            '<th class="p-1 border text-center">Nilai</th><th class="p-1 border text-center bg-amber-100">Tren</th>' +
+            '<th class="p-1 border text-center">Nilai</th><th class="p-1 border text-center bg-amber-100">Tren</th>' +
+            '<th class="p-1 border text-center">Nilai</th><th class="p-1 border text-center bg-amber-100">Tren</th>' +
+          '</tr>' +
+        '</thead>' +
+        '<tbody class="divide-y font-semibold">' + rowsHtml + '</tbody>' +
+      '</table></div>';
+    sis_bukaDetailModal('Riwayat Nilai 3 Tahun (ASAS Ganjil & Genap)', html);
+  }
+
+  function sis_bukaModalHelpdesk() {
+    var html =
+      '<div class="p-3.5 bg-slate-50 border rounded-2xl space-y-2.5">' +
+        '<b class="text-slate-900 block">Pusat Pengaduan / Tiket Bantuan Teknis ke Admin Sekolah:</b>' +
+        '<select id="sis-hlp-kat" class="w-full p-2 border rounded-xl bg-white font-bold"><option>Perbaikan Data Kelas / NISN</option><option>Kendala Ujian / Tugas</option><option>Reset Akses Akun</option></select>' +
+        '<textarea id="sis-hlp-ket" rows="3" placeholder="Jelaskan kendala Anda..." class="w-full p-2 border rounded-xl bg-white"></textarea>' +
+        '<button type="button" id="sis-hlp-btn" onclick="sis_kirimTiketBantuan()" class="w-full py-2 bg-sky-700 text-white font-black rounded-xl">Kirim Tiket Bantuan</button>' +
+      '</div>';
+    sis_bukaDetailModal('Helpdesk & Permintaan Bantuan Teknis', html);
+  }
+
+  function sis_kirimTiketBantuan() {
+    var ket = (document.getElementById('sis-hlp-ket').value || '').trim();
+    if (!ket) return alert('Jelaskan kendala Anda terlebih dahulu.');
+    var u = pdk_getUserLogin() || {}, btn = document.getElementById('sis-hlp-btn');
+    btn.disabled = true; btn.innerText = 'Mengirim...';
+    var pulihkan = function() { btn.disabled = false; btn.innerText = 'Kirim Tiket Bantuan'; };
+    elrRun().withSuccessHandler(function(res) { pulihkan(); alert(res.message); if (res.status === 'success') tutupSemuaModal(); })
+      .withFailureHandler(function(err) { pulihkan(); alert('Tiket gagal terkirim: ' + err.message); })
+      .kirimTiketBantuan(GLOBAL_SCH_ID, { peran: 'Siswa', pelapor: u.nama || 'Siswa', kategori: document.getElementById('sis-hlp-kat').value, uraian: ket });
+  }
+
+  function sis_acakArray_(arr) {
+    var copy = arr.slice();
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function sis_bukaUjian(modeKhususExambro) {
+    bukaModalById('sis-modal-ujian');
+    sis_pelanggaranCount = 0;
+    document.getElementById('sis-box-pengerjaan-aktif').classList.add('hidden');
+    document.getElementById('sis-hasil-submit-box').classList.add('hidden');
+    document.getElementById('sis-foto-reject-alert').classList.add('hidden');
+
+    var uInfo = pdk_getUserLogin();
+    var kelasSiswa = (sis_bundleData && sis_bundleData.profil && sis_bundleData.profil.kelas) || '';
+    var isPreviewSiswa = !uInfo || String(uInfo.username || '').indexOf('pratinjau') !== -1;
+
+    var renderDaftarUjian = function(list) {
+      var semua = list || [];
+      var aktifList = semua.filter(function(u) { return u.statusAktif === 'AKTIF'; });
+      var sumberList = isPreviewSiswa ? (aktifList.length > 0 ? aktifList : semua) : aktifList;
+
+      if (!isPreviewSiswa && kelasSiswa) {
+        var cocokKelas = sumberList.filter(function(u) {
+          return String(u.kelas || '').toLowerCase() === String(kelasSiswa).toLowerCase() || String(u.kelas || '').toLowerCase() === 'semua';
+        });
+        if (cocokKelas.length > 0) sumberList = cocokKelas;
+      }
+
+      var targetUjianId = (typeof GLOBAL_UJIAN_ID_EXAMBRO !== 'undefined' && GLOBAL_UJIAN_ID_EXAMBRO) ? GLOBAL_UJIAN_ID_EXAMBRO : '';
+      var tampilList = sumberList;
+      if (modeKhususExambro) {
+        if (targetUjianId) {
+          var byId = semua.filter(function(u) { return String(u.idUjian || '').trim() === targetUjianId; });
+          tampilList = byId.length > 0 ? byId : sumberList.filter(function(u) { return !!u.pakaiExambro; });
+        } else {
+          tampilList = sumberList.filter(function(u) { return !!u.pakaiExambro; });
+        }
+      } else {
+        var nonExList = sumberList.filter(function(u) { return !u.pakaiExambro; });
+        tampilList = nonExList.length > 0 ? nonExList : sumberList;
+      }
+
+      document.getElementById('sis-list-ujian-aktif').innerHTML = tampilList.map(function(u, idx) {
+        var isEx = !!u.pakaiExambro;
+        var badgeSt = isEx
+          ? '<span class="px-2 py-0.5 bg-indigo-700 text-white rounded font-black text-[10px]"><i class="fa-solid fa-shield-halved mr-1"></i>TERTEMPEL DI EXAMBRO</span>'
+          : (u.statusAktif === 'AKTIF' ? '<span class="px-2 py-0.5 bg-emerald-600 text-white rounded font-black text-[10px]">AKTIF WAJIB DIKERJAKAN</span>' : '<span class="px-2 py-0.5 bg-slate-200 text-slate-700 rounded font-bold text-[10px]">Pratinjau Soal</span>');
+        var gformBtn = (!isEx && u.gformUrl && u.gformUrl.indexOf('http') === 0)
+          ? '<a href="' + u.gformUrl + '" target="_blank" class="px-3 py-1.5 bg-purple-600 text-white rounded-xl font-bold text-[11px]"><i class="fa-brands fa-google mr-1"></i>Buka Google Form</a>'
+          : '';
+        return '<div class="p-3 bg-indigo-50 border-2 ' + (isEx ? 'border-indigo-400' : 'border-indigo-200') + ' rounded-2xl flex flex-wrap justify-between items-center gap-2">' +
+          '<div><div class="flex flex-wrap items-center gap-2"><b>' + u.mapel + ' (' + u.kategori + ')</b>' + badgeSt + '</div><span class="text-[11px] text-slate-600">Kelas: <b>' + u.kelas + '</b> &bull; Jadwal &amp; Waktu Exambro: <b>' + u.tanggal + '</b></span></div>' +
+          '<div class="flex gap-1.5">' + gformBtn + '<button type="button" onclick="sis_mulaiKerjakanPaket(' + idx + ')" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black text-[11px] shadow">' + (isEx ? 'Masuk Ruang Exambro &rarr;' : 'Kerjakan Sekarang &rarr;') + '</button></div>' +
+        '</div>';
+      }).join('') || '<p class="text-slate-500 p-3 text-center">Belum ada paket soal yang ditempelkan ke Exambro / diaktifkan oleh Guru Mapel.</p>';
+      window._SIS_DAFTAR_UJIAN_CACHE = tampilList;
+      if (modeKhususExambro && tampilList.length === 1 && !sis_ujianBerjalan) {
+        sis_mulaiKerjakanPaket(0);
+      }
+    };
+
+    // Daftar ujian hanya dari server (sudah disaring aktif & kelas, tanpa kunci jawaban)
+    var boxDaftar = document.getElementById('sis-list-ujian-aktif');
+    window._SIS_DAFTAR_UJIAN_CACHE = [];
+    boxDaftar.innerHTML = '<p class="text-slate-500 p-3 text-center">Memuat daftar ujian...</p>';
+    var namaUjian = (uInfo && uInfo.nama) || '';
+    var kelasKirim = (uInfo && uInfo.modeExambro && uInfo.tugas) || kelasSiswa || (uInfo && uInfo.tugas) || '';
+    elrRun().withSuccessHandler(function(list) {
+      renderDaftarUjian(list || []);
+    }).withFailureHandler(function() {
+      boxDaftar.innerHTML = '<p class="text-rose-700 p-3 text-center font-bold">Daftar ujian gagal dimuat. Tutup lalu buka kembali Ruang Ujian.</p>';
+    }).siswaGetDaftarUjian(GLOBAL_SCH_ID, namaUjian, kelasKirim, isPreviewSiswa && !(uInfo && uInfo.modeExambro));
+  }
+
+  function sis_mulaiKerjakanPaket(idx) {
+    var paket = (window._SIS_DAFTAR_UJIAN_CACHE || [])[idx];
+    if (!paket) return;
+    if (!paket.dokumen) return alert('Soal ini belum diaktifkan oleh Guru Mapel.');
+    if (!paket.dokumen.paketJenisList) {
+      var uInfoPaket = pdk_getUserLogin() || {};
+      return elrRun().withSuccessHandler(function(r) {
+        if (!r || r.status !== 'success') return alert((r && r.message) || 'Soal gagal dimuat.');
+        paket.dokumen = r.dokumen; sis_mulaiKerjakanPaketInti_(idx);
+      }).withFailureHandler(function(e) { alert('Soal gagal dimuat: ' + e.message); })
+        .siswaGetPaketUjian(GLOBAL_SCH_ID, uInfoPaket.nama || '', paket.kelas, paket.idUjian);
+    }
+    sis_mulaiKerjakanPaketInti_(idx);
+  }
+  function sis_mulaiKerjakanPaketInti_(idx) {
+    var paket = (window._SIS_DAFTAR_UJIAN_CACHE || [])[idx];
+    if (!paket) return;
+    var docCek = paket.dokumen || {};
+    if (docCek.pakaiExambro) {
+      var nowObj = new Date();
+      var pad2 = function(n) { return String(n).padStart(2, '0'); };
+      var jamMenitNow = pad2(nowObj.getHours()) + ':' + pad2(nowObj.getMinutes());
+      var tglIsoNow = nowObj.getFullYear() + '-' + pad2(nowObj.getMonth() + 1) + '-' + pad2(nowObj.getDate());
+      if (docCek.tanggal && String(docCek.tanggal).trim() !== tglIsoNow) {
+        return alert('Ujian ' + paket.mapel + ' dijadwalkan pada tanggal ' + docCek.tanggal + '. Belum dapat dibuka hari ini.');
+      }
+      if (docCek.waktuMulai && jamMenitNow < String(docCek.waktuMulai).trim()) {
+        return alert('Ujian belum dimulai! Silakan buka kembali mulai pukul ' + docCek.waktuMulai + ' WIB.');
+      }
+      if (docCek.waktuSelesai && jamMenitNow > String(docCek.waktuSelesai).trim()) {
+        return alert('Waktu pengerjaan ujian telah berakhir pada pukul ' + docCek.waktuSelesai + ' WIB.');
+      }
+    }
+    sis_ujianAktifDipilih = paket;
+    sis_ujianBerjalan = true;
+    sis_jawabanPgDipilih = {};
+    sis_fotoJawabanB64 = '';
+    document.getElementById('sis-preview-foto-box').classList.add('hidden');
+    document.getElementById('sis-hasil-submit-box').classList.add('hidden');
+    document.getElementById('sis-foto-reject-alert').classList.add('hidden');
+    document.getElementById('sis-box-pengerjaan-aktif').classList.remove('hidden');
+
+    var doc = paket.dokumen || {};
+    var exInfo = doc.pakaiExambro ? ' • MODE EXAMBRO AKTIF (' + (doc.waktuMulai || '-') + ' - ' + (doc.waktuSelesai || '-') + ')' : '';
+    document.getElementById('sis-ujian-sub-info').innerText = paket.mapel + ' (' + paket.kategori + ') • Kelas ' + paket.kelas + exInfo;
+    document.getElementById('sis-box-email-wajib').classList.toggle('hidden', !doc.wajibEmail);
+
+    if (sis_countdownInterval) clearInterval(sis_countdownInterval);
+    var cdBadge = document.getElementById('sis-countdown-badge');
+    if (doc.tampilkanCountdown !== false && doc.waktuSelesai) {
+      cdBadge.classList.remove('hidden');
+      sis_countdownInterval = setInterval(function() {
+        var now = new Date();
+        var parts = String(doc.waktuSelesai).split(':');
+        var target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(parts[0] || 0), Number(parts[1] || 0), 0);
+        var diffSec = Math.floor((target.getTime() - now.getTime()) / 1000);
+        if (diffSec <= 0) {
+          clearInterval(sis_countdownInterval);
+          document.getElementById('sis-countdown-text').innerText = '00:00:00 (WAKTU HABIS)';
+          alert('Waktu ujian telah berakhir! Jawaban Anda dikirim otomatis.');
+          sis_kirimJawaban();
+          return;
+        }
+        var hh = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+        var mm = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+        var ss = String(diffSec % 60).padStart(2, '0');
+        document.getElementById('sis-countdown-text').innerText = hh + ':' + mm + ':' + ss;
+      }, 1000);
+    } else {
+      cdBadge.classList.add('hidden');
+    }
+
+    var rawButir = [];
+    (doc.paketJenisList || []).forEach(function(pj) {
+      (pj.butirSoal || []).forEach(function(b) {
+        rawButir.push({ id: b.id, jenis: b.jenis || pj.jenis, tanya: b.tanya, opsi: b.opsi || {} });
+      });
+    });
+
+    if (doc.modeAcak === 'ACAK_SOAL_DAN_OPSI') {
+      rawButir = sis_acakArray_(rawButir);
+    }
+
+    sis_soalRenderList = rawButir.map(function(item, qIdx) {
+      if (item.jenis === 'PG' && Object.keys(item.opsi).length >= 2) {
+        var hurufAsli = ['A', 'B', 'C', 'D', 'E'].filter(function(h) { return !!item.opsi[h]; });
+        var urutanTampil = (doc.modeAcak === 'ACAK_OPSI' || doc.modeAcak === 'ACAK_SOAL_DAN_OPSI')
+          ? sis_acakArray_(hurufAsli)
+          : hurufAsli;
+        var opsiFinal = urutanTampil.map(function(hAsli, oIdx) {
+          var labelBaru = ['A', 'B', 'C', 'D', 'E'][oIdx];
+          var teksOpsi = item.opsi[hAsli];
+          return { label: labelBaru, teks: teksOpsi, huruf: hAsli };
+        });
+        return { id: item.id, noTampil: qIdx + 1, jenis: 'PG', tanya: item.tanya, opsiList: opsiFinal };
+      }
+      return { id: item.id, noTampil: qIdx + 1, jenis: item.jenis, tanya: item.tanya, opsiList: [] };
+    });
+
+    sis_renderSoalKeLayar();
+    if (doc.pakaiExambro && paket.gformUrl && paket.gformUrl.indexOf('http') === 0) {
+      var embedUrl = paket.gformUrl.indexOf('?') !== -1 ? (paket.gformUrl + '&embedded=true') : (paket.gformUrl + '?embedded=true');
+      var boxSoal = document.getElementById('sis-render-soal-interaktif');
+      if (boxSoal) {
+        boxSoal.innerHTML =
+          '<div class="p-2.5 bg-indigo-900 text-white rounded-2xl flex items-center justify-between text-[11px]">' +
+            '<span><i class="fa-solid fa-lock mr-1.5 text-amber-300"></i><b>MODE EXAMBRO TERKUNCI:</b> Hanya soal <b>' + paket.mapel + ' (' + paket.kategori + ')</b> yang tampil selama rentang waktu ujian.</span>' +
+          '</div>' +
+          '<div class="border-2 border-indigo-400 rounded-2xl overflow-hidden bg-white">' +
+            '<iframe src="' + embedUrl + '" class="w-full h-[62vh] border-0" loading="eager">Memuat Lembar Soal Google Form Exambro...</iframe>' +
+          '</div>' + boxSoal.innerHTML;
+      }
+    }
+    if (doc.pakaiExambro) {
+      try {
+        var modalEl = document.getElementById('sis-modal-ujian');
+        if (modalEl && modalEl.requestFullscreen) modalEl.requestFullscreen();
+      } catch (eFs) {}
+    }
+  }
+
+  function sis_renderSoalKeLayar() {
+    var box = document.getElementById('sis-render-soal-interaktif');
+    if (!sis_soalRenderList.length) {
+      box.innerHTML = '<div class="p-3 bg-slate-50 border rounded-xl text-slate-600">Silakan kerjakan soal pada kolom ketikan atau foto lembar jawaban di bawah ini.</div>';
+      return;
+    }
+    box.innerHTML = sis_soalRenderList.map(function(q, qIdx) {
+      if (q.jenis === 'PG' && q.opsiList.length > 0) {
+        var pilihanHtml = q.opsiList.map(function(op, oIdx) {
+          var dip = (sis_jawabanPgDipilih[qIdx] === oIdx);
+          var cls = dip ? 'bg-blue-600 text-white border-blue-600 shadow' : 'bg-slate-50 hover:bg-blue-50 text-slate-800 border-slate-200';
+          return '<button type="button" dir="auto" onclick="sis_klikOpsiPg(' + qIdx + ',' + oIdx + ')" class="w-full p-2.5 rounded-xl border text-left font-semibold flex items-center gap-2.5 transition-all cursor-pointer ' + cls + '">' +
+            '<span class="w-6 h-6 rounded-lg border flex items-center justify-center font-black shrink-0 ' + (dip ? 'bg-white text-blue-700' : 'bg-white text-slate-700') + '">' + op.label + '</span>' +
+            '<span class="flex-1">' + op.teks + '</span>' +
+          '</button>';
+        }).join('');
+        return '<div class="p-3.5 bg-white border-2 border-slate-200 rounded-2xl space-y-2">' +
+          '<div dir="auto" class="font-bold text-slate-900 text-xs leading-relaxed"><span class="px-2 py-0.5 bg-indigo-100 text-indigo-900 rounded mr-1.5 font-black">Soal ' + q.noTampil + '</span>' + q.tanya + '</div>' +
+          '<div class="space-y-1.5 pt-1">' + pilihanHtml + '</div>' +
+        '</div>';
+      }
+      return '<div class="p-3.5 bg-white border-2 border-purple-200 rounded-2xl space-y-1.5">' +
+        '<div dir="auto" class="font-bold text-slate-900 text-xs leading-relaxed"><span class="px-2 py-0.5 bg-purple-100 text-purple-900 rounded mr-1.5 font-black">' + q.jenis + ' #' + q.noTampil + '</span>' + q.tanya + '</div>' +
+        '<p class="text-[10px] text-slate-500">Jawab pada kotak ketikan (Arab/Asing/Rumus) atau foto lembar jawaban di bawah.</p>' +
+      '</div>';
+    }).join('');
+  }
+
+  function sis_klikOpsiPg(qIdx, oIdx) {
+    sis_jawabanPgDipilih[qIdx] = oIdx;
+    sis_renderSoalKeLayar();
+  }
+
+  function sis_sisipSimbol(sim) {
+    var ta = document.getElementById('sis-jwb-esai');
+    if (!ta) return;
+    var ada = typeof ta.selectionStart === 'number';
+    var start = ada ? ta.selectionStart : ta.value.length;
+    var end = ada ? ta.selectionEnd : ta.value.length;
+    ta.value = ta.value.substring(0, start) + sim + ta.value.substring(end);
+    ta.focus();
+    ta.setSelectionRange(start + sim.length, start + sim.length);
+  }
+
+  function sis_prosesFotoLembarJawaban(input) {
+    if (!input.files || !input.files[0]) return;
+    var f = input.files[0];
+    var tolak = document.getElementById('sis-foto-reject-alert');
+    var gagal = function() { sis_fotoJawabanB64 = ''; tolak.innerText = 'Foto tidak dapat dibaca. Ambil ulang foto lembar jawaban.'; tolak.classList.remove('hidden'); };
+    var r = new FileReader();
+    r.onload = function(e) {
+      var img = new Image();
+      img.onload = function() {
+        // Diperkecil agar cepat terkirim, tulisan tetap terbaca
+        var sk = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * sk); c.height = Math.round(img.height * sk);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        sis_fotoJawabanB64 = c.toDataURL('image/jpeg', 0.82);
+        document.getElementById('sis-preview-foto-img').src = sis_fotoJawabanB64;
+        document.getElementById('sis-preview-foto-box').classList.remove('hidden');
+        tolak.classList.add('hidden');
+      };
+      img.onerror = gagal;
+      img.src = e.target.result;
+    };
+    r.onerror = gagal;
+    r.readAsDataURL(f);
+    input.value = '';
+  }
+
+  function sis_tutupUjian() {
+    sis_ujianBerjalan = false;
+    if (sis_countdownInterval) clearInterval(sis_countdownInterval);
+    tutupSemuaModal();
+  }
+
+  document.addEventListener('visibilitychange', function() {
+    if (sis_ujianBerjalan && document.hidden && !(sis_ujianAktifDipilih && sis_ujianAktifDipilih.dokumen && sis_ujianAktifDipilih.dokumen.antiCheat === false)) {
+      sis_pelanggaranCount++;
+      sis_ujianBerjalan = false;
+      if (sis_countdownInterval) clearInterval(sis_countdownInterval);
+      var u = pdk_getUserLogin();
+      elrRun().withSuccessHandler(function(res) { alert(res.message); tutupSemuaModal(); }).siswaKirimJawabanUjianDanRemedial(GLOBAL_SCH_ID, {
+        namaSiswa: u ? u.nama : 'Siswa', kelas: (sis_bundleData && sis_bundleData.profil && sis_bundleData.profil.kelas) || 'X-1',
+        idUjian: sis_ujianAktifDipilih && sis_ujianAktifDipilih.idUjian, mapel: (sis_ujianAktifDipilih && sis_ujianAktifDipilih.mapel) || 'Asesmen Terpadu', kategori: (sis_ujianAktifDipilih && sis_ujianAktifDipilih.kategori) || 'UJIAN', jumlahPelanggaran: sis_pelanggaranCount, statusCurang: true
+      });
+    }
+  });
+
+  function sis_kirimJawaban() {
+    var doc = (sis_ujianAktifDipilih && sis_ujianAktifDipilih.dokumen) || {};
+    var emailVal = (document.getElementById('sis-in-email-aktif') && document.getElementById('sis-in-email-aktif').value.trim()) || '';
+    if (doc.wajibEmail && (!emailVal || emailVal.indexOf('@') === -1)) {
+      return alert('Guru mewajibkan pengisian alamat Email aktif sebelum mengirim jawaban!');
+    }
+
+    var u = pdk_getUserLogin();
+    var namaSiswa = (u && u.nama) || (sis_bundleData && sis_bundleData.profil && sis_bundleData.profil.nama) || 'Siswa';
+    var kelasSiswa = (sis_bundleData && sis_bundleData.profil && sis_bundleData.profil.kelas) || 'X-1';
+
+    var teksLembar = (document.getElementById('sis-verif-teks-lembar') && document.getElementById('sis-verif-teks-lembar').value.trim()) || '';
+    var cekIdentitas = document.getElementById('sis-cek-identitas-lembar') && document.getElementById('sis-cek-identitas-lembar').checked;
+    if (sis_fotoJawabanB64) {
+      var namaParts = namaSiswa.toLowerCase().split(/\s+/).filter(function(w) { return w.length >= 3; });
+      var adaNama = namaParts.some(function(p) { return teksLembar.toLowerCase().indexOf(p) !== -1; });
+      var adaKelas = teksLembar.toLowerCase().replace(/[^a-z0-9]/g, '').indexOf(kelasSiswa.toLowerCase().replace(/[^a-z0-9]/g, '')) !== -1;
+      if (!cekIdentitas || !adaNama || !adaKelas) {
+        var rejBox = document.getElementById('sis-foto-reject-alert');
+        rejBox.innerText = '⚠️ tulis nama Dan Kelas pada lembar jawaban lalu FOTO Dan kirim ulang jawabannya';
+        rejBox.classList.remove('hidden');
+        alert('tulis nama Dan Kelas pada lembar jawaban lalu FOTO Dan kirim ulang jawabannya');
+        return;
+      }
+    }
+
+    // Hanya pilihan siswa yang dikirim; penilaian dilakukan server
+    var jawabanPg = {};
+    sis_soalRenderList.forEach(function(q, qIdx) {
+      var pilihIdx = sis_jawabanPgDipilih[qIdx];
+      if (q.jenis === 'PG' && pilihIdx !== undefined && q.opsiList[pilihIdx]) jawabanPg[q.id] = q.opsiList[pilihIdx].huruf;
+    });
+
+    var btn = document.getElementById('sis-btn-kirim-jawaban');
+    if (btn) btn.innerText = 'Mengirim & Memvalidasi Jawaban...';
+
+    elrRun().withSuccessHandler(function(res) {
+      if (btn) btn.innerHTML = 'Kirim Seluruh Jawaban Ujian &rarr;';
+      if (res && res.status === 'error') return alert(res.message);
+      if (res && res.status === 'rejected_photo') {
+        var rejBox2 = document.getElementById('sis-foto-reject-alert');
+        var pesanTolak = (res.detail ? res.detail + ' ' : '') + res.message;
+        rejBox2.innerText = '⚠️ ' + pesanTolak;
+        rejBox2.classList.remove('hidden');
+        alert(pesanTolak);
+        return;
+      }
+      sis_ujianBerjalan = false;
+      if (sis_countdownInterval) clearInterval(sis_countdownInterval);
+
+      var hasilBox = document.getElementById('sis-hasil-submit-box');
+      var infoHasil = '<b><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>' + res.message + '</b>';
+      if (doc.lihatNilaiAkhir && res.totalPg !== undefined) {
+        var teksNilai = res.menungguDinilai
+          ? ('Nilai akhir: Menunggu dinilai guru' + (res.totalPg ? (' (PG benar ' + res.jumlahBenar + ' dari ' + res.totalPg + ')') : ''))
+          : ('Nilai Akhir PG Anda: ' + res.nilaiAkhir + ' (' + res.jumlahBenar + ' dari ' + res.totalPg + ' soal benar)');
+        infoHasil += '<div class="p-2 bg-white border rounded-xl font-black text-sm text-indigo-950">' + teksNilai + '</div>';
+      }
+      if (doc.lihatSalahBenar && res.rincian && res.rincian.length > 0) {
+        var rincianSb = [];
+        sis_soalRenderList.forEach(function(q) {
+          var r = res.rincian.filter(function(x) { return x.id === q.id; })[0];
+          if (r) rincianSb.push('No.' + q.noTampil + ': ' + (r.benar ? '<b class="text-emerald-700">BENAR</b>' : '<b class="text-rose-700">SALAH</b> (Kunci: ' + r.kunciTeks + ')'));
+        });
+        infoHasil += '<div class="p-2 bg-white border rounded-xl text-[11px] space-y-0.5"><b>Rincian Jawaban Benar &amp; Salah:</b><br>' + rincianSb.join(' &bull; ') + '</div>';
+      }
+      hasilBox.innerHTML = infoHasil;
+      hasilBox.classList.remove('hidden');
+      alert(res.message);
+    }).withFailureHandler(function() {
+      if (btn) btn.innerHTML = 'Kirim Seluruh Jawaban Ujian &rarr;';
+      alert('Pengiriman gagal. Periksa koneksi lalu kirim kembali.');
+    }).siswaKirimJawabanUjianDanRemedial(GLOBAL_SCH_ID, {
+      idUjian: sis_ujianAktifDipilih && sis_ujianAktifDipilih.idUjian,
+      jawabanPg: jawabanPg,
+      namaSiswa: namaSiswa,
+      kelas: kelasSiswa,
+      mapel: (sis_ujianAktifDipilih && sis_ujianAktifDipilih.mapel) || 'Asesmen Terpadu',
+      kategori: (sis_ujianAktifDipilih && sis_ujianAktifDipilih.kategori) || 'ASAS',
+      emailSiswa: emailVal,
+      teksJawaban: document.getElementById('sis-jwb-esai').value,
+      fotoLembarJawabanB64: sis_fotoJawabanB64,
+      teksTerbacaFoto: teksLembar,
+      konfirmasiIdentitasLembar: cekIdentitas,
+      statusCurang: false
+    });
+  }
+
+  function sis_bukaNotif() {
+    var list = (sis_bundleData && sis_bundleData.notifikasi) || [];
+    var rows = list.map(function(n, i) {
+      return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-mono">' + n.tanggal + '</td><td class="p-2 border font-bold">' + n.judul + '</td><td class="p-2 border">' + n.pesan + '</td></tr>';
+    }).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400">Belum ada notifikasi baru.</td></tr>';
+    var html = '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-pink-100 font-black text-[11px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Tanggal</th><th class="p-2 border">Perihal</th><th class="p-2 border">Isi Pesan</th></tr></thead><tbody class="divide-y">' + rows + '</tbody></table></div>';
+    sis_bukaDetailModal('Pusat Notifikasi Terpadu & Panggilan', html);
+  }
+</script>
