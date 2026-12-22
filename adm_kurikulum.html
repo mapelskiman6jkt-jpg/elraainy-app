@@ -1,0 +1,47 @@
+<div id="adm-modal-kurikulum" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5">
+  <div class="bg-white rounded-3xl p-5 max-w-5xl w-full max-h-[94vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2"><h3 class="font-black text-sm text-slate-900">10. Master Kurikulum, Batas KKTP (Mapel &rarr; Kelas &rarr; Semester) &amp; Fitur Peran</h3><button type="button" onclick="adm_tutupModalId('adm-modal-kurikulum')" class="text-2xl font-bold text-slate-400">&times;</button></div>
+    <div class="flex-1 overflow-y-auto space-y-3 pr-1">
+      <div class="p-3 bg-sky-50 border border-sky-200 rounded-2xl space-y-2">
+        <b>Master Kurikulum &amp; KKTP (Kurikulum &rarr; Mata Pelajaran &rarr; Kelas &rarr; Semester &rarr; Nilai KKTP):</b>
+        <div class="grid grid-cols-1 sm:grid-cols-6 gap-2">
+          <select id="kktp-kur" class="p-2 border rounded-xl bg-white font-bold"><option>Kurikulum Merdeka</option><option>KMA 450 / 2024</option></select>
+          <input type="text" id="kktp-mapel" placeholder="Mata Pelajaran (SKI)..." class="p-2 border rounded-xl bg-white">
+          <select id="kktp-kelas" class="p-2 border rounded-xl bg-white font-bold"><option>Tingkat X</option><option>Tingkat XI</option><option>Tingkat XII</option></select>
+          <select id="kktp-sem" class="p-2 border rounded-xl bg-white font-bold"><option>Semester Ganjil</option><option>Semester Genap</option></select>
+          <input type="number" id="kktp-nilai" value="75" class="p-2 border rounded-xl bg-white text-center font-black">
+          <button type="button" onclick="adm_simpanKktpAction()" class="py-2 bg-sky-600 text-white font-black rounded-xl">+ Simpan KKTP</button>
+        </div>
+      </div>
+      <div class="border rounded-2xl overflow-auto max-h-[38vh]">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-100 font-black"><tr><th class="p-2 border">Kurikulum</th><th class="p-2 border">Mata Pelajaran</th><th class="p-2 border">Tingkat Kelas</th><th class="p-2 border">Semester</th><th class="p-2 border text-center">Batas KKTP</th></tr></thead>
+          <tbody id="adm-tbody-kktp" class="divide-y"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  function adm_renderKktpTable() {
+    var list = (ADM_MASTER_BUNDLE && ADM_MASTER_BUNDLE.kktpList) || [];
+    var tb = document.getElementById('adm-tbody-kktp');
+    if (!tb) return;
+    tb.innerHTML = list.map(function(k) {
+      return '<tr><td class="p-2 border font-bold">' + k.kurikulum + '</td><td class="p-2 border font-bold text-sky-900">' + k.mapel + '</td><td class="p-2 border">' + k.kelas + '</td><td class="p-2 border">' + k.semester + '</td><td class="p-2 border text-center font-black text-emerald-700">' + k.kktp + '</td></tr>';
+    }).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada batas KKTP spesifik (Default sistem: 75).</td></tr>';
+  }
+  function adm_simpanKktpAction() {
+    var form = {
+      kurikulum: document.getElementById('kktp-kur').value,
+      mapel: document.getElementById('kktp-mapel').value.trim(),
+      kelas: document.getElementById('kktp-kelas').value,
+      semester: document.getElementById('kktp-sem').value,
+      kktp: Number(document.getElementById('kktp-nilai').value || 75)
+    };
+    if (!form.mapel) return alert('Isi nama mata pelajaran!');
+    google.script.run.withSuccessHandler(function(res) {
+      if (res && res.status === 'success') { ADM_MASTER_BUNDLE = res.bundle; adm_renderKktpTable(); document.getElementById('kktp-mapel').value = ''; }
+    }).adminSimpanMasterKktp(GLOBAL_SCH_ID, form);
+  }
+</script>
