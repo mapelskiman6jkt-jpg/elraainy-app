@@ -1,0 +1,584 @@
+<!-- ==========================================================================
+     MODUL TERISOLASI: PORTAL WAKA KURIKULUM, SARPRAS & HUMAS
+     ========================================================================== -->
+<div id="portal-waka" class="portal-view min-h-screen bg-gradient-to-br from-slate-200 via-cyan-50 to-sky-100 p-3 sm:p-8 text-slate-800 hidden">
+  <div class="max-w-7xl mx-auto space-y-5">
+    <header class="ios-glass p-4 sm:p-5 rounded-3xl flex flex-col sm:flex-row justify-between items-center shadow-sm gap-3">
+      <div class="flex items-center space-x-3">
+        <div class="w-12 h-12 rounded-2xl bg-cyan-700 text-white flex items-center justify-center text-xl font-bold shadow"><i class="fa-solid fa-compass-drafting"></i></div>
+        <div>
+          <span id="wka-badge-jabatan" class="px-2 py-0.5 bg-cyan-100 text-cyan-900 rounded-full text-[10px] font-black uppercase">Bidang Kurikulum &bull; Akademik &amp; Raker</span>
+          <h1 class="text-base sm:text-xl font-black text-slate-900"><span id="wka-judul-portal">Portal Wakil Kepala</span> &bull; <span class="pdk-nama-user">Wakil Kepala</span></h1>
+          <p class="text-xs text-slate-600 font-semibold"><span class="pdk-lbl-nama-sekolah">MAN 2 Padang</span> &bull; T.A. <span class="pdk-lbl-ta-sekolah">2026-2027</span></p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-3 py-2 rounded-xl bg-slate-200 text-xs font-bold">Kembali</button>
+        <button type="button" onclick="kembaliKeBerandaPortal()" class="px-3.5 py-2 rounded-xl bg-cyan-700 text-white text-xs font-bold">Beranda</button>
+        <button type="button" onclick="keluarKeHalamanSekolah()" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Keluar</button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- KARTU 1: ARSIP PERANGKAT AJAR GURU MAPEL & BK -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-cyan-300">
+        <div>
+          <i class="fa-solid fa-folder-tree text-2xl text-cyan-700 mb-2 block"></i>
+          <h3 class="font-black text-sm text-cyan-950">1. Arsip Perangkat Ajar Guru (PDF)</h3>
+          <p class="text-xs text-slate-500 mt-1">Daftar nama guru &amp; dokumen jadi Perangkat Ajar / RPL (PDF) yang telah dikirim oleh masing-masing Guru Mapel &amp; BK.</p>
+        </div>
+        <div class="mt-4 grid grid-cols-1 gap-1.5"><button type="button" onclick="wka_bukaModalArsipPerangkat()" class="py-2 bg-cyan-100 hover:bg-cyan-200 text-cyan-950 rounded-xl font-black text-xs">Selengkapnya</button></div>
+      </div>
+
+      <!-- KARTU 2: VERIFIKASI SERTIFIKAT PRESTASI -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-teal-300">
+        <div>
+          <i class="fa-solid fa-award text-2xl text-teal-600 mb-2 block"></i>
+          <h3 class="font-black text-sm text-teal-950">2. Validasi Sertifikat Prestasi (Raker)</h3>
+          <p class="text-xs text-slate-500 mt-1">Verifikasi manual satu per satu atau verifikasi keseluruhan sertifikat untuk bonus nilai Raker.</p>
+        </div>
+        <div class="mt-4 grid grid-cols-1 gap-1.5"><button type="button" onclick="wka_bukaModalVerifikasiSertifikat()" class="py-2 bg-teal-100 hover:bg-teal-200 text-teal-950 rounded-xl font-black text-xs">Selengkapnya</button></div>
+      </div>
+
+      <!-- KARTU 3: KIRIM SURAT DISPENSASI KEGIATAN -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-amber-300">
+        <div>
+          <i class="fa-solid fa-file-pdf text-2xl text-amber-600 mb-2 block"></i>
+          <h3 class="font-black text-sm text-amber-950">3. Kirim Surat Dispensasi (+ Lampiran PDF)</h3>
+          <p class="text-xs text-slate-500 mt-1">Kirim surat dispensasi kegiatan siswa beserta unggahan surat izin resmi (PDF) ke Guru Piket &amp; Guru Mapel.</p>
+        </div>
+        <div class="mt-4 grid grid-cols-1 gap-1.5"><button type="button" onclick="wka_bukaModalDispensasi()" class="py-2 bg-amber-100 hover:bg-amber-200 text-amber-950 rounded-xl font-black text-xs">Selengkapnya</button></div>
+      </div>
+
+      <!-- KARTU 4: SURAT PERJANJIAN TAHAP III -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-purple-300">
+        <div>
+          <i class="fa-solid fa-file-signature text-2xl text-purple-700 mb-2 block"></i>
+          <h3 class="font-black text-sm text-purple-950">4. Surat Perjanjian Tahap III (+ TTD Kamad)</h3>
+          <p class="text-xs text-slate-500 mt-1">TTD Wakil Kurikulum/Kesiswaan, Ortu, Siswa &amp; pengajuan TTD + Stempel Kepala Madrasah/Sekolah.</p>
+        </div>
+        <button type="button" onclick="sp_bukaBuatSuratPerjanjian('Tahap III (Waka Kurikulum / Kesiswaan)', true)" class="mt-4 w-full py-2 bg-purple-700 text-white rounded-xl font-black text-xs shadow">Selengkapnya</button>
+      </div>
+
+      <!-- KARTU 5: MONITORING LEGER NILAI & REKAP ABSENSI 3 JALUR -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-indigo-300">
+        <div>
+          <i class="fa-solid fa-table-columns text-2xl text-indigo-600 mb-2 block"></i>
+          <h3 class="font-black text-sm text-indigo-950">5. Leger Nilai &amp; Monitoring Absensi</h3>
+          <p class="text-xs text-slate-500 mt-1">Pantau leger nilai seluruh kelas &amp; rekapitulasi absensi 3 jalur + jurnal mengajar guru.</p>
+        </div>
+        <div class="mt-4 grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="pdk_bukaLegerWalas('SEMUA')" class="py-2 bg-indigo-600 text-white rounded-xl font-bold text-xs">Leger Nilai</button>
+          <button type="button" onclick="wls_bukaAbsensi3Jalur2Tabel(false)" class="py-2 bg-emerald-600 text-white rounded-xl font-bold text-xs">Absensi 3 Jalur</button>
+        </div>
+      </div>
+
+      <!-- KARTU 6: REKAPITULASI PELANGGARAN SISWA -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-rose-300">
+        <div>
+          <i class="fa-solid fa-triangle-exclamation text-2xl text-rose-600 mb-2 block"></i>
+          <h3 class="font-black text-sm text-rose-950">6. Rekapitulasi Pelanggaran Siswa</h3>
+          <p class="text-xs text-slate-500 mt-1">Akumulasi poin pelanggaran, total Alpa Piket &amp; Mapel, serta status peringatan berjenjang per kelas + ekspor PDF.</p>
+        </div>
+        <button type="button" onclick="wka_bukaRekapPelanggaranSiswa()" class="mt-4 w-full py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+        <button type="button" onclick="wka_bukaPoinDariAlpa()" class="mt-1.5 w-full py-2 bg-cyan-100 hover:bg-cyan-200 text-cyan-950 rounded-xl font-black text-xs cursor-pointer">Tambah / Kurangi Poin dari Alpa</button>
+      </div>
+
+      <!-- KARTU 7: KETERSEDIAAN RUANG SARPRAS & KALENDER KEGIATAN EKSTERNAL HUMAS -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-teal-300">
+        <div>
+          <i class="fa-solid fa-building-circle-check text-2xl text-teal-700 mb-2 block"></i>
+          <h3 class="font-black text-sm text-teal-950">7. Ketersediaan Ruang, Pengumuman &amp; Agenda Eksternal</h3>
+          <p class="text-xs text-slate-500 mt-1">Cek ketersediaan ruang &amp; alat Sarpras (hindari bentrok KBM/ujian), ajukan kebutuhan ruang ujian, serta lihat pengumuman &amp; agenda eksternal Humas.</p>
+        </div>
+        <div class="mt-4 grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="srp_bukaAksesLintasPeran('Waka Kurikulum')" class="py-2 bg-teal-600 text-white rounded-xl font-bold text-[11px]">Ruang &amp; Pinjam</button>
+          <button type="button" onclick="hms_bukaAksesLintasPeran('Waka Kurikulum')" class="py-2 bg-sky-700 text-white rounded-xl font-bold text-[11px]">Agenda &amp; Info Humas</button>
+        </div>
+      </div>
+
+      <!-- KARTU 8: PERCAKAPAN ANTAR-GURU -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-sky-300 sm:col-span-2">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+          <div>
+            <h3 class="font-black text-sm text-sky-950"><i class="fa-solid fa-comments text-sky-600 mr-1.5"></i>8. Percakapan &amp; Koordinasi Antar-Guru</h3>
+            <p class="text-xs text-slate-500">Kirim pesan koordinasi langsung ke seluruh guru atau pilih guru tertentu.</p>
+          </div>
+          <button type="button" onclick="chat_bukaPercakapanGuru('Waka Kurikulum')" class="px-5 py-2 bg-sky-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 1 WAKA: ARSIP PERANGKAT AJAR -->
+<div id="wka-modal-arsip-pa" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
+  <div class="bg-white rounded-3xl p-4 sm:p-5 max-w-6xl w-full h-[94vh] max-h-[94vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl my-auto">
+    <div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2 shrink-0">
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-[11px]">Kembali</button>
+        <button type="button" onclick="kembaliKeBerandaPortal()" class="px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[11px]">Beranda</button>
+        <h3 class="font-black text-sm text-cyan-950">Arsip Perangkat Ajar Guru Mapel &amp; RPL BK (Daftar Nama Guru &amp; Dokumen PDF)</h3>
+      </div>
+      <div class="flex items-center gap-2">
+        <select id="wka-filter-tingkat-pa" onchange="wka_muatArsipPerangkat()" class="p-1.5 border rounded-xl font-bold bg-cyan-50">
+          <option value="">Semua Tingkat Kelas</option>
+          <option value="X">Tingkat X</option>
+          <option value="XI">Tingkat XI</option>
+          <option value="XII">Tingkat XII</option>
+          <option value="VII">Tingkat VII</option>
+          <option value="VIII">Tingkat VIII</option>
+          <option value="IX">Tingkat IX</option>
+        </select>
+        <button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold px-1">&times;</button>
+      </div>
+    </div>
+    <div class="flex-1 min-h-0 overflow-y-auto space-y-3 pr-1">
+      <div class="border rounded-2xl overflow-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-cyan-100 sticky top-0 font-black text-[10px]">
+            <tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Nama Guru Mapel / BK</th><th class="p-2 border">Mata Pelajaran / Layanan</th><th class="p-2 border text-center">Tingkat</th><th class="p-2 border text-center">Tanggal Kirim</th><th class="p-2 border text-center">Status Pengesahan</th><th class="p-2 border text-center">Dokumen Jadi (PDF)</th></tr>
+          </thead>
+          <tbody id="wka-tbody-arsip-pa" class="divide-y text-[11px]"></tbody>
+        </table>
+      </div>
+      <div id="wka-box-preview-pa-pdf" class="hidden p-4 border-2 border-cyan-400 rounded-2xl bg-slate-50 space-y-2">
+        <div class="flex justify-between items-center border-b pb-2">
+          <b id="wka-lbl-judul-preview-pa" class="text-cyan-950">Pratinjau Dokumen Perangkat Ajar</b>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="cetakKartuPdf('wka-isi-preview-pa-pdf', 'Perangkat_Ajar_Guru_PDF')" class="px-3 py-1 bg-rose-600 text-white rounded-xl font-black text-[10px]"><i class="fa-solid fa-file-pdf mr-1"></i>Unduh / Cetak PDF</button>
+            <button type="button" onclick="document.getElementById('wka-box-preview-pa-pdf').classList.add('hidden')" class="px-2.5 py-1 bg-slate-200 rounded-xl font-bold text-[10px]">Tutup Pratinjau</button>
+          </div>
+        </div>
+        <div id="wka-isi-preview-pa-pdf" class="p-4 bg-white border rounded-xl"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2 WAKA: VERIFIKASI SERTIFIKAT PRESTASI -->
+<div id="wka-modal-verif-sertifikat" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
+  <div class="bg-white rounded-3xl p-4 sm:p-5 max-w-6xl w-full h-[92vh] max-h-[92vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl my-auto">
+    <div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2 shrink-0">
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-[11px]">Kembali</button>
+        <button type="button" onclick="kembaliKeBerandaPortal()" class="px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[11px]">Beranda</button>
+        <h3 class="font-black text-sm text-teal-950">Validasi Sertifikat Prestasi Siswa (Verifikasi Satu per Satu &amp; Keseluruhan)</h3>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="wka_verifikasiSemuaSertifikat()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black text-[11px] shadow"><i class="fa-solid fa-check-double mr-1"></i>Verifikasi Keseluruhan (Semua Menunggu)</button>
+        <button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold px-1">&times;</button>
+      </div>
+    </div>
+    <div class="flex-1 min-h-0 overflow-auto border rounded-2xl">
+      <table class="w-full text-left border-collapse">
+        <thead class="bg-teal-100 sticky top-0 font-black text-[10px]">
+          <tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Nama Siswa</th><th class="p-2 border text-center">Kelas</th><th class="p-2 border">Kategori &amp; Juara</th><th class="p-2 border">Tingkat &amp; Penyelenggara</th><th class="p-2 border text-center">Bukti Berkas</th><th class="p-2 border text-center">Status &amp; Poin Raker</th><th class="p-2 border text-center">Aksi Verifikasi Manual</th></tr>
+        </thead>
+        <tbody id="wka-tbody-verif-sertifikat" class="divide-y text-[11px]"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 3 WAKA: KIRIM SURAT DISPENSASI KEGIATAN -->
+<div id="wka-modal-dispensasi" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
+  <div class="bg-white rounded-3xl p-4 sm:p-5 max-w-5xl w-full max-h-[94vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl my-auto">
+    <div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2 shrink-0">
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-[11px]">Kembali</button>
+        <button type="button" onclick="kembaliKeBerandaPortal()" class="px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[11px]">Beranda</button>
+        <h3 class="font-black text-sm text-amber-950">Kirim Surat Dispensasi Kegiatan Siswa (+ Lampiran Surat Izin PDF)</h3>
+      </div>
+      <button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold px-1">&times;</button>
+    </div>
+    <div class="flex-1 overflow-y-auto space-y-3 pr-1">
+      <div class="p-3.5 bg-amber-50/80 border border-amber-200 rounded-2xl space-y-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div><label class="text-[10px] font-bold block mb-0.5">Pengirim (Wakil Kepala):</label><input type="text" id="wka-dsp-pengirim" value="Waka Kesiswaan / Waka Kurikulum" class="w-full p-2 border rounded-xl bg-white font-bold"></div>
+          <div><label class="text-[10px] font-bold block mb-0.5">Pilih Kelas Siswa:</label><select id="wka-dsp-kelas" onchange="wka_isiSiswaDispensasi()" class="w-full p-2 border rounded-xl bg-white font-bold"></select></div>
+          <div><label class="text-[10px] font-bold block mb-0.5">Pilih Nama Siswa:</label><select id="wka-dsp-siswa" class="w-full p-2 border rounded-xl bg-white font-bold"></select></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div><label class="text-[10px] font-bold block mb-0.5">Nama Kegiatan / Perihal Dispensasi:</label><input type="text" id="wka-dsp-kegiatan" placeholder="Contoh: Lomba KSM Tingkat Provinsi / Pelatihan Paskibraka..." class="w-full p-2 border rounded-xl bg-white font-semibold"></div>
+          <div><label class="text-[10px] font-bold text-rose-800 block mb-0.5">Input Surat Izin / Dispensasi Resmi (Format PDF):</label><input type="file" id="wka-dsp-file-pdf" accept=".pdf" onchange="wka_bacaPdfDispensasi(this)" class="w-full p-1.5 border border-amber-400 rounded-xl bg-white text-[11px]"><span id="wka-dsp-lbl-pdf" class="text-[10px] font-bold text-emerald-800 block mt-0.5"></span></div>
+        </div>
+        <button type="button" id="wka-btn-kirim-dsp" onclick="wka_kirimDispensasiPdf()" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl shadow">Kirim Surat Dispensasi &amp; Lampiran PDF ke Guru Piket &rarr;</button>
+      </div>
+      <div class="border rounded-2xl overflow-auto max-h-56">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-100 sticky top-0 font-black text-[10px]">
+            <tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Tanggal</th><th class="p-2 border">Nama Siswa</th><th class="p-2 border text-center">Kelas</th><th class="p-2 border">Kegiatan</th><th class="p-2 border text-center">Surat Izin PDF</th><th class="p-2 border text-center">Status Piket</th></tr>
+          </thead>
+          <tbody id="wka-tbody-list-dispensasi" class="divide-y text-[11px]"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PORTAL WAKA KESISWAAN -->
+<div id="portal-kesiswaan" class="portal-view min-h-screen bg-gradient-to-br from-slate-200 via-rose-50 to-amber-100 p-3 sm:p-8 text-slate-800 hidden">
+  <div class="max-w-7xl mx-auto space-y-5">
+    <header class="ios-glass p-4 sm:p-5 rounded-3xl flex flex-col sm:flex-row justify-between items-center shadow-sm gap-3">
+      <div class="flex items-center space-x-3">
+        <div class="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-xl font-bold shadow"><i class="fa-solid fa-gavel"></i></div>
+        <div>
+          <span class="px-2 py-0.5 bg-rose-100 text-rose-900 rounded-full text-[10px] font-black uppercase">Kedisiplinan, Poin &amp; Pembinaan</span>
+          <h1 class="text-base sm:text-xl font-black text-slate-900">Portal Waka Kesiswaan &bull; <span class="pdk-nama-user">Waka Kesiswaan</span></h1>
+          <p class="text-xs text-slate-600 font-semibold"><span class="pdk-lbl-nama-sekolah">MAN 2 Padang</span> &bull; T.A. <span class="pdk-lbl-ta-sekolah">2026-2027</span></p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-3 py-2 rounded-xl bg-slate-200 text-xs font-bold">Kembali</button>
+        <button type="button" onclick="kembaliKeBerandaPortal()" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Beranda</button>
+        <button type="button" onclick="keluarKeHalamanSekolah()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">Keluar</button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-rose-300">
+        <div>
+          <i class="fa-solid fa-triangle-exclamation text-2xl text-rose-600 mb-2 block"></i>
+          <h3 class="font-black text-sm text-rose-950">1. Rekapitulasi Pelanggaran Siswa</h3>
+          <p class="text-xs text-slate-500 mt-1">Lihat detail akumulasi poin pelanggaran, total Alpa &amp; status SP siswa per kelas + ekspor PDF.</p>
+        </div>
+        <button type="button" onclick="wls_bukaRekapPelanggaranWalas()" class="mt-4 w-full py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+      </div>
+
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-amber-300">
+        <div>
+          <i class="fa-solid fa-pen-to-square text-2xl text-amber-600 mb-2 block"></i>
+          <h3 class="font-black text-sm text-amber-950">2. Input Poin Pelanggaran &amp; Potong Raker</h3>
+          <p class="text-xs text-slate-500 mt-1">Catat pelanggaran siswa beserta bobot poin tata tertib &amp; pengurangan nilai Raker.</p>
+        </div>
+        <button type="button" onclick="ksw_bukaModalInputPoin()" class="mt-4 w-full py-2 bg-amber-500 text-slate-950 rounded-xl font-black text-xs shadow">Selengkapnya</button>
+      </div>
+
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-purple-300">
+        <div>
+          <i class="fa-solid fa-file-contract text-2xl text-purple-700 mb-2 block"></i>
+          <h3 class="font-black text-sm text-purple-950">3. Surat Perjanjian Tahap III (+ TTD Kamad)</h3>
+          <p class="text-xs text-slate-500 mt-1">TTD Waka Kesiswaan/Kurikulum, Ortu, Siswa &amp; pengajuan TTD + Stempel Kepala Madrasah/Sekolah.</p>
+        </div>
+        <button type="button" onclick="sp_bukaBuatSuratPerjanjian('Tahap III (Waka Kesiswaan / Kurikulum)', true)" class="mt-4 w-full py-2 bg-purple-700 text-white rounded-xl font-black text-xs shadow">Selengkapnya</button>
+      </div>
+
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-sky-300">
+        <div>
+          <i class="fa-solid fa-file-pdf text-2xl text-sky-600 mb-2 block"></i>
+          <h3 class="font-black text-sm text-sky-950">4. Kirim Surat Dispensasi (+ Surat Izin PDF)</h3>
+          <p class="text-xs text-slate-500 mt-1">Kirim surat dispensasi kegiatan siswa beserta lampiran PDF ke Guru Piket.</p>
+        </div>
+        <button type="button" onclick="wka_bukaModalDispensasi()" class="mt-4 w-full py-2 bg-sky-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button>
+      </div>
+
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-teal-300">
+        <div>
+          <i class="fa-solid fa-award text-2xl text-teal-600 mb-2 block"></i>
+          <h3 class="font-black text-sm text-teal-950">5. Validasi Sertifikat Prestasi</h3>
+          <p class="text-xs text-slate-500 mt-1">Verifikasi sertifikat lomba siswa satu per satu atau keseluruhan.</p>
+        </div>
+        <button type="button" onclick="wka_bukaModalVerifikasiSertifikat()" class="mt-4 w-full py-2 bg-teal-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button>
+      </div>
+
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-emerald-300">
+        <div>
+          <i class="fa-solid fa-bullhorn text-2xl text-emerald-600 mb-2 block"></i>
+          <h3 class="font-black text-sm text-emerald-950">6. Pinjam Ruang Sarpras &amp; Publikasi Humas</h3>
+          <p class="text-xs text-slate-500 mt-1">Ajukan peminjaman ruang kegiatan kesiswaan ke Sarpras serta terbitkan prestasi siswa &amp; pengumuman ke Humas.</p>
+        </div>
+        <div class="mt-4 grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="srp_bukaAksesLintasPeran('Waka Kesiswaan')" class="py-2 bg-emerald-600 text-white rounded-xl font-bold text-[11px]">Pinjam Ruang</button>
+          <button type="button" onclick="hms_bukaAksesLintasPeran('Waka Kesiswaan')" class="py-2 bg-sky-600 text-white rounded-xl font-bold text-[11px]">Publikasi Humas</button>
+        </div>
+      </div>
+
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-indigo-300 sm:col-span-2 lg:col-span-3">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+          <div>
+            <h3 class="font-black text-sm text-indigo-950"><i class="fa-solid fa-comments text-indigo-600 mr-1.5"></i>7. Percakapan Antar-Guru</h3>
+            <p class="text-xs text-slate-500">Koordinasi langsung dengan Wali Kelas, Guru BK &amp; Guru Piket.</p>
+          </div>
+          <button type="button" onclick="chat_bukaPercakapanGuru('Waka Kesiswaan')" class="px-5 py-2 bg-indigo-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL INPUT POIN PELANGGARAN KESISWAAN -->
+<div id="ksw-modal-input-poin" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5">
+  <div class="bg-white rounded-3xl p-5 max-w-3xl w-full space-y-3 text-xs text-slate-800 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2"><h3 class="font-black text-sm text-rose-950">Input Poin Pelanggaran &amp; Pengurangan Nilai Raker</h3><button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold">&times;</button></div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+      <div><label class="text-[10px] font-bold block mb-0.5">Kelas:</label><select id="ksw-in-kelas" onchange="ksw_isiSiswaPoin()" class="w-full p-2 border rounded-xl font-bold"></select></div>
+      <div><label class="text-[10px] font-bold block mb-0.5">Nama Siswa:</label><select id="ksw-in-siswa" class="w-full p-2 border rounded-xl font-bold"></select></div>
+      <div><label class="text-[10px] font-bold block mb-0.5">Bobot Poin Pelanggaran:</label><input type="number" id="ksw-in-poin" value="15" min="1" class="w-full p-2 border rounded-xl text-center font-black text-rose-700"></div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+      <div class="sm:col-span-2"><label class="text-[10px] font-bold block mb-0.5">Jenis / Uraian Pelanggaran:</label><input type="text" id="ksw-in-jenis" placeholder="Contoh: Terlambat berulang / Atribut tidak lengkap..." class="w-full p-2 border rounded-xl"></div>
+      <div><label class="text-[10px] font-bold block mb-0.5">Pengurang Nilai Raker:</label><input type="number" id="ksw-in-potong" value="0" min="0" class="w-full p-2 border rounded-xl text-center font-bold"></div>
+    </div>
+    <button type="button" onclick="ksw_simpanPoin()" class="w-full py-2.5 bg-rose-600 text-white font-black rounded-xl">Simpan Poin Pelanggaran &rarr;</button>
+  </div>
+</div>
+
+<!-- CONTROLLER JAVASCRIPT WAKA KURIKULUM & WAKA KESISWAAN -->
+<script>
+  var wka_arsipPaCache = [], wka_sertifikatCache = [], wka_dispensasiPdfB64 = null, kmd_ttdListCache = [];
+
+  function wka_bukaRekapPelanggaranSiswa() {
+    if (typeof wls_bukaRekapPelanggaranWalas === 'function') {
+      wls_bukaRekapPelanggaranWalas();
+      return;
+    }
+    bukaModalById('kes-modal-poin-kelas');
+    elrRun().withSuccessHandler(function(res) {
+      if (typeof kes_masterData !== 'undefined') kes_masterData = res;
+      if (typeof kes_pilihKelas === 'function') kes_pilihKelas((res && res.daftarKelas && res.daftarKelas[0]) || 'X-1');
+    }).kesiswaanGetMasterPelanggaranDanKelas(GLOBAL_SCH_ID);
+  }
+
+  function wka_initPortalWaka(uInfo) {
+    var rl = (uInfo && uInfo.role) || 'Waka Kurikulum';
+    if (document.getElementById('wka-judul-portal')) document.getElementById('wka-judul-portal').innerText = 'Portal ' + rl;
+    if (document.getElementById('wka-dsp-pengirim') && uInfo && uInfo.nama) document.getElementById('wka-dsp-pengirim').value = uInfo.nama + ' (' + rl + ')';
+  }
+
+  function wka_bukaModalArsipPerangkat() {
+    bukaModalById('wka-modal-arsip-pa');
+    wka_muatArsipPerangkat();
+  }
+
+  function wka_setujuiArsipPerangkatDariTabel(idArsip, idx) {
+    elrRun().withSuccessHandler(function(res) {
+      alert((res && res.message) || 'Perangkat Ajar / RPL disetujui & ditandatangani!');
+      wka_muatArsipPerangkat(function() {
+        if (typeof idx === 'number') wka_lihatPreviewPerangkatPdf(idx, false);
+      });
+      if (typeof kmd_initPortalKamad === 'function') kmd_initPortalKamad();
+    }).kamadSetujuiArsipPerangkatLangsung(GLOBAL_SCH_ID, idArsip);
+  }
+
+  function wka_muatArsipPerangkat(cbAfter) {
+    var tkt = (document.getElementById('wka-filter-tingkat-pa') && document.getElementById('wka-filter-tingkat-pa').value) || '';
+    var uLogin = (typeof pdk_getUserLogin === 'function') ? pdk_getUserLogin() : null;
+    var isKamad = !!(uLogin && (uLogin.role === 'Kepala Madrasah' || uLogin.role === 'Kepala Sekolah'));
+    elrRun().withSuccessHandler(function(list) {
+      wka_arsipPaCache = list || [];
+      var tb = document.getElementById('wka-tbody-arsip-pa');
+      if (!tb) return;
+      tb.innerHTML = wka_arsipPaCache.map(function(item, idx) {
+        var isSah = (item.statusTtd === 'TERVERIFIKASI_TTD_KAMAD');
+        var statusCellHtml = '';
+        if (isSah) {
+          statusCellHtml = '<span class="px-2.5 py-1 bg-emerald-100 text-emerald-900 rounded-lg font-black text-[10px]"><i class="fa-solid fa-stamp mr-1"></i>SAH BERSTEMPEL</span>';
+        } else if (isKamad) {
+          statusCellHtml = '<button type="button" onclick="wka_setujuiArsipPerangkatDariTabel(\'' + item.idArsip + '\',' + idx + ')" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-black text-[10px] shadow cursor-pointer"><i class="fa-solid fa-signature mr-1"></i>Setujui</button>';
+        } else {
+          statusCellHtml = '<span class="px-2 py-0.5 bg-amber-100 text-amber-900 rounded font-bold text-[10px]">Menunggu TTD Pimpinan</span>';
+        }
+        return '<tr class="hover:bg-cyan-50/50">' +
+          '<td class="p-2 border text-center">' + (idx + 1) + '</td>' +
+          '<td class="p-2 border font-bold text-slate-900">' + item.namaGuru + '</td>' +
+          '<td class="p-2 border font-semibold text-cyan-950">' + item.mapel + '</td>' +
+          '<td class="p-2 border text-center font-black">' + item.tingkat + '</td>' +
+          '<td class="p-2 border text-center font-mono text-[10px]">' + item.tanggal + '</td>' +
+          '<td class="p-2 border text-center">' + statusCellHtml + '</td>' +
+          '<td class="p-2 border text-center space-x-1">' +
+            '<button type="button" onclick="wka_lihatPreviewPerangkatPdf(' + idx + ', false)" class="px-2.5 py-1 bg-cyan-600 text-white rounded-lg font-bold text-[10px]">Lihat Dokumen</button>' +
+            '<button type="button" onclick="wka_lihatPreviewPerangkatPdf(' + idx + ', true)" class="px-2.5 py-1 bg-rose-600 text-white rounded-lg font-black text-[10px]"><i class="fa-solid fa-file-pdf mr-1"></i>PDF</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('') || '<tr><td colspan="7" class="p-5 text-center text-slate-400">Belum ada perangkat ajar / RPL yang dikirim guru.</td></tr>';
+      if (typeof cbAfter === 'function') cbAfter();
+    }).wakaGetArsipPerangkatAjarByTingkat(GLOBAL_SCH_ID, tkt);
+  }
+
+  function wka_lihatPreviewPerangkatPdf(idx, langsungCetakPdf) {
+    var item = wka_arsipPaCache[idx];
+    if (!item) return;
+    var box = document.getElementById('wka-box-preview-pa-pdf');
+    var isi = document.getElementById('wka-isi-preview-pa-pdf');
+    var lbl = document.getElementById('wka-lbl-judul-preview-pa');
+    if (lbl) lbl.innerText = 'Dokumen Perangkat Ajar: ' + item.namaGuru + ' — ' + item.mapel + ' (Tingkat ' + item.tingkat + ')';
+    var htmlKonten = item.kontenHtml || ('<div style="font-family:Arial,sans-serif;padding:16px;"><h3>PERANGKAT PEMBELAJARAN — ' + item.mapel + '</h3><p><b>Guru:</b> ' + item.namaGuru + ' | <b>Tingkat:</b> ' + item.tingkat + ' | <b>Komponen:</b> ' + item.unsurCeklis + '</p></div>');
+    if (isi) isi.innerHTML = htmlKonten;
+    if (box) box.classList.remove('hidden');
+    if (langsungCetakPdf) {
+      cetakKartuPdf('wka-isi-preview-pa-pdf', 'Perangkat_Ajar_' + item.namaGuru + '_' + item.mapel);
+    }
+  }
+
+  function wka_bukaModalVerifikasiSertifikat() {
+    bukaModalById('wka-modal-verif-sertifikat');
+    wka_muatTabelVerifSertifikat();
+  }
+
+  function wka_muatTabelVerifSertifikat() {
+    elrRun().withSuccessHandler(function(list) {
+      wka_sertifikatCache = list || [];
+      var tb = document.getElementById('wka-tbody-verif-sertifikat');
+      if (!tb) return;
+      tb.innerHTML = wka_sertifikatCache.map(function(s, idx) {
+        var isSah = (s.status === 'TERVERIFIKASI_SAH');
+        var stBadge = isSah
+          ? '<span class="px-2 py-0.5 bg-emerald-600 text-white rounded font-black text-[10px]">SAH (+' + s.poinRaker + ' Raker)</span>'
+          : '<span class="px-2 py-0.5 bg-amber-100 text-amber-900 rounded font-bold text-[10px]">Menunggu Verifikasi</span>';
+        var aksiBtn = isSah
+          ? '<span class="text-emerald-700 font-bold text-[10px]"><i class="fa-solid fa-circle-check mr-1"></i>Terverifikasi</span>'
+          : '<button type="button" onclick="wka_verifikasiSatuSertifikat(\'' + s.idSertifikat + '\')" class="px-3 py-1 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-black text-[10px] shadow">Verifikasi Sah</button>';
+        var linkBerkas = (s.url && s.url !== '-') ? '<a href="' + s.url + '" target="_blank" class="text-blue-700 underline font-bold">Lihat Bukti</a>' : '-';
+        return '<tr class="hover:bg-teal-50/40">' +
+          '<td class="p-2 border text-center">' + (idx + 1) + '</td>' +
+          '<td class="p-2 border font-bold">' + s.namaSiswa + '</td>' +
+          '<td class="p-2 border text-center font-black">' + s.kelas + '</td>' +
+          '<td class="p-2 border">' + s.kategori + ' &bull; <b>' + s.juara + '</b> (' + s.tentang + ')</td>' +
+          '<td class="p-2 border">' + s.tingkat + ' (' + s.penyelenggara + ')</td>' +
+          '<td class="p-2 border text-center">' + linkBerkas + '</td>' +
+          '<td class="p-2 border text-center">' + stBadge + '</td>' +
+          '<td class="p-2 border text-center">' + aksiBtn + '</td>' +
+        '</tr>';
+      }).join('') || '<tr><td colspan="8" class="p-5 text-center text-slate-400">Belum ada pengajuan sertifikat prestasi siswa.</td></tr>';
+    }).getDaftarSertifikatPrestasi(GLOBAL_SCH_ID);
+  }
+
+  function wka_verifikasiSatuSertifikat(idSrt) {
+    elrRun().withSuccessHandler(function(res) {
+      alert(res.message);
+      wka_muatTabelVerifSertifikat();
+    }).wakaVerifikasiSertifikatRaker(GLOBAL_SCH_ID, idSrt, true);
+  }
+
+  function wka_verifikasiSemuaSertifikat() {
+    var pending = (wka_sertifikatCache || []).filter(function(s) { return s.status !== 'TERVERIFIKASI_SAH'; });
+    if (!pending.length) return alert('Semua sertifikat sudah terverifikasi SAH.');
+    if (!confirm('Verifikasi SAH seluruh ' + pending.length + ' sertifikat yang masih menunggu sekaligus?')) return;
+    var selesai = 0, pesanGagal = '';
+    pending.forEach(function(s) {
+      elrRun().withSuccessHandler(function(res) {
+        if (res && res.status === 'error') pesanGagal = res.message;
+        selesai++;
+        if (selesai >= pending.length) {
+          alert(pesanGagal || ('Seluruh ' + pending.length + ' sertifikat prestasi berhasil diverifikasi SAH!'));
+          wka_muatTabelVerifSertifikat();
+        }
+      }).wakaVerifikasiSertifikatRaker(GLOBAL_SCH_ID, s.idSertifikat, true);
+    });
+  }
+
+  function wka_bukaModalDispensasi() {
+    bukaModalById('wka-modal-dispensasi');
+    wka_dispensasiPdfB64 = null;
+    if (document.getElementById('wka-dsp-lbl-pdf')) document.getElementById('wka-dsp-lbl-pdf').innerText = '';
+    var src = pkt_masterCache || (typeof INITIAL_FAST_BUNDLE !== 'undefined' && INITIAL_FAST_BUNDLE) || null;
+    var isiKls = function(dataSrc) {
+      var klsList = (dataSrc && dataSrc.daftarKelas && dataSrc.daftarKelas.length) ? dataSrc.daftarKelas : ['X-1', 'X-2', 'X-3', 'XI-1', 'XI-2', 'XI-3', 'XII-1', 'XII-2', 'XII-3'];
+      document.getElementById('wka-dsp-kelas').innerHTML = klsList.map(function(k) { return '<option value="' + k + '">' + k + '</option>'; }).join('');
+      wka_isiSiswaDispensasi();
+    };
+    if (src) isiKls(src);
+    pkt_muatCacheAdmin(function(res) {
+      pkt_masterCache = res;
+      isiKls(res);
+    });
+    wka_muatDaftarDispensasi();
+  }
+
+  function wka_isiSiswaDispensasi() {
+    var k = document.getElementById('wka-dsp-kelas').value;
+    var src = pkt_masterCache || (typeof INITIAL_FAST_BUNDLE !== 'undefined' && INITIAL_FAST_BUNDLE) || { daftarSiswa: [] };
+    var list = (src.daftarSiswa || []).filter(function(s) { return String(s.kelas || '').toLowerCase() === String(k).toLowerCase(); });
+    document.getElementById('wka-dsp-siswa').innerHTML = list.map(function(s) { return '<option value="' + s.nama + '">' + s.nama + '</option>'; }).join('');
+  }
+
+  function wka_bacaPdfDispensasi(inp) {
+    if (!inp.files || !inp.files[0]) return;
+    var f = inp.files[0];
+    var r = new FileReader();
+    r.onload = function(e) {
+      wka_dispensasiPdfB64 = { b64File: e.target.result, fileName: f.name, mimeType: f.type || 'application/pdf' };
+      if (document.getElementById('wka-dsp-lbl-pdf')) document.getElementById('wka-dsp-lbl-pdf').innerText = 'PDF siap dilampirkan: ' + f.name;
+    };
+    r.readAsDataURL(f);
+  }
+
+  function wka_kirimDispensasiPdf() {
+    var keg = (document.getElementById('wka-dsp-kegiatan') && document.getElementById('wka-dsp-kegiatan').value.trim()) || '';
+    if (!keg) return alert('Isi nama kegiatan / perihal dispensasi terlebih dahulu!');
+    var btn = document.getElementById('wka-btn-kirim-dsp');
+    if (btn) btn.innerText = 'Mengirim Dispensasi & PDF...';
+    var payload = {
+      pengirimWakil: document.getElementById('wka-dsp-pengirim').value,
+      namaSiswa: document.getElementById('wka-dsp-siswa').value,
+      kelas: document.getElementById('wka-dsp-kelas').value,
+      kegiatan: keg,
+      b64File: wka_dispensasiPdfB64 ? wka_dispensasiPdfB64.b64File : '',
+      fileName: wka_dispensasiPdfB64 ? wka_dispensasiPdfB64.fileName : '',
+      mimeType: wka_dispensasiPdfB64 ? wka_dispensasiPdfB64.mimeType : ''
+    };
+    elrRun().withSuccessHandler(function(res) {
+      if (btn) btn.innerHTML = 'Kirim Surat Dispensasi &amp; Lampiran PDF ke Guru Piket &rarr;';
+      alert(res.message);
+      document.getElementById('wka-dsp-kegiatan').value = '';
+      wka_dispensasiPdfB64 = null;
+      if (document.getElementById('wka-dsp-lbl-pdf')) document.getElementById('wka-dsp-lbl-pdf').innerText = '';
+      wka_muatDaftarDispensasi();
+    }).wakilKirimSuratDispensasi(GLOBAL_SCH_ID, payload);
+  }
+
+  function wka_muatDaftarDispensasi() {
+    elrRun().withSuccessHandler(function(res) {
+      var list = (res && res.dispensasiList) || [];
+      var tb = document.getElementById('wka-tbody-list-dispensasi');
+      if (!tb) return;
+      tb.innerHTML = list.map(function(dp, idx) {
+        var linkPdf = (dp.urlSuratPdf && dp.urlSuratPdf.indexOf('http') === 0)
+          ? '<a href="' + dp.urlSuratPdf + '" target="_blank" class="px-2 py-0.5 bg-rose-100 text-rose-900 rounded font-bold underline text-[10px]">Buka PDF</a>'
+          : '<span class="text-slate-400 text-[10px]">-</span>';
+        return '<tr><td class="p-2 border text-center">' + (idx + 1) + '</td><td class="p-2 border font-mono text-[10px]">' + dp.tanggal + '</td><td class="p-2 border font-bold">' + dp.namaSiswa + '</td><td class="p-2 border text-center font-black">' + dp.kelas + '</td><td class="p-2 border">' + dp.kegiatan + '</td><td class="p-2 border text-center">' + linkPdf + '</td><td class="p-2 border text-center font-bold">' + dp.status + '</td></tr>';
+      }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada riwayat surat dispensasi.</td></tr>';
+    }).piketGetDispensasiDanAbsensiHariIni(GLOBAL_SCH_ID);
+  }
+
+  function ksw_initPortalKesiswaan() {}
+
+  function ksw_bukaModalInputPoin() {
+    bukaModalById('ksw-modal-input-poin');
+    var src = pkt_masterCache || (typeof INITIAL_FAST_BUNDLE !== 'undefined' && INITIAL_FAST_BUNDLE) || null;
+    var isiKls = function(dataSrc) {
+      var klsList = (dataSrc && dataSrc.daftarKelas && dataSrc.daftarKelas.length) ? dataSrc.daftarKelas : ['X-1', 'X-2', 'X-3', 'XI-1', 'XI-2', 'XI-3', 'XII-1', 'XII-2', 'XII-3'];
+      document.getElementById('ksw-in-kelas').innerHTML = klsList.map(function(k) { return '<option value="' + k + '">' + k + '</option>'; }).join('');
+      ksw_isiSiswaPoin();
+    };
+    if (src) isiKls(src);
+    pkt_muatCacheAdmin(function(res) {
+      pkt_masterCache = res;
+      isiKls(res);
+    });
+  }
+
+  function ksw_isiSiswaPoin() {
+    var k = document.getElementById('ksw-in-kelas').value;
+    var src = pkt_masterCache || (typeof INITIAL_FAST_BUNDLE !== 'undefined' && INITIAL_FAST_BUNDLE) || { daftarSiswa: [] };
+    var list = (src.daftarSiswa || []).filter(function(s) { return String(s.kelas || '').toLowerCase() === String(k).toLowerCase(); });
+    document.getElementById('ksw-in-siswa').innerHTML = list.map(function(s) { return '<option value="' + s.nama + '">' + s.nama + '</option>'; }).join('');
+  }
+
+  function ksw_simpanPoin() {
+    var jns = document.getElementById('ksw-in-jenis').value.trim();
+    if (!jns) return alert('Isi jenis/uraian pelanggaran!');
+    elrRun().withSuccessHandler(function(res) {
+      alert(res.message);
+      kes_masterData = null;
+      tutupSemuaModal();
+    }).kesiswaanSimpanPoinPelanggaranSiswa(GLOBAL_SCH_ID, {
+      namaSiswa: document.getElementById('ksw-in-siswa').value,
+      kelas: document.getElementById('ksw-in-kelas').value,
+      jenisPelanggaran: jns,
+      poin: document.getElementById('ksw-in-poin').value,
+      pengurangNilai: document.getElementById('ksw-in-potong').value
+    });
+  }
+</script>
