@@ -1,0 +1,51 @@
+<div id="adm-modal-pengguna" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5">
+  <div class="bg-white rounded-3xl p-5 max-w-6xl w-full max-h-[94vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2"><h3 class="font-black text-sm text-teal-950">8. Manajemen Pengguna (Pemisahan Akun Multi-Tugas) &amp; Pusat Bantuan (Helpdesk)</h3><button type="button" onclick="adm_tutupModalId('adm-modal-pengguna')" class="text-2xl font-bold text-slate-400">&times;</button></div>
+    <div class="flex-1 overflow-y-auto space-y-3 pr-1">
+      <div class="p-3 bg-teal-50 border border-teal-200 rounded-2xl space-y-2">
+        <b>Buat Akun Terpisah per Peran (Guru Mapel, Wali Kelas, Guru Piket, Guru BK, Waka, Kamad, Orang Tua):</b>
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+          <input type="text" id="usr-nama" placeholder="Nama Lengkap..." class="p-2 border rounded-xl bg-white font-semibold">
+          <select id="usr-role" class="p-2 border rounded-xl bg-white font-bold"><option>Guru Mapel</option><option>Wali Kelas</option><option>Guru Piket</option><option>Guru BK</option><option>Waka Kurikulum</option><option>Waka Kesiswaan</option><option>Kepala Madrasah</option><option>Orang Tua</option></select>
+          <input type="text" id="usr-tugas" placeholder="Mapel / Kelas Binaan..." class="p-2 border rounded-xl bg-white">
+          <input type="text" id="usr-username" placeholder="Username..." class="p-2 border rounded-xl bg-white font-mono">
+          <input type="text" id="usr-pass" placeholder="Password Awal..." class="p-2 border rounded-xl bg-white font-mono">
+        </div>
+        <button type="button" onclick="adm_simpanPenggunaAction()" class="w-full py-2 bg-teal-600 hover:bg-teal-700 text-white font-black rounded-xl">+ Terbitkan Akun Peran Terpisah</button>
+      </div>
+      <div class="border rounded-2xl overflow-auto max-h-[45vh]">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-100 sticky top-0 font-black"><tr><th class="p-2 border">Nama Pengguna</th><th class="p-2 border">Peran / Role</th><th class="p-2 border">Tugas / Mapel / Kelas</th><th class="p-2 border">Username</th><th class="p-2 border text-center">Reset Password</th></tr></thead>
+          <tbody id="adm-tbody-pengguna" class="divide-y"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  function adm_renderPenggunaTable() {
+    var list = (ADM_MASTER_BUNDLE && ADM_MASTER_BUNDLE.userList) || [];
+    var tb = document.getElementById('adm-tbody-pengguna');
+    if (!tb) return;
+    tb.innerHTML = list.map(function(u) {
+      return '<tr><td class="p-2 border font-bold">' + u.nama + '</td><td class="p-2 border font-bold text-teal-800">' + u.role + '</td><td class="p-2 border">' + u.tugas + '</td><td class="p-2 border font-mono">' + u.username + '</td><td class="p-2 border text-center"><button type="button" onclick="adm_resetPassUser(\'' + u.username + '\')" class="px-2.5 py-1 bg-amber-400 text-slate-950 font-bold rounded text-[10px]">Reset ke 123456</button></td></tr>';
+    }).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada akun tambahan terdaftar.</td></tr>';
+  }
+  function adm_simpanPenggunaAction() {
+    var form = {
+      nama: document.getElementById('usr-nama').value.trim(),
+      role: document.getElementById('usr-role').value,
+      tugas: document.getElementById('usr-tugas').value.trim(),
+      username: document.getElementById('usr-username').value.trim(),
+      password: document.getElementById('usr-pass').value.trim() || '123456'
+    };
+    if (!form.nama || !form.username) return alert('Nama dan Username wajib diisi!');
+    google.script.run.withSuccessHandler(function(res) {
+      if (res && res.status === 'success') { ADM_MASTER_BUNDLE = res.bundle; adm_renderPenggunaTable(); alert('Akun peran terpisah berhasil diterbitkan!'); }
+    }).adminSimpanPenggunaBaru(GLOBAL_SCH_ID, form);
+  }
+  function adm_resetPassUser(uname) {
+    if (!confirm('Reset password akun [' + uname + '] menjadi 123456?')) return;
+    google.script.run.withSuccessHandler(function(res) { alert((res && res.message) || 'Password berhasil di-reset!'); }).adminResetPasswordPengguna(GLOBAL_SCH_ID, uname);
+  }
+</script>
