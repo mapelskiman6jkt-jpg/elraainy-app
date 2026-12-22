@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script>
+    // Semua panggilan server membawa sesi login; server memeriksa peran sebelum menjalankan fungsi.
+    var ELR_TOKEN_MEM = '';
+    function elrToken() { try { return sessionStorage.getItem('elr_token') || ELR_TOKEN_MEM; } catch (e) { return ELR_TOKEN_MEM; } }
+    function elrSimpanToken(t) { ELR_TOKEN_MEM = t || ''; try { if (t) sessionStorage.setItem('elr_token', t); else sessionStorage.removeItem('elr_token'); } catch (e) {} }
+    function elrRun() {
+      var ok = null, gagal = null, objek;
+      var rantai = new Proxy({}, { get: function(_, nama) {
+        if (nama === 'withSuccessHandler') return function(f) { ok = f; return rantai; };
+        if (nama === 'withFailureHandler') return function(f) { gagal = f; return rantai; };
+        if (nama === 'withUserObject') return function(o) { objek = o; return rantai; };
+        return function() {
+          var args = Array.prototype.slice.call(arguments);
+          var terbuka = ['userProsesLogin', 'userGantiKredensialMandiri', 'userDaftarOrangTuaMandiri', 'sekolahGetFastInitBundle', 'kirimTiketBantuan', 'userSesiPratinjau', 'userSesiExambro', 'userKeluarSesi'];
+          var r = google.script.run.withSuccessHandler(function(h) { if (ok) ok(h, objek); }).withFailureHandler(function(err) {
+            var pesan = String((err && err.message) || err);
+            if (pesan.indexOf('SESI_BERAKHIR') !== -1 || pesan.indexOf('AKSES_DITOLAK') !== -1) elrPeringatan(pesan);
+            if (gagal) gagal(err, objek);
+          });
+          if (terbuka.indexOf(nama) !== -1) r[nama].apply(r, args);
+          else r.panggilAman(elrToken(), nama, args);
+        };
+      } });
+      return rantai;
+    }
+    var ELR_WAKTU_PERINGATAN = 0;
+    function elrPeringatan(pesan) {
+      if (new Date().getTime() - ELR_WAKTU_PERINGATAN < 8000) return;
+      ELR_WAKTU_PERINGATAN = new Date().getTime();
+      alert(pesan.replace(/^.*?(SESI_BERAKHIR|AKSES_DITOLAK): */, ''));
+    }
+    function elrMulaiPratinjau(idSekolah, peran, lanjut) {
+      elrRun().withSuccessHandler(function(r) {
+        if (!r || r.status !== 'success') return alert((r && r.message) || 'Pratinjau tidak tersedia.');
+        elrSimpanToken(r.token); lanjut();
+      }).withFailureHandler(function(e) { alert('Pratinjau gagal: ' + e.message); }).userSesiPratinjau(idSekolah, peran);
+    }
+    // Form ganti kata sandi untuk Admin Sekolah (wajib) dan Super Admin (tawaran)
+    function elrFormGantiSandi(o) {
+      var lama = document.getElementById('elr-ganti'); if (lama) lama.remove();
+      var d = document.createElement('div'); d.id = 'elr-ganti';
+      d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,.85);display:flex;align-items:center;justify-content:center;padding:16px';
+      var gaya = 'width:100%;box-sizing:border-box;padding:10px;margin:4px 0;border:1px solid #94a3b8;border-radius:10px;color:#0f172a;background:#fff';
+      d.innerHTML = '<div style="background:#fff;color:#0f172a;border-radius:16px;padding:20px;width:100%;max-width:360px;font:13px sans-serif">' +
+        '<b style="font-size:15px">' + (o.wajib ? 'Wajib Ganti Kata Sandi' : 'Ganti Kata Sandi Sekarang?') + '</b>' +
+        '<p>' + (o.wajib ? 'Anda masuk dengan kata sandi awal. Ganti dulu sebelum melanjutkan.' : 'Anda masih memakai kata sandi bawaan. Disarankan menggantinya.') + '</p>' +
+        '<input id="elr-g-user" autocomplete="off" placeholder="Username baru" style="' + gaya + '">' +
+        '<input id="elr-g-pass" type="password" autocomplete="new-password" placeholder="Kata sandi baru (minimal 6 karakter)" style="' + gaya + '">' +
+        '<input id="elr-g-ulang" type="password" autocomplete="new-password" placeholder="Ulangi kata sandi baru" style="' + gaya + '">' +
+        '<button type="button" id="elr-g-simpan" style="width:100%;padding:11px;margin-top:8px;border:0;border-radius:10px;background:#0369a1;color:#fff;font-weight:bold">Simpan Kata Sandi Baru</button>' +
+        '<button type="button" id="elr-g-batal" style="width:100%;padding:9px;margin-top:6px;border:1px solid #cbd5e1;border-radius:10px;background:#f1f5f9;color:#334155">' + (o.wajib ? 'Batal (keluar)' : 'Nanti Saja') + '</button></div>';
+      document.body.appendChild(d);
+      var el = function(id) { return document.getElementById(id); };
+      el('elr-g-user').value = o.username || '';
+      el('elr-g-batal').onclick = function() { d.remove(); if (o.wajib) elrKeluarSesi(); else o.lanjut(); };
+      el('elr-g-simpan').onclick = function() {
+        var u = el('elr-g-user').value.trim(), p = el('elr-g-pass').value.trim();
+        if (!u || !p) return alert('Isi username dan kata sandi baru.');
+        if (p !== el('elr-g-ulang').value.trim()) return alert('Ulangan kata sandi tidak sama.');
+        el('elr-g-simpan').disabled = true;
+        elrRun().withSuccessHandler(function(r) {
+          alert(r.message);
+          if (r.status !== 'success') { el('elr-g-simpan').disabled = false; return; }
+          d.remove(); o.lanjut();
+        }).withFailureHandler(function(e) { el('elr-g-simpan').disabled = false; alert(e.message); }).userGantiKredensialMandiri(o.idSekolah, o.username, u, p, elrToken());
+      };
+    }
+    function elrKeluarSesi() {
+      var t = elrToken(); elrSimpanToken('');
+      if (t && typeof google !== 'undefined' && google.script) elrRun().userKeluarSesi(t);
+    }
+  </script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title><?= judul ?></title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .ios-glass {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+    }
+    .ios-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .ios-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
+    }
+  </style>
+<style id="elr-tailwind">*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.collapse{visibility:collapse}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.inset-y-0{top:0;bottom:0}.bottom-0{bottom:0}.left-0{left:0}.left-10{left:2.5rem}.left-8{left:2rem}.left-\[135px\]{left:135px}.right-0{right:0}.top-0{top:0}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.col-span-2{grid-column:span 2/span 2}.col-span-3{grid-column:span 3/span 3}.col-span-4{grid-column:span 4/span 4}.col-span-9{grid-column:span 9/span 9}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.-mt-3{margin-top:-.75rem}.mb-0{margin-bottom:0}.mb-0\.5{margin-bottom:.125rem}.mb-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.ml-auto{margin-left:auto}.mr-0{margin-right:0}.mr-0\.5{margin-right:.125rem}.mr-1{margin-right:.25rem}.mr-1\.5{margin-right:.375rem}.mt-0{margin-top:0}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.table{display:table}.grid{display:grid}.contents{display:contents}.hidden{display:none}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-24{height:6rem}.h-28{height:7rem}.h-32{height:8rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-\[110px\]{height:110px}.h-\[62vh\]{height:62vh}.h-\[90vh\]{height:90vh}.h-\[92vh\]{height:92vh}.h-\[94vh\]{height:94vh}.h-full{height:100%}.max-h-24{max-height:6rem}.max-h-28{max-height:7rem}.max-h-40{max-height:10rem}.max-h-44{max-height:11rem}.max-h-48{max-height:12rem}.max-h-56{max-height:14rem}.max-h-60{max-height:15rem}.max-h-64{max-height:16rem}.max-h-\[38vh\]{max-height:38vh}.max-h-\[45vh\]{max-height:45vh}.max-h-\[48vh\]{max-height:48vh}.max-h-\[52vh\]{max-height:52vh}.max-h-\[56vh\]{max-height:56vh}.max-h-\[90vh\]{max-height:90vh}.max-h-\[92vh\]{max-height:92vh}.max-h-\[94vh\]{max-height:94vh}.max-h-\[95vh\]{max-height:95vh}.max-h-\[96vh\]{max-height:96vh}.min-h-0{min-height:0}.min-h-\[160px\]{min-height:160px}.min-h-\[220px\]{min-height:220px}.min-h-screen{min-height:100vh}.w-1{width:.25rem}.w-1\/2{width:50%}.w-1\/3{width:33.333333%}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-16{width:4rem}.w-20{width:5rem}.w-24{width:6rem}.w-28{width:7rem}.w-32{width:8rem}.w-36{width:9rem}.w-4{width:1rem}.w-40{width:10rem}.w-44{width:11rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.w-max{width:-moz-max-content;width:max-content}.min-w-0{min-width:0}.min-w-\[140px\]{min-width:140px}.min-w-\[150px\]{min-width:150px}.min-w-\[160px\]{min-width:160px}.min-w-\[200px\]{min-width:200px}.min-w-\[24px\]{min-width:24px}.min-w-\[260px\]{min-width:260px}.min-w-full{min-width:100%}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-5xl{max-width:64rem}.max-w-6xl{max-width:72rem}.max-w-7xl{max-width:80rem}.max-w-\[100px\]{max-width:100px}.max-w-\[125px\]{max-width:125px}.max-w-\[220px\]{max-width:220px}.max-w-\[96vw\]{max-width:96vw}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.scale-\[1\.02\]{--tw-scale-x:1.02;--tw-scale-y:1.02}.scale-\[1\.02\],.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-crosshair{cursor:crosshair}.cursor-pointer{cursor:pointer}.list-disc{list-style-type:disc}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.justify-items-center{justify-items:center}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-3\.5{gap:.875rem}.gap-4{gap:1rem}.space-x-1>:not([hidden])~:not([hidden]){--tw-space-x-reverse:0;margin-right:calc(.25rem*var(--tw-space-x-reverse));margin-left:calc(.25rem*(1 - var(--tw-space-x-reverse)))}.space-x-1\.5>:not([hidden])~:not([hidden]){--tw-space-x-reverse:0;margin-right:calc(.375rem*var(--tw-space-x-reverse));margin-left:calc(.375rem*(1 - var(--tw-space-x-reverse)))}.space-x-2>:not([hidden])~:not([hidden]){--tw-space-x-reverse:0;margin-right:calc(.5rem*var(--tw-space-x-reverse));margin-left:calc(.5rem*(1 - var(--tw-space-x-reverse)))}.space-x-3>:not([hidden])~:not([hidden]){--tw-space-x-reverse:0;margin-right:calc(.75rem*var(--tw-space-x-reverse));margin-left:calc(.75rem*(1 - var(--tw-space-x-reverse)))}.space-x-3\.5>:not([hidden])~:not([hidden]){--tw-space-x-reverse:0;margin-right:calc(.875rem*var(--tw-space-x-reverse));margin-left:calc(.875rem*(1 - var(--tw-space-x-reverse)))}.space-y-0>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0px*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0px*var(--tw-space-y-reverse))}.space-y-0\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.125rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.125rem*var(--tw-space-y-reverse))}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.overscroll-contain{overscroll-behavior:contain}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.whitespace-pre-wrap{white-space:pre-wrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-0{border-width:0}.border-2{border-width:2px}.border-4{border-width:4px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-amber-300\/60{border-color:rgba(252,211,77,.6)}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.border-amber-400\/30{border-color:rgba(251,191,36,.3)}.border-amber-400\/40{border-color:rgba(251,191,36,.4)}.border-amber-600{--tw-border-opacity:1;border-color:rgb(217 119 6/var(--tw-border-opacity,1))}.border-blue-200{--tw-border-opacity:1;border-color:rgb(191 219 254/var(--tw-border-opacity,1))}.border-blue-300{--tw-border-opacity:1;border-color:rgb(147 197 253/var(--tw-border-opacity,1))}.border-blue-400{--tw-border-opacity:1;border-color:rgb(96 165 250/var(--tw-border-opacity,1))}.border-blue-600{--tw-border-opacity:1;border-color:rgb(37 99 235/var(--tw-border-opacity,1))}.border-cyan-200{--tw-border-opacity:1;border-color:rgb(165 243 252/var(--tw-border-opacity,1))}.border-cyan-300{--tw-border-opacity:1;border-color:rgb(103 232 249/var(--tw-border-opacity,1))}.border-cyan-300\/60{border-color:rgba(103,232,249,.6)}.border-cyan-400{--tw-border-opacity:1;border-color:rgb(34 211 238/var(--tw-border-opacity,1))}.border-cyan-400\/40{border-color:rgba(34,211,238,.4)}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}.border-emerald-300\/60{border-color:rgba(110,231,183,.6)}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153/var(--tw-border-opacity,1))}.border-emerald-400\/30{border-color:rgba(52,211,153,.3)}.border-emerald-400\/40{border-color:rgba(52,211,153,.4)}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129/var(--tw-border-opacity,1))}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254/var(--tw-border-opacity,1))}.border-indigo-300{--tw-border-opacity:1;border-color:rgb(165 180 252/var(--tw-border-opacity,1))}.border-indigo-400{--tw-border-opacity:1;border-color:rgb(129 140 248/var(--tw-border-opacity,1))}.border-indigo-400\/50{border-color:rgba(129,140,248,.5)}.border-lime-200{--tw-border-opacity:1;border-color:rgb(217 249 157/var(--tw-border-opacity,1))}.border-lime-300{--tw-border-opacity:1;border-color:rgb(190 242 100/var(--tw-border-opacity,1))}.border-orange-300{--tw-border-opacity:1;border-color:rgb(253 186 116/var(--tw-border-opacity,1))}.border-orange-500{--tw-border-opacity:1;border-color:rgb(249 115 22/var(--tw-border-opacity,1))}.border-pink-200{--tw-border-opacity:1;border-color:rgb(251 207 232/var(--tw-border-opacity,1))}.border-pink-300{--tw-border-opacity:1;border-color:rgb(249 168 212/var(--tw-border-opacity,1))}.border-purple-200{--tw-border-opacity:1;border-color:rgb(233 213 255/var(--tw-border-opacity,1))}.border-purple-300{--tw-border-opacity:1;border-color:rgb(216 180 254/var(--tw-border-opacity,1))}.border-purple-400{--tw-border-opacity:1;border-color:rgb(192 132 252/var(--tw-border-opacity,1))}.border-purple-400\/30{border-color:rgba(192,132,252,.3)}.border-purple-400\/40{border-color:rgba(192,132,252,.4)}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211/var(--tw-border-opacity,1))}.border-rose-300{--tw-border-opacity:1;border-color:rgb(253 164 175/var(--tw-border-opacity,1))}.border-rose-300\/60{border-color:rgba(253,164,175,.6)}.border-rose-400{--tw-border-opacity:1;border-color:rgb(251 113 133/var(--tw-border-opacity,1))}.border-rose-400\/40{border-color:rgba(251,113,133,.4)}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253/var(--tw-border-opacity,1))}.border-sky-300{--tw-border-opacity:1;border-color:rgb(125 211 252/var(--tw-border-opacity,1))}.border-sky-300\/70{border-color:rgba(125,211,252,.7)}.border-sky-400{--tw-border-opacity:1;border-color:rgb(56 189 248/var(--tw-border-opacity,1))}.border-sky-400\/30{border-color:rgba(56,189,248,.3)}.border-sky-400\/40{border-color:rgba(56,189,248,.4)}.border-sky-900{--tw-border-opacity:1;border-color:rgb(12 74 110/var(--tw-border-opacity,1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.border-slate-400{--tw-border-opacity:1;border-color:rgb(148 163 184/var(--tw-border-opacity,1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85/var(--tw-border-opacity,1))}.border-teal-200{--tw-border-opacity:1;border-color:rgb(153 246 228/var(--tw-border-opacity,1))}.border-teal-300{--tw-border-opacity:1;border-color:rgb(94 234 212/var(--tw-border-opacity,1))}.border-teal-300\/70{border-color:rgba(94,234,212,.7)}.border-violet-300{--tw-border-opacity:1;border-color:rgb(196 181 253/var(--tw-border-opacity,1))}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255/var(--tw-border-opacity,1))}.border-white\/10{border-color:hsla(0,0%,100%,.1)}.border-white\/30{border-color:hsla(0,0%,100%,.3)}.border-yellow-300{--tw-border-opacity:1;border-color:rgb(253 224 71/var(--tw-border-opacity,1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-amber-200{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.bg-amber-300{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-50\/30{background-color:rgba(255,251,235,.3)}.bg-amber-50\/40{background-color:rgba(255,251,235,.4)}.bg-amber-50\/50{background-color:rgba(255,251,235,.5)}.bg-amber-50\/60{background-color:rgba(255,251,235,.6)}.bg-amber-50\/70{background-color:rgba(255,251,235,.7)}.bg-amber-50\/80{background-color:rgba(255,251,235,.8)}.bg-amber-50\/95{background-color:rgba(255,251,235,.95)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-amber-500\/20{background-color:rgba(245,158,11,.2)}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255/var(--tw-bg-opacity,1))}.bg-blue-50\/40{background-color:rgba(239,246,255,.4)}.bg-blue-50\/80{background-color:rgba(239,246,255,.8)}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235/var(--tw-bg-opacity,1))}.bg-blue-700{--tw-bg-opacity:1;background-color:rgb(29 78 216/var(--tw-bg-opacity,1))}.bg-cyan-100{--tw-bg-opacity:1;background-color:rgb(207 250 254/var(--tw-bg-opacity,1))}.bg-cyan-400{--tw-bg-opacity:1;background-color:rgb(34 211 238/var(--tw-bg-opacity,1))}.bg-cyan-50{--tw-bg-opacity:1;background-color:rgb(236 254 255/var(--tw-bg-opacity,1))}.bg-cyan-50\/70{background-color:rgba(236,254,255,.7)}.bg-cyan-50\/80{background-color:rgba(236,254,255,.8)}.bg-cyan-500{--tw-bg-opacity:1;background-color:rgb(6 182 212/var(--tw-bg-opacity,1))}.bg-cyan-500\/20{background-color:rgba(6,182,212,.2)}.bg-cyan-600{--tw-bg-opacity:1;background-color:rgb(8 145 178/var(--tw-bg-opacity,1))}.bg-cyan-700{--tw-bg-opacity:1;background-color:rgb(14 116 144/var(--tw-bg-opacity,1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-emerald-200{--tw-bg-opacity:1;background-color:rgb(167 243 208/var(--tw-bg-opacity,1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-emerald-50\/30{background-color:rgba(236,253,245,.3)}.bg-emerald-50\/40{background-color:rgba(236,253,245,.4)}.bg-emerald-50\/80{background-color:rgba(236,253,245,.8)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.bg-emerald-500\/20{background-color:rgba(16,185,129,.2)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-emerald-700{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.bg-emerald-800{--tw-bg-opacity:1;background-color:rgb(6 95 70/var(--tw-bg-opacity,1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.bg-indigo-400{--tw-bg-opacity:1;background-color:rgb(129 140 248/var(--tw-bg-opacity,1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255/var(--tw-bg-opacity,1))}.bg-indigo-50\/40{background-color:rgba(238,242,255,.4)}.bg-indigo-50\/70{background-color:rgba(238,242,255,.7)}.bg-indigo-500{--tw-bg-opacity:1;background-color:rgb(99 102 241/var(--tw-bg-opacity,1))}.bg-indigo-500\/25{background-color:rgba(99,102,241,.25)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229/var(--tw-bg-opacity,1))}.bg-indigo-700{--tw-bg-opacity:1;background-color:rgb(67 56 202/var(--tw-bg-opacity,1))}.bg-indigo-900{--tw-bg-opacity:1;background-color:rgb(49 46 129/var(--tw-bg-opacity,1))}.bg-lime-100{--tw-bg-opacity:1;background-color:rgb(236 252 203/var(--tw-bg-opacity,1))}.bg-lime-50{--tw-bg-opacity:1;background-color:rgb(247 254 231/var(--tw-bg-opacity,1))}.bg-lime-700{--tw-bg-opacity:1;background-color:rgb(77 124 15/var(--tw-bg-opacity,1))}.bg-orange-100{--tw-bg-opacity:1;background-color:rgb(255 237 213/var(--tw-bg-opacity,1))}.bg-orange-50{--tw-bg-opacity:1;background-color:rgb(255 247 237/var(--tw-bg-opacity,1))}.bg-orange-600{--tw-bg-opacity:1;background-color:rgb(234 88 12/var(--tw-bg-opacity,1))}.bg-pink-100{--tw-bg-opacity:1;background-color:rgb(252 231 243/var(--tw-bg-opacity,1))}.bg-pink-400{--tw-bg-opacity:1;background-color:rgb(244 114 182/var(--tw-bg-opacity,1))}.bg-pink-50{--tw-bg-opacity:1;background-color:rgb(253 242 248/var(--tw-bg-opacity,1))}.bg-pink-600{--tw-bg-opacity:1;background-color:rgb(219 39 119/var(--tw-bg-opacity,1))}.bg-purple-100{--tw-bg-opacity:1;background-color:rgb(243 232 255/var(--tw-bg-opacity,1))}.bg-purple-400{--tw-bg-opacity:1;background-color:rgb(192 132 252/var(--tw-bg-opacity,1))}.bg-purple-50{--tw-bg-opacity:1;background-color:rgb(250 245 255/var(--tw-bg-opacity,1))}.bg-purple-50\/40{background-color:rgba(250,245,255,.4)}.bg-purple-50\/70{background-color:rgba(250,245,255,.7)}.bg-purple-500{--tw-bg-opacity:1;background-color:rgb(168 85 247/var(--tw-bg-opacity,1))}.bg-purple-500\/20{background-color:rgba(168,85,247,.2)}.bg-purple-600{--tw-bg-opacity:1;background-color:rgb(147 51 234/var(--tw-bg-opacity,1))}.bg-purple-700{--tw-bg-opacity:1;background-color:rgb(126 34 206/var(--tw-bg-opacity,1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.bg-rose-400{--tw-bg-opacity:1;background-color:rgb(251 113 133/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-50\/30{background-color:rgba(255,241,242,.3)}.bg-rose-50\/40{background-color:rgba(255,241,242,.4)}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94/var(--tw-bg-opacity,1))}.bg-rose-500\/20{background-color:rgba(244,63,94,.2)}.bg-rose-500\/80{background-color:rgba(244,63,94,.8)}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72/var(--tw-bg-opacity,1))}.bg-rose-700{--tw-bg-opacity:1;background-color:rgb(190 18 60/var(--tw-bg-opacity,1))}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.bg-sky-300{--tw-bg-opacity:1;background-color:rgb(125 211 252/var(--tw-bg-opacity,1))}.bg-sky-400{--tw-bg-opacity:1;background-color:rgb(56 189 248/var(--tw-bg-opacity,1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.bg-sky-50\/20{background-color:rgba(240,249,255,.2)}.bg-sky-50\/30{background-color:rgba(240,249,255,.3)}.bg-sky-50\/40{background-color:rgba(240,249,255,.4)}.bg-sky-50\/70{background-color:rgba(240,249,255,.7)}.bg-sky-50\/80{background-color:rgba(240,249,255,.8)}.bg-sky-50\/90{background-color:rgba(240,249,255,.9)}.bg-sky-500{--tw-bg-opacity:1;background-color:rgb(14 165 233/var(--tw-bg-opacity,1))}.bg-sky-500\/20{background-color:rgba(14,165,233,.2)}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199/var(--tw-bg-opacity,1))}.bg-sky-700{--tw-bg-opacity:1;background-color:rgb(3 105 161/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-50\/90{background-color:rgba(248,250,252,.9)}.bg-slate-500{--tw-bg-opacity:1;background-color:rgb(100 116 139/var(--tw-bg-opacity,1))}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-slate-900\/70{background-color:rgba(15,23,42,.7)}.bg-slate-900\/80{background-color:rgba(15,23,42,.8)}.bg-slate-900\/90{background-color:rgba(15,23,42,.9)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23/var(--tw-bg-opacity,1))}.bg-slate-950\/65{background-color:rgba(2,6,23,.65)}.bg-slate-950\/80{background-color:rgba(2,6,23,.8)}.bg-slate-950\/85{background-color:rgba(2,6,23,.85)}.bg-slate-950\/90{background-color:rgba(2,6,23,.9)}.bg-teal-100{--tw-bg-opacity:1;background-color:rgb(204 251 241/var(--tw-bg-opacity,1))}.bg-teal-400{--tw-bg-opacity:1;background-color:rgb(45 212 191/var(--tw-bg-opacity,1))}.bg-teal-50{--tw-bg-opacity:1;background-color:rgb(240 253 250/var(--tw-bg-opacity,1))}.bg-teal-600{--tw-bg-opacity:1;background-color:rgb(13 148 136/var(--tw-bg-opacity,1))}.bg-teal-700{--tw-bg-opacity:1;background-color:rgb(15 118 110/var(--tw-bg-opacity,1))}.bg-violet-600{--tw-bg-opacity:1;background-color:rgb(124 58 237/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/10{background-color:hsla(0,0%,100%,.1)}.bg-white\/15{background-color:hsla(0,0%,100%,.15)}.bg-white\/20{background-color:hsla(0,0%,100%,.2)}.bg-white\/85{background-color:hsla(0,0%,100%,.85)}.bg-white\/90{background-color:hsla(0,0%,100%,.9)}.bg-white\/95{background-color:hsla(0,0%,100%,.95)}.bg-yellow-500{--tw-bg-opacity:1;background-color:rgb(234 179 8/var(--tw-bg-opacity,1))}.bg-gradient-to-b{background-image:linear-gradient(to bottom,var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.bg-gradient-to-tr{background-image:linear-gradient(to top right,var(--tw-gradient-stops))}.from-amber-100{--tw-gradient-from:#fef3c7 var(--tw-gradient-from-position);--tw-gradient-to:hsla(48,96%,89%,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-amber-400{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgba(251,191,36,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-amber-500{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgba(245,158,11,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-cyan-100{--tw-gradient-from:#cffafe var(--tw-gradient-from-position);--tw-gradient-to:rgba(207,250,254,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-emerald-100{--tw-gradient-from:#d1fae5 var(--tw-gradient-from-position);--tw-gradient-to:rgba(209,250,229,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-emerald-700{--tw-gradient-from:#047857 var(--tw-gradient-from-position);--tw-gradient-to:rgba(4,120,87,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-sky-100{--tw-gradient-from:#e0f2fe var(--tw-gradient-from-position);--tw-gradient-to:rgba(224,242,254,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-sky-500{--tw-gradient-from:#0ea5e9 var(--tw-gradient-from-position);--tw-gradient-to:rgba(14,165,233,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-sky-600{--tw-gradient-from:#0284c7 var(--tw-gradient-from-position);--tw-gradient-to:rgba(2,132,199,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-slate-200{--tw-gradient-from:#e2e8f0 var(--tw-gradient-from-position);--tw-gradient-to:rgba(226,232,240,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-slate-950{--tw-gradient-from:#020617 var(--tw-gradient-from-position);--tw-gradient-to:rgba(2,6,23,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.via-amber-50{--tw-gradient-to:rgba(255,251,235,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#fffbeb var(--tw-gradient-via-position),var(--tw-gradient-to)}.via-blue-50{--tw-gradient-to:rgba(239,246,255,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#eff6ff var(--tw-gradient-via-position),var(--tw-gradient-to)}.via-cyan-50{--tw-gradient-to:rgba(236,254,255,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#ecfeff var(--tw-gradient-via-position),var(--tw-gradient-to)}.via-emerald-50{--tw-gradient-to:rgba(236,253,245,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#ecfdf5 var(--tw-gradient-via-position),var(--tw-gradient-to)}.via-indigo-950{--tw-gradient-to:rgba(30,27,75,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#1e1b4b var(--tw-gradient-via-position),var(--tw-gradient-to)}.via-purple-50{--tw-gradient-to:rgba(250,245,255,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#faf5ff var(--tw-gradient-via-position),var(--tw-gradient-to)}.via-rose-50{--tw-gradient-to:rgba(255,241,242,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#fff1f2 var(--tw-gradient-via-position),var(--tw-gradient-to)}.via-sky-50{--tw-gradient-to:rgba(240,249,255,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#f0f9ff var(--tw-gradient-via-position),var(--tw-gradient-to)}.via-teal-50{--tw-gradient-to:rgba(240,253,250,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#f0fdfa var(--tw-gradient-via-position),var(--tw-gradient-to)}.to-amber-100{--tw-gradient-to:#fef3c7 var(--tw-gradient-to-position)}.to-blue-200{--tw-gradient-to:#bfdbfe var(--tw-gradient-to-position)}.to-blue-700{--tw-gradient-to:#1d4ed8 var(--tw-gradient-to-position)}.to-cyan-400{--tw-gradient-to:#22d3ee var(--tw-gradient-to-position)}.to-cyan-500{--tw-gradient-to:#06b6d4 var(--tw-gradient-to-position)}.to-emerald-100{--tw-gradient-to:#d1fae5 var(--tw-gradient-to-position)}.to-indigo-100{--tw-gradient-to:#e0e7ff var(--tw-gradient-to-position)}.to-indigo-700{--tw-gradient-to:#4338ca var(--tw-gradient-to-position)}.to-orange-100{--tw-gradient-to:#ffedd5 var(--tw-gradient-to-position)}.to-orange-200{--tw-gradient-to:#fed7aa var(--tw-gradient-to-position)}.to-orange-400{--tw-gradient-to:#fb923c var(--tw-gradient-to-position)}.to-orange-500{--tw-gradient-to:#f97316 var(--tw-gradient-to-position)}.to-orange-600{--tw-gradient-to:#ea580c var(--tw-gradient-to-position)}.to-sky-100{--tw-gradient-to:#e0f2fe var(--tw-gradient-to-position)}.to-sky-200{--tw-gradient-to:#bae6fd var(--tw-gradient-to-position)}.to-sky-950{--tw-gradient-to:#082f49 var(--tw-gradient-to-position)}.to-teal-100{--tw-gradient-to:#ccfbf1 var(--tw-gradient-to-position)}.to-teal-200{--tw-gradient-to:#99f6e4 var(--tw-gradient-to-position)}.to-teal-600{--tw-gradient-to:#0d9488 var(--tw-gradient-to-position)}.bg-cover{background-size:cover}.bg-center{background-position:50%}.bg-no-repeat{background-repeat:no-repeat}.object-contain{-o-object-fit:contain;object-fit:contain}.object-cover{-o-object-fit:cover;object-fit:cover}.p-0{padding:0}.p-0\.5{padding:.125rem}.p-1{padding:.25rem}.p-1\.5{padding:.375rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0{padding-top:0;padding-bottom:0}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pb-1{padding-bottom:.25rem}.pb-1\.5{padding-bottom:.375rem}.pb-2{padding-bottom:.5rem}.pb-2\.5{padding-bottom:.625rem}.pb-24{padding-bottom:6rem}.pb-3{padding-bottom:.75rem}.pb-4{padding-bottom:1rem}.pl-1{padding-left:.25rem}.pl-3{padding-left:.75rem}.pr-1{padding-right:.25rem}.pr-10{padding-right:2.5rem}.pr-2{padding-right:.5rem}.pr-5{padding-right:1.25rem}.pt-0{padding-top:0}.pt-0\.5{padding-top:.125rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pt-3{padding-top:.75rem}.text-left{text-align:left}.text-center{text-align:center}.align-top{vertical-align:top}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-6xl{font-size:3.75rem;line-height:1}.text-\[10\.5px\]{font-size:10.5px}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[8px\]{font-size:8px}.text-\[9\.5px\]{font-size:9.5px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-\[0\.22em\]{letter-spacing:.22em}.tracking-tight{letter-spacing:-.025em}.tracking-wider{letter-spacing:.05em}.tracking-widest{letter-spacing:.1em}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138/var(--tw-text-opacity,1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3/var(--tw-text-opacity,1))}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235/var(--tw-text-opacity,1))}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216/var(--tw-text-opacity,1))}.text-blue-800{--tw-text-opacity:1;color:rgb(30 64 175/var(--tw-text-opacity,1))}.text-blue-900{--tw-text-opacity:1;color:rgb(30 58 138/var(--tw-text-opacity,1))}.text-blue-950{--tw-text-opacity:1;color:rgb(23 37 84/var(--tw-text-opacity,1))}.text-cyan-200{--tw-text-opacity:1;color:rgb(165 243 252/var(--tw-text-opacity,1))}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249/var(--tw-text-opacity,1))}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238/var(--tw-text-opacity,1))}.text-cyan-600{--tw-text-opacity:1;color:rgb(8 145 178/var(--tw-text-opacity,1))}.text-cyan-700{--tw-text-opacity:1;color:rgb(14 116 144/var(--tw-text-opacity,1))}.text-cyan-800{--tw-text-opacity:1;color:rgb(21 94 117/var(--tw-text-opacity,1))}.text-cyan-900{--tw-text-opacity:1;color:rgb(22 78 99/var(--tw-text-opacity,1))}.text-cyan-950{--tw-text-opacity:1;color:rgb(8 51 68/var(--tw-text-opacity,1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208/var(--tw-text-opacity,1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59/var(--tw-text-opacity,1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34/var(--tw-text-opacity,1))}.text-indigo-200{--tw-text-opacity:1;color:rgb(199 210 254/var(--tw-text-opacity,1))}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252/var(--tw-text-opacity,1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229/var(--tw-text-opacity,1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202/var(--tw-text-opacity,1))}.text-indigo-800{--tw-text-opacity:1;color:rgb(55 48 163/var(--tw-text-opacity,1))}.text-indigo-900{--tw-text-opacity:1;color:rgb(49 46 129/var(--tw-text-opacity,1))}.text-indigo-950{--tw-text-opacity:1;color:rgb(30 27 75/var(--tw-text-opacity,1))}.text-lime-700{--tw-text-opacity:1;color:rgb(77 124 15/var(--tw-text-opacity,1))}.text-lime-950{--tw-text-opacity:1;color:rgb(26 46 5/var(--tw-text-opacity,1))}.text-orange-600{--tw-text-opacity:1;color:rgb(234 88 12/var(--tw-text-opacity,1))}.text-orange-900{--tw-text-opacity:1;color:rgb(124 45 18/var(--tw-text-opacity,1))}.text-orange-950{--tw-text-opacity:1;color:rgb(67 20 7/var(--tw-text-opacity,1))}.text-pink-300{--tw-text-opacity:1;color:rgb(249 168 212/var(--tw-text-opacity,1))}.text-pink-600{--tw-text-opacity:1;color:rgb(219 39 119/var(--tw-text-opacity,1))}.text-pink-700{--tw-text-opacity:1;color:rgb(190 24 93/var(--tw-text-opacity,1))}.text-pink-800{--tw-text-opacity:1;color:rgb(157 23 77/var(--tw-text-opacity,1))}.text-pink-900{--tw-text-opacity:1;color:rgb(131 24 67/var(--tw-text-opacity,1))}.text-pink-950{--tw-text-opacity:1;color:rgb(80 7 36/var(--tw-text-opacity,1))}.text-purple-200{--tw-text-opacity:1;color:rgb(233 213 255/var(--tw-text-opacity,1))}.text-purple-300{--tw-text-opacity:1;color:rgb(216 180 254/var(--tw-text-opacity,1))}.text-purple-400{--tw-text-opacity:1;color:rgb(192 132 252/var(--tw-text-opacity,1))}.text-purple-600{--tw-text-opacity:1;color:rgb(147 51 234/var(--tw-text-opacity,1))}.text-purple-700{--tw-text-opacity:1;color:rgb(126 34 206/var(--tw-text-opacity,1))}.text-purple-800{--tw-text-opacity:1;color:rgb(107 33 168/var(--tw-text-opacity,1))}.text-purple-900{--tw-text-opacity:1;color:rgb(88 28 135/var(--tw-text-opacity,1))}.text-purple-950{--tw-text-opacity:1;color:rgb(59 7 100/var(--tw-text-opacity,1))}.text-rose-200{--tw-text-opacity:1;color:rgb(254 205 211/var(--tw-text-opacity,1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175/var(--tw-text-opacity,1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57/var(--tw-text-opacity,1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55/var(--tw-text-opacity,1))}.text-rose-950{--tw-text-opacity:1;color:rgb(76 5 25/var(--tw-text-opacity,1))}.text-sky-100{--tw-text-opacity:1;color:rgb(224 242 254/var(--tw-text-opacity,1))}.text-sky-200{--tw-text-opacity:1;color:rgb(186 230 253/var(--tw-text-opacity,1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252/var(--tw-text-opacity,1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248/var(--tw-text-opacity,1))}.text-sky-600{--tw-text-opacity:1;color:rgb(2 132 199/var(--tw-text-opacity,1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161/var(--tw-text-opacity,1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133/var(--tw-text-opacity,1))}.text-sky-900{--tw-text-opacity:1;color:rgb(12 74 110/var(--tw-text-opacity,1))}.text-sky-950{--tw-text-opacity:1;color:rgb(8 47 73/var(--tw-text-opacity,1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.text-teal-200{--tw-text-opacity:1;color:rgb(153 246 228/var(--tw-text-opacity,1))}.text-teal-600{--tw-text-opacity:1;color:rgb(13 148 136/var(--tw-text-opacity,1))}.text-teal-700{--tw-text-opacity:1;color:rgb(15 118 110/var(--tw-text-opacity,1))}.text-teal-800{--tw-text-opacity:1;color:rgb(17 94 89/var(--tw-text-opacity,1))}.text-teal-900{--tw-text-opacity:1;color:rgb(19 78 74/var(--tw-text-opacity,1))}.text-teal-950{--tw-text-opacity:1;color:rgb(4 47 46/var(--tw-text-opacity,1))}.text-violet-950{--tw-text-opacity:1;color:rgb(46 16 101/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.text-white\/95{color:hsla(0,0%,100%,.95)}.text-yellow-600{--tw-text-opacity:1;color:rgb(202 138 4/var(--tw-text-opacity,1))}.text-yellow-950{--tw-text-opacity:1;color:rgb(66 32 6/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.accent-emerald-600{accent-color:#059669}.accent-indigo-600{accent-color:#4f46e5}.accent-sky-600{accent-color:#0284c7}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-2xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-md{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.shadow-sm,.shadow-xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color)}.outline-none{outline:2px solid transparent;outline-offset:2px}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring-2,.ring-4{box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.ring-4{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring-amber-200{--tw-ring-opacity:1;--tw-ring-color:rgb(253 230 138/var(--tw-ring-opacity,1))}.ring-sky-300{--tw-ring-opacity:1;--tw-ring-color:rgb(125 211 252/var(--tw-ring-opacity,1))}.blur{--tw-blur:blur(8px)}.blur,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px)}.backdrop-blur-md,.backdrop-blur-xl{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-xl{--tw-backdrop-blur:blur(24px)}.backdrop-filter{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.hover\:bg-amber-200:hover{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.hover\:bg-amber-300:hover{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.hover\:bg-amber-50:hover{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.hover\:bg-amber-50\/50:hover{background-color:rgba(255,251,235,.5)}.hover\:bg-amber-500:hover{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.hover\:bg-amber-600:hover{--tw-bg-opacity:1;background-color:rgb(217 119 6/var(--tw-bg-opacity,1))}.hover\:bg-blue-50:hover{--tw-bg-opacity:1;background-color:rgb(239 246 255/var(--tw-bg-opacity,1))}.hover\:bg-blue-50\/50:hover{background-color:rgba(239,246,255,.5)}.hover\:bg-blue-800:hover{--tw-bg-opacity:1;background-color:rgb(30 64 175/var(--tw-bg-opacity,1))}.hover\:bg-cyan-200:hover{--tw-bg-opacity:1;background-color:rgb(165 243 252/var(--tw-bg-opacity,1))}.hover\:bg-cyan-400:hover{--tw-bg-opacity:1;background-color:rgb(34 211 238/var(--tw-bg-opacity,1))}.hover\:bg-cyan-50\/50:hover{background-color:rgba(236,254,255,.5)}.hover\:bg-cyan-700:hover{--tw-bg-opacity:1;background-color:rgb(14 116 144/var(--tw-bg-opacity,1))}.hover\:bg-emerald-200:hover{--tw-bg-opacity:1;background-color:rgb(167 243 208/var(--tw-bg-opacity,1))}.hover\:bg-emerald-400:hover{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.hover\:bg-emerald-600:hover{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.hover\:bg-emerald-800:hover{--tw-bg-opacity:1;background-color:rgb(6 95 70/var(--tw-bg-opacity,1))}.hover\:bg-indigo-100:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.hover\:bg-indigo-400:hover{--tw-bg-opacity:1;background-color:rgb(129 140 248/var(--tw-bg-opacity,1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202/var(--tw-bg-opacity,1))}.hover\:bg-pink-700:hover{--tw-bg-opacity:1;background-color:rgb(190 24 93/var(--tw-bg-opacity,1))}.hover\:bg-purple-200:hover{--tw-bg-opacity:1;background-color:rgb(233 213 255/var(--tw-bg-opacity,1))}.hover\:bg-purple-400:hover{--tw-bg-opacity:1;background-color:rgb(192 132 252/var(--tw-bg-opacity,1))}.hover\:bg-purple-50\/40:hover{background-color:rgba(250,245,255,.4)}.hover\:bg-purple-700:hover{--tw-bg-opacity:1;background-color:rgb(126 34 206/var(--tw-bg-opacity,1))}.hover\:bg-purple-800:hover{--tw-bg-opacity:1;background-color:rgb(107 33 168/var(--tw-bg-opacity,1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.hover\:bg-rose-200:hover{--tw-bg-opacity:1;background-color:rgb(254 205 211/var(--tw-bg-opacity,1))}.hover\:bg-rose-400:hover{--tw-bg-opacity:1;background-color:rgb(251 113 133/var(--tw-bg-opacity,1))}.hover\:bg-rose-500:hover{--tw-bg-opacity:1;background-color:rgb(244 63 94/var(--tw-bg-opacity,1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60/var(--tw-bg-opacity,1))}.hover\:bg-sky-100:hover{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.hover\:bg-sky-200:hover{--tw-bg-opacity:1;background-color:rgb(186 230 253/var(--tw-bg-opacity,1))}.hover\:bg-sky-400:hover{--tw-bg-opacity:1;background-color:rgb(56 189 248/var(--tw-bg-opacity,1))}.hover\:bg-sky-50:hover{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.hover\:bg-sky-50\/50:hover{background-color:rgba(240,249,255,.5)}.hover\:bg-sky-50\/70:hover{background-color:rgba(240,249,255,.7)}.hover\:bg-sky-700:hover{--tw-bg-opacity:1;background-color:rgb(3 105 161/var(--tw-bg-opacity,1))}.hover\:bg-sky-800:hover{--tw-bg-opacity:1;background-color:rgb(7 89 133/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:bg-slate-300:hover{--tw-bg-opacity:1;background-color:rgb(203 213 225/var(--tw-bg-opacity,1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.hover\:bg-slate-900:hover{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.hover\:bg-teal-200:hover{--tw-bg-opacity:1;background-color:rgb(153 246 228/var(--tw-bg-opacity,1))}.hover\:bg-teal-50\/40:hover{background-color:rgba(240,253,250,.4)}.hover\:bg-teal-700:hover{--tw-bg-opacity:1;background-color:rgb(15 118 110/var(--tw-bg-opacity,1))}.hover\:bg-white:hover{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.hover\:bg-white\/15:hover{background-color:hsla(0,0%,100%,.15)}.hover\:bg-white\/20:hover{background-color:hsla(0,0%,100%,.2)}.hover\:bg-white\/25:hover{background-color:hsla(0,0%,100%,.25)}.hover\:bg-white\/30:hover{background-color:hsla(0,0%,100%,.3)}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.hover\:text-sky-700:hover{--tw-text-opacity:1;color:rgb(3 105 161/var(--tw-text-opacity,1))}.hover\:text-slate-700:hover{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.focus\:border-amber-400:focus{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.group:hover .group-hover\:bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.group:hover .group-hover\:bg-cyan-600{--tw-bg-opacity:1;background-color:rgb(8 145 178/var(--tw-bg-opacity,1))}.group:hover .group-hover\:bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.group:hover .group-hover\:bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199/var(--tw-bg-opacity,1))}.group:hover .group-hover\:text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.group:hover .group-hover\:text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}@media (min-width:640px){.sm\:col-span-1{grid-column:span 1/span 1}.sm\:col-span-2{grid-column:span 2/span 2}.sm\:col-span-3{grid-column:span 3/span 3}.sm\:col-span-6{grid-column:span 6/span 6}.sm\:h-12{height:3rem}.sm\:h-14{height:3.5rem}.sm\:h-28{height:7rem}.sm\:h-32{height:8rem}.sm\:w-12{width:3rem}.sm\:w-14{width:3.5rem}.sm\:w-28{width:7rem}.sm\:w-32{width:8rem}.sm\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:gap-5{gap:1.25rem}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-3{padding-top:.75rem;padding-bottom:.75rem}.sm\:py-8{padding-top:2rem;padding-bottom:2rem}.sm\:pt-5{padding-top:1.25rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-\[10px\]{font-size:10px}.sm\:text-\[11px\]{font-size:11px}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}.sm\:text-xs{font-size:.75rem;line-height:1rem}}@media (min-width:1024px){.lg\:col-span-2{grid-column:span 2/span 2}.lg\:col-span-3{grid-column:span 3/span 3}.lg\:col-span-4{grid-column:span 4/span 4}.lg\:col-span-9{grid-column:span 9/span 9}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lg\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.app-modal,#adm-modal-modul{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}@media (max-width:640px){[data-elr-io=bar]{flex-wrap:nowrap!important;overflow-x:auto}[data-elr-io=bar] button{white-space:nowrap}}</style>
+</head>
+<body class="min-h-screen w-full bg-gradient-to-br from-slate-200 via-sky-50 to-indigo-100 text-slate-800 antialiased" style="overflow-y:auto;-webkit-overflow-scrolling:touch;">
+
+  <!-- METADATA SERVER TERSEMBUNYI (0% TAG GAS DI DALAM SCRIPT) -->
+  <input type="hidden" id="meta-adm-sch" value="<?= sch ?>">
+  <input type="hidden" id="meta-adm-nama" value="<?= profilSekolah.namaSekolah ?>">
+  <input type="hidden" id="meta-adm-npsn" value="<?= profilSekolah.npsn ?>">
+  <input type="hidden" id="meta-adm-kota" value="<?= profilSekolah.kota ?>">
+  <input type="hidden" id="meta-adm-ta" value="<?= profilSekolah.tahunAjaranAktif ?>">
+  <input type="hidden" id="meta-adm-kamad" value="<?= profilSekolah.namaKamad ?>">
+  <input type="hidden" id="meta-adm-nip-kamad" value="<?= profilSekolah.nipKamad ?>">
+  <input type="hidden" id="meta-adm-ktu" value="<?= profilSekolah.namaKtu ?>">
+  <input type="hidden" id="meta-adm-nip-ktu" value="<?= profilSekolah.nipKtu ?>">
+  <input type="hidden" id="meta-adm-lat" value="<?= profilSekolah.latitude ?>">
+  <input type="hidden" id="meta-adm-lng" value="<?= profilSekolah.longitude ?>">
+  <input type="hidden" id="meta-adm-rad" value="<?= profilSekolah.radius ?>">
+  <input type="hidden" id="meta-adm-app-url" value="<?= appUrl || '' ?>">
+  <input type="hidden" id="b64-adm-siswa" value="<?= initialAdminSiswaB64 || '' ?>">
+  <input type="hidden" id="b64-adm-cfg" value="<?= initialAdminCfgB64 || '' ?>">
+
+  <!-- ========================================================================
+       1. GERBANG LOGIN ADMIN SEKOLAH (MANUAL + CAPTCHA + IP + SIMBOL MATA)
+       ======================================================================== -->
+  <div id="adm-login-screen" class="min-h-screen flex items-center justify-center p-3 sm:p-6">
+    <div class="ios-glass rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-4 shadow-2xl border border-white text-xs">
+      <div class="text-center space-y-1.5 border-b pb-4">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-sky-600 to-indigo-700 text-white flex items-center justify-center text-2xl shadow-lg">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <span class="px-2.5 py-0.5 bg-sky-100 text-sky-900 rounded-full text-[10px] font-black uppercase">EL-RAAINY APPS &bull; ADMIN PANEL</span>
+        <h1 class="text-lg sm:text-xl font-black text-slate-900"><?= profilSekolah.namaSekolah ?></h1>
+        <p class="text-[11px] text-slate-500 font-semibold">Login Administrator Satuan Pendidikan &bull; T.A. <?= profilSekolah.tahunAjaranAktif ?></p>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Username Admin Sekolah:</label>
+          <input type="text" id="adm-in-user" placeholder="Ketik username admin..." class="w-full p-2.5 border rounded-xl bg-white font-semibold">
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Kata Sandi (Password):</label>
+          <div class="relative">
+            <input type="password" id="adm-in-pass" placeholder="••••••••" class="w-full p-2.5 pr-10 border rounded-xl bg-white font-semibold">
+            <button type="button" onclick="adm_toggleLihatSandi('adm-in-pass', 'eye-adm-pass')" aria-label="Lihat Sandi" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-500 hover:text-sky-700 cursor-pointer">
+              <i id="eye-adm-pass" class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+        <div class="p-2.5 rounded-2xl bg-slate-50 border space-y-1.5">
+          <div class="flex justify-between items-center">
+            <span>Captcha: <b id="adm-cap-kode" class="px-2.5 py-0.5 bg-slate-900 text-amber-300 rounded font-mono tracking-widest">AD26</b></span>
+            <span class="text-[10px] font-mono text-emerald-700 font-bold"><i class="fa-solid fa-shield-halved mr-0.5"></i>IP Terdeteksi</span>
+            <button type="button" onclick="adm_genCap()" class="text-[11px] text-sky-700 font-bold underline">Ganti</button>
+          </div>
+          <input type="text" id="adm-cap-in" placeholder="Ketik kode captcha..." class="w-full p-2 rounded-lg bg-white border font-mono uppercase">
+        </div>
+        <div id="adm-login-alert" class="hidden p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-rose-800 font-bold"></div>
+        <button type="button" id="adm-btn-login" onclick="adm_prosesLogin()" class="w-full py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-black rounded-xl shadow-lg cursor-pointer">Masuk Dashboard Admin Sekolah &rarr;</button>
+        <button type="button" onclick="elrMulaiPratinjau(ADM_SCH_ID, 'Admin Sekolah', function() { adm_masukDashboardLangsung('Admin ' + ADM_PROFIL.namaSekolah); })" class="w-full py-2 bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 font-black rounded-xl cursor-pointer"><i class="fa-solid fa-bolt mr-1 text-amber-600"></i>Akses Cepat Pratinjau Admin Sekolah</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       2. DASHBOARD UTAMA ADMIN SEKOLAH (10 MODUL TERPADU + EDIT/HAPUS KKTP)
+       ======================================================================== -->
+  <div id="adm-dashboard-main" class="hidden w-full p-3 sm:p-6 pb-24">
+    <div class="max-w-7xl mx-auto space-y-5">
+      <!-- HEADER -->
+      <header class="ios-glass p-4 sm:p-5 rounded-3xl flex flex-wrap justify-between items-center shadow-sm gap-3">
+        <div class="flex items-center space-x-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-600 to-indigo-700 text-white flex items-center justify-center text-xl font-black shadow">
+            <i class="fa-solid fa-school-circle-check"></i>
+          </div>
+          <div>
+            <span class="px-2.5 py-0.5 bg-sky-100 text-sky-900 rounded-full text-[10px] font-black uppercase">ADMIN SEKOLAH TERPADU &bull; 10 MODUL</span>
+            <h1 class="text-base sm:text-xl font-black text-slate-900"><?= profilSekolah.namaSekolah ?> &bull; <span id="adm-lbl-aktor">Administrator</span></h1>
+            <p class="text-xs text-slate-600 font-semibold">NPSN <?= profilSekolah.npsn ?> &bull; <?= profilSekolah.kota ?> &bull; T.A. <?= profilSekolah.tahunAjaranAktif ?></p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="<?= appUrl ? appUrl + '?page=sekolah' : '?page=sekolah' ?>" target="_blank" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Buka Portal Sekolah</a>
+          <button type="button" onclick="adm_refreshSemuaData()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold"><i class="fa-solid fa-rotate mr-1"></i>Sinkron Data</button>
+          <button type="button" onclick="adm_keluarAdmin()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"><i class="fa-solid fa-right-from-bracket mr-1"></i>Keluar</button>
+        </div>
+      </header>
+
+      <!-- RINGKASAN STATISTIK CEPAT -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+        <div class="ios-card p-3.5 rounded-2xl border-sky-200"><span class="text-[10px] font-bold text-slate-500 block">Siswa Aktif</span><b id="adm-stat-siswa" class="text-xl font-black text-sky-900">0</b></div>
+        <div class="ios-card p-3.5 rounded-2xl border-indigo-200"><span class="text-[10px] font-bold text-slate-500 block">Total Rombel / Kelas</span><b id="adm-stat-kelas" class="text-xl font-black text-indigo-900">0</b></div>
+        <div class="ios-card p-3.5 rounded-2xl border-emerald-200"><span class="text-[10px] font-bold text-slate-500 block">Pendidik &amp; Pengguna</span><b id="adm-stat-guru" class="text-xl font-black text-emerald-900">0</b></div>
+        <div class="ios-card p-3.5 rounded-2xl border-amber-200"><span class="text-[10px] font-bold text-slate-500 block">Mata Pelajaran</span><b id="adm-stat-mapel" class="text-xl font-black text-amber-900">0</b></div>
+        <div class="ios-card p-3.5 rounded-2xl border-purple-200 col-span-2 sm:col-span-1"><span class="text-[10px] font-bold text-slate-500 block">Aturan KKTP Aktif</span><b id="adm-stat-kktp" class="text-xl font-black text-purple-900">0</b></div>
+      </div>
+
+      <!-- 10 KARTU MODUL ADMIN SEKOLAH -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <!-- MODUL 1 -->
+        <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-sky-300">
+          <div>
+            <i class="fa-solid fa-building-columns text-2xl text-sky-600 mb-2 block"></i>
+            <h3 class="font-black text-sm text-slate-900">1. Identitas Sekolah &amp; Pimpinan</h3>
+            <p class="text-[11px] text-slate-500 mt-1">Nama sekolah, NPSN, Kepala Madrasah/Sekolah, Kepala TU, foto &amp; tahun ajaran.</p>
+          </div>
+          <button type="button" onclick="adm_bukaModul('PROFIL')" class="mt-3 w-full py-2 bg-sky-600 text-white rounded-xl font-black text-xs shadow">Kelola Profil &gt;</button>
+        </div>
+
+        <!-- MODUL 2 -->
+        <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-indigo-300">
+          <div>
+            <i class="fa-solid fa-users text-2xl text-indigo-600 mb-2 block"></i>
+            <h3 class="font-black text-sm text-slate-900">2. Master Siswa (5 Tab Status)</h3>
+            <p class="text-[11px] text-slate-500 mt-1">Siswa Aktif, Mutasi Masuk/Keluar, Lulus, Tidak Naik, Naik Kelas &amp; Impor Massal.</p>
+          </div>
+          <button type="button" onclick="adm_bukaModul('SISWA')" class="mt-3 w-full py-2 bg-indigo-600 text-white rounded-xl font-black text-xs shadow">Kelola Siswa &gt;</button>
+        </div>
+
+        <!-- MODUL 3 -->
+        <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-emerald-300">
+          <div>
+            <i class="fa-solid fa-user-gear text-2xl text-emerald-600 mb-2 block"></i>
+            <h3 class="font-black text-sm text-slate-900">3. Manajemen Akun &amp; Peran</h3>
+            <p class="text-[11px] text-slate-500 mt-1">Terbitkan akun Guru Mapel, Walas, Piket, BK, Wakil, Ortu, reset sandi &amp; impor.</p>
+          </div>
+          <button type="button" onclick="adm_bukaModul('PENGGUNA')" class="mt-3 w-full py-2 bg-emerald-600 text-white rounded-xl font-black text-xs shadow">Kelola Akun &gt;</button>
+        </div>
+
+        <!-- MODUL 4 -->
+        <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-amber-300">
+          <div>
+            <i class="fa-solid fa-book text-2xl text-amber-600 mb-2 block"></i>
+            <h3 class="font-black text-sm text-slate-900">4. Master Mapel &amp; Distribusi</h3>
+            <p class="text-[11px] text-slate-500 mt-1">Daftar mata pelajaran resmi sekolah &amp; distribusi guru pengampu per kelas.</p>
+          </div>
+          <button type="button" onclick="adm_bukaModul('MAPEL')" class="mt-3 w-full py-2 bg-amber-500 text-slate-950 rounded-xl font-black text-xs shadow">Kelola Mapel &gt;</button>
+        </div>
+
+        <!-- MODUL 5 -->
+        <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-cyan-300">
+          <div>
+            <i class="fa-solid fa-calendar-week text-2xl text-cyan-700 mb-2 block"></i>
+            <h3 class="font-black text-sm text-slate-900">5. Jadwal KBM &amp; Jadwal Piket</h3>
+            <p class="text-[11px] text-slate-500 mt-1">Jadwal pelajaran mingguan kelas, petugas piket harian &amp; impor jadwal.</p>
+          </div>
+          <button type="button" onclick="adm_bukaModul('JADWAL')" class="mt-3 w-full py-2 bg-cyan-600 text-white rounded-xl font-black text-xs shadow">Kelola Jadwal &gt;</button>
+        </div>
+
+        <!-- MODUL 6 (DENGAN TOMBOL EDIT & HAPUS KKTP LENGKAP) -->
+        <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-purple-400 bg-purple-50/40">
+          <div>
+            <i class="fa-solid fa-sliders text-2xl text-purple-700 mb-2 block"></i>
+            <h3 class="font-black text-sm text-purple-950">6. Kurikulum &amp; Batas Minimal KKTP</h3>
+            <p class="text-[11px] text-slate-600 mt-1">Tambah, <b>Edit</b>, dan <b>Hapus</b> batas minimal KKTP &amp; nilai maksimal rapor per mapel/tingkat.</p>
+          </div>
+          <button type="button" onclick="adm_bukaModul('KKTP')" class="mt-3 w-full py-2 bg-purple-700 text-white rounded-xl font-black text-xs shadow">Atur KKTP (Edit/Hapus) &gt;</button>
+        </div>
+
+        <!-- MODUL 7 -->
+        <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-teal-300">
+          <div>
+            <i class="fa-solid fa-scale-balanced text-2xl text-teal-700 mb-2 block"></i>
+            <h3 class="font-black text-sm text-slate-900">7. Aturan Nilai Raker (+/-)</h3>
+            <p class="text-[11px] text-slate-500 mt-1">Komponen penambah (sertifikat prestasi) &amp; pengurang (poin/keterlambatan).</p>
+          </div>
+          <button type="button" onclick="adm_bukaModul('RAKER')" class="mt-3 w-full py-2 bg-teal-600 text-white rounded-xl font-black text-xs shadow">Aturan Raker &gt;</button>
+        </div>
+
+        <!-- MODUL 8 -->
+        <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-rose-300">
+          <div>
+            <i class="fa-solid fa-file-lines text-2xl text-rose-600 mb-2 block"></i>
+            <h3 class="font-black text-sm text-slate-900">8. Template Rapor, SP &amp; Alpa</h3>
+            <p class="text-[11px] text-slate-500 mt-1">Template buku rapor, surat panggilan Alpa 3/5/7/10, poin &amp; klausul perjanjian.</p>
+          </div>
+          <button type="button" onclick="adm_bukaModul('TEMPLATE')" class="mt-3 w-full py-2 bg-rose-600 text-white rounded-xl font-black text-xs shadow">Kelola Template &gt;</button>
+        </div>
+
+        <!-- MODUL 9 -->
+        <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-lime-300">
+          <div>
+            <i class="fa-solid fa-location-dot text-2xl text-lime-700 mb-2 block"></i>
+            <h3 class="font-black text-sm text-slate-900">9. Geofencing &amp; Kalender</h3>
+            <p class="text-[11px] text-slate-500 mt-1">Koordinat GPS radius presensi kelas &amp; agenda kalender akademik tahunan.</p>
+          </div>
+          <button type="button" onclick="adm_bukaModul('GEOFENCE')" class="mt-3 w-full py-2 bg-lime-700 text-white rounded-xl font-black text-xs shadow">Atur GPS &amp; Kaldik &gt;</button>
+        </div>
+
+        <!-- MODUL 10 -->
+        <div class="ios-card p-4 rounded-3xl flex flex-col justify-between border-slate-400">
+          <div>
+            <i class="fa-solid fa-toggle-on text-2xl text-slate-700 mb-2 block"></i>
+            <h3 class="font-black text-sm text-slate-900">10. Saklar Fitur Peran &amp; Tatib</h3>
+            <p class="text-[11px] text-slate-500 mt-1">Kontrol hak fitur per peran, tata tertib sekolah &amp; impor/ekspor dokumen admin.</p>
+          </div>
+          <button type="button" onclick="adm_bukaModul('FITUR')" class="mt-3 w-full py-2 bg-slate-800 text-white rounded-xl font-black text-xs shadow">Pengaturan Sistem &gt;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       3. MODAL UTAMA ADMIN SEKOLAH (SCROLLABLE + EKSPOR WORD / EXCEL / PDF)
+       ======================================================================== -->
+  <div id="adm-modal-modul" class="fixed inset-0 z-50 bg-slate-950/80 hidden overflow-y-auto p-3 sm:p-6" style="-webkit-overflow-scrolling:touch;">
+    <div class="bg-white rounded-3xl p-4 sm:p-6 max-w-6xl w-full mx-auto text-xs text-slate-800 space-y-3 shadow-2xl">
+      <div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2 shrink-0">
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="adm_tutupModal()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-[11px]">Kembali</button>
+          <h3 id="adm-modal-judul" class="font-black text-sm text-sky-950">Modul Admin Sekolah</h3>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="adm_eksporArea('WORD')" class="px-2.5 py-1 bg-blue-700 text-white rounded-xl font-black text-[10px]"><i class="fa-solid fa-file-word mr-1"></i>Ekspor Word</button>
+          <button type="button" onclick="adm_eksporArea('EXCEL')" class="px-2.5 py-1 bg-emerald-700 text-white rounded-xl font-black text-[10px]"><i class="fa-solid fa-file-excel mr-1"></i>Ekspor Excel</button>
+          <button type="button" onclick="adm_eksporArea('PDF')" class="px-2.5 py-1 bg-rose-600 text-white rounded-xl font-black text-[10px]"><i class="fa-solid fa-file-pdf mr-1"></i>Ekspor PDF</button>
+          <button type="button" onclick="adm_tutupModal()" class="text-2xl font-bold px-1">&times;</button>
+        </div>
+      </div>
+      <div id="adm-modal-konten" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       4. CONTROLLER JAVASCRIPT ADMIN SEKOLAH (0% TAG GAS DI DALAM SCRIPT)
+       ======================================================================== -->
+  <script>
+    var ADM_SCH_ID = (document.getElementById('meta-adm-sch') && document.getElementById('meta-adm-sch').value) || 'SCH-10304050';
+    var ADM_PROFIL = {
+      namaSekolah: (document.getElementById('meta-adm-nama') && document.getElementById('meta-adm-nama').value) || 'MAN 2 Padang',
+      npsn: (document.getElementById('meta-adm-npsn') && document.getElementById('meta-adm-npsn').value) || '10304050',
+      kota: (document.getElementById('meta-adm-kota') && document.getElementById('meta-adm-kota').value) || 'Kota Padang',
+      tahunAjaranAktif: (document.getElementById('meta-adm-ta') && document.getElementById('meta-adm-ta').value) || '2026-2027',
+      namaKamad: (document.getElementById('meta-adm-kamad') && document.getElementById('meta-adm-kamad').value) || 'Dr. H. Syafrizal Anwar, M.Pd.',
+      nipKamad: (document.getElementById('meta-adm-nip-kamad') && document.getElementById('meta-adm-nip-kamad').value) || '19750415 199803 1 054',
+      namaKtu: (document.getElementById('meta-adm-ktu') && document.getElementById('meta-adm-ktu').value) || 'Hj. Rosmaniar, S.Pd.',
+      nipKtu: (document.getElementById('meta-adm-nip-ktu') && document.getElementById('meta-adm-nip-ktu').value) || '19750316 198802 2 002',
+      latitude: (document.getElementById('meta-adm-lat') && document.getElementById('meta-adm-lat').value) || '-0.9246',
+      longitude: (document.getElementById('meta-adm-lng') && document.getElementById('meta-adm-lng').value) || '100.3628',
+      radius: (document.getElementById('meta-adm-rad') && document.getElementById('meta-adm-rad').value) || '100'
+    };
+
+    var ADM_DATA_SISWA = { dataByTab: { AKTIF: [], MUTASI_MASUK: [], MUTASI_KELUAR: [], LULUS: [], TIDAK_NAIK: [] }, daftarKelas: [] };
+    var ADM_DATA_CFG = { jadwalList: [], distribusiGuruList: [], piketList: [], kalenderList: [], tplRaporList: [], tplAlpaList: [], tplPoinList: [], tplKlausulList: [], rakerList: [], userList: [], masterMapelList: [], kktpList: [], fiturPeranMap: {}, tatibList: [] };
+    var ADM_CAP = 'AD26';
+    var adm_tabSiswaAktif = 'AKTIF';
+    var adm_modulAktif = '';
+
+    function adm_decodeB64Json_(b64) {
+      if (!b64) return null;
+      try {
+        var bin = atob(b64);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        var str = new TextDecoder('utf-8').decode(bytes);
+        return JSON.parse(str);
+      } catch (e) {
+        try { return JSON.parse(atob(b64)); } catch (e2) { return null; }
+      }
+    }
+
+    (function initAdminPayload() {
+      var sParsed = adm_decodeB64Json_(document.getElementById('b64-adm-siswa') && document.getElementById('b64-adm-siswa').value);
+      var cParsed = adm_decodeB64Json_(document.getElementById('b64-adm-cfg') && document.getElementById('b64-adm-cfg').value);
+      if (sParsed && sParsed.dataByTab) ADM_DATA_SISWA = sParsed;
+      if (cParsed && cParsed.status === 'success') ADM_DATA_CFG = cParsed;
+    })();
+
+    function adm_genCap() {
+      var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', out = '';
+      for (var i = 0; i < 4; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+      ADM_CAP = out;
+      var el = document.getElementById('adm-cap-kode');
+      if (el) el.innerText = out;
+    }
+
+    function adm_toggleLihatSandi(inpId, icoId) {
+      var inp = document.getElementById(inpId), ico = document.getElementById(icoId);
+      if (!inp) return;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        if (ico) { ico.classList.remove('fa-eye'); ico.classList.add('fa-eye-slash'); }
+      } else {
+        inp.type = 'password';
+        if (ico) { ico.classList.remove('fa-eye-slash'); ico.classList.add('fa-eye'); }
+      }
+    }
+
+    function adm_prosesLogin() {
+      var u = (document.getElementById('adm-in-user').value || '').trim();
+      var p = (document.getElementById('adm-in-pass').value || '').trim();
+      var cap = (document.getElementById('adm-cap-in').value || '').trim().toUpperCase();
+      var al = document.getElementById('adm-login-alert');
+      if (!u || !p) { al.innerText = 'Username dan Password wajib diisi!'; al.classList.remove('hidden'); return; }
+      if (!cap || cap !== ADM_CAP) { adm_genCap(); al.innerText = 'Kode Captcha tidak cocok!'; al.classList.remove('hidden'); return; }
+      var btn = document.getElementById('adm-btn-login');
+      btn.innerText = 'Memverifikasi...';
+      elrRun().withSuccessHandler(function(res) {
+        btn.innerHTML = 'Masuk Dashboard Admin Sekolah &rarr;';
+        if (res && res.status === 'success' && res.redirectPortal === 'admin') {
+          elrSimpanToken(res.userInfo.token);
+          var lanjutMasuk = function() { adm_masukDashboardLangsung(res.userInfo.nama); };
+          if (res.userInfo.wajibGantiKredensial) elrFormGantiSandi({ wajib: true, idSekolah: ADM_SCH_ID, username: res.userInfo.username, lanjut: lanjutMasuk });
+          else lanjutMasuk();
+        } else {
+          adm_genCap();
+          al.innerText = (res && res.message) || 'Kredensial Admin Sekolah tidak valid!';
+          al.classList.remove('hidden');
+        }
+      }).userProsesLogin(ADM_SCH_ID, u, p, 'Admin Sekolah');
+    }
+
+    function adm_masukDashboardLangsung(namaAktor) {
+      sessionStorage.setItem('elraainy_admin_logged', namaAktor || 'Admin Sekolah');
+      document.getElementById('adm-login-screen').classList.add('hidden');
+      document.getElementById('adm-dashboard-main').classList.remove('hidden');
+      if (document.getElementById('adm-lbl-aktor')) document.getElementById('adm-lbl-aktor').innerText = namaAktor || 'Administrator';
+      adm_updateStatistik();
+      adm_refreshSemuaData();
+    }
+
+    function adm_keluarAdmin() {
+      elrKeluarSesi();
+      sessionStorage.removeItem('elraainy_admin_logged');
+      document.getElementById('adm-dashboard-main').classList.add('hidden');
+      document.getElementById('adm-login-screen').classList.remove('hidden');
+      adm_genCap();
+    }
+
+    function adm_updateStatistik() {
+      var aktif = (ADM_DATA_SISWA.dataByTab && ADM_DATA_SISWA.dataByTab.AKTIF) || [];
+      var kls = ADM_DATA_SISWA.daftarKelas || [];
+      var usr = ADM_DATA_CFG.userList || [];
+      var mpl = ADM_DATA_CFG.masterMapelList || [];
+      var kktp = ADM_DATA_CFG.kktpList || [];
+      if (document.getElementById('adm-stat-siswa')) document.getElementById('adm-stat-siswa').innerText = aktif.length;
+      if (document.getElementById('adm-stat-kelas')) document.getElementById('adm-stat-kelas').innerText = kls.length;
+      if (document.getElementById('adm-stat-guru')) document.getElementById('adm-stat-guru').innerText = usr.length;
+      if (document.getElementById('adm-stat-mapel')) document.getElementById('adm-stat-mapel').innerText = mpl.length;
+      if (document.getElementById('adm-stat-kktp')) document.getElementById('adm-stat-kktp').innerText = kktp.length;
+    }
+
+    function adm_refreshSemuaData() {
+      elrRun().withSuccessHandler(function(sRes) {
+        if (sRes && sRes.dataByTab) ADM_DATA_SISWA = sRes;
+        adm_updateStatistik();
+        if (adm_modulAktif) adm_renderModul(adm_modulAktif);
+      }).adminGetSemuaDataSiswaMultiTab(ADM_SCH_ID);
+
+      elrRun().withSuccessHandler(function(cRes) {
+        if (cRes && cRes.status === 'success') ADM_DATA_CFG = cRes;
+        adm_updateStatistik();
+        if (adm_modulAktif) adm_renderModul(adm_modulAktif);
+      }).adminGetMasterKonfigurasiLengkap(ADM_SCH_ID);
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+      adm_genCap();
+      adm_updateStatistik();
+      var savedAdm = sessionStorage.getItem('elraainy_admin_logged');
+      if (savedAdm && elrToken()) adm_masukDashboardLangsung(savedAdm);
+    });
+
+    function adm_bukaModul(mod) {
+      adm_modulAktif = mod;
+      var modal = document.getElementById('adm-modal-modul');
+      modal.classList.remove('hidden');
+      modal.style.display = 'block';
+      var titles = {
+        PROFIL: '1. Identitas Satuan Pendidikan, Pimpinan & Periode Akademik',
+        SISWA: '2. Master Data Siswa (5 Tab Status & Kenaikan Kelas)',
+        PENGGUNA: '3. Manajemen Akun Pendidik, Tendik & Orang Tua',
+        MAPEL: '4. Master Mata Pelajaran & Distribusi Guru Pengampu',
+        JADWAL: '5. Jadwal Mingguan KBM & Jadwal Piket Harian',
+        KKTP: '6. Pengaturan Kurikulum & Batas Minimal KKTP (Tambah, Edit & Hapus)',
+        RAKER: '7. Aturan Nilai Raker (Penambah & Pengurang)',
+        TEMPLATE: '8. Template Resmi Rapor, Panggilan Alpa, Poin & Klausul',
+        GEOFENCE: '9. Konfigurasi Geofencing GPS & Kalender Akademik',
+        FITUR: '10. Pengaturan Saklar Fitur Peran, Tata Tertib & Impor/Ekspor Dokumen'
+      };
+      document.getElementById('adm-modal-judul').innerText = titles[mod] || 'Modul Admin Sekolah';
+      adm_renderModul(mod);
+    }
+
+    function adm_tutupModal() {
+      adm_modulAktif = '';
+      var modal = document.getElementById('adm-modal-modul');
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+    }
+
+    function adm_eksporArea(fmt) {
+      var el = document.getElementById('adm-modal-konten');
+      if (!el) return;
+      var judul = (document.getElementById('adm-modal-judul') && document.getElementById('adm-modal-judul').innerText) || 'Laporan_Admin_Sekolah';
+      if (fmt === 'WORD') {
+        var htmlW = '<html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;font-size:11pt;}table{border-collapse:collapse;width:100%;}th,td{border:1px solid #333;padding:5px;}</style></head><body><h3>' + judul + '</h3>' + el.innerHTML + '</body></html>';
+        var blobW = new Blob(['', htmlW], { type: 'application/msword' });
+        var aW = document.createElement('a');
+        aW.href = URL.createObjectURL(blobW);
+        aW.download = judul.replace(/[^a-zA-Z0-9_-]/g, '_') + '.doc';
+        document.body.appendChild(aW); aW.click(); document.body.removeChild(aW);
+      } else if (fmt === 'EXCEL') {
+        var tbls = el.querySelectorAll('table');
+        var kontenTbl = tbls.length ? Array.prototype.map.call(tbls, function(t) { return t.outerHTML; }).join('<br>') : el.innerHTML;
+        var htmlX = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>table{border-collapse:collapse;}th,td{border:1px solid #333;padding:5px;}</style></head><body><h3>' + judul + '</h3>' + kontenTbl + '</body></html>';
+        var blobX = new Blob(['', htmlX], { type: 'application/vnd.ms-excel' });
+        var aX = document.createElement('a');
+        aX.href = URL.createObjectURL(blobX);
+        aX.download = judul.replace(/[^a-zA-Z0-9_-]/g, '_') + '.xls';
+        document.body.appendChild(aX); aX.click(); document.body.removeChild(aX);
+      } else {
+        var win = window.open('', '_blank');
+        win.document.write('<html><head><title>' + judul + '</title><style>body{font-family:Arial,sans-serif;font-size:10pt;padding:20px;}table{border-collapse:collapse;width:100%;}th,td{border:1px solid #333;padding:5px;}</style></head><body><h3>' + judul + '</h3>' + el.innerHTML + '<script>window.onload=function(){window.print();};<\/script></body></html>');
+        win.document.close();
+      }
+    }
+
+    function adm_renderModul(mod) {
+      var box = document.getElementById('adm-modal-konten');
+      if (!box) return;
+
+      // MODUL 1: PROFIL SEKOLAH, FOTO GEDUNG/PIMPINAN & TAHUN AJARAN
+      if (mod === 'PROFIL') {
+        box.innerHTML =
+          '<div class="p-4 bg-sky-50 border border-sky-200 rounded-2xl space-y-3">' +
+            '<b class="text-sky-950 block">Identitas Satuan Pendidikan, Foto Gedung &amp; Pimpinan:</b>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">' +
+              '<div><label class="text-[10px] font-bold block mb-0.5">Nama Sekolah / Madrasah:</label><input type="text" id="prf-nama" value="' + ADM_PROFIL.namaSekolah + '" class="w-full p-2 border rounded-xl bg-white font-bold"></div>' +
+              '<div><label class="text-[10px] font-bold block mb-0.5">NPSN:</label><input type="text" id="prf-npsn" value="' + ADM_PROFIL.npsn + '" class="w-full p-2 border rounded-xl bg-white font-mono"></div>' +
+              '<div><label class="text-[10px] font-bold block mb-0.5">Kota / Kabupaten:</label><input type="text" id="prf-kota" value="' + ADM_PROFIL.kota + '" class="w-full p-2 border rounded-xl bg-white font-semibold"></div>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' +
+              '<div><label class="text-[10px] font-bold block mb-0.5">Nama Kepala Madrasah / Sekolah:</label><input type="text" id="prf-kamad" value="' + ADM_PROFIL.namaKamad + '" class="w-full p-2 border rounded-xl bg-white font-bold"></div>' +
+              '<div><label class="text-[10px] font-bold block mb-0.5">NIP Kepala Madrasah / Sekolah:</label><input type="text" id="prf-nip-kamad" value="' + ADM_PROFIL.nipKamad + '" class="w-full p-2 border rounded-xl bg-white font-mono"></div>' +
+              '<div><label class="text-[10px] font-bold block mb-0.5">Nama Kepala Tata Usaha (KTU):</label><input type="text" id="prf-ktu" value="' + ADM_PROFIL.namaKtu + '" class="w-full p-2 border rounded-xl bg-white font-bold"></div>' +
+              '<div><label class="text-[10px] font-bold block mb-0.5">NIP Kepala Tata Usaha (KTU):</label><input type="text" id="prf-nip-ktu" value="' + ADM_PROFIL.nipKtu + '" class="w-full p-2 border rounded-xl bg-white font-mono"></div>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">' +
+              '<div><label class="text-[10px] font-bold block mb-0.5">Link GDrive Foto Gedung Sekolah:</label><input type="text" id="prf-foto-gedung" placeholder="https://drive.google.com/..." class="w-full p-2 border rounded-xl bg-white font-mono text-[10px]"></div>' +
+              '<div><label class="text-[10px] font-bold block mb-0.5">Link GDrive Foto Kepala Madrasah/Sekolah:</label><input type="text" id="prf-foto-kamad" placeholder="https://drive.google.com/..." class="w-full p-2 border rounded-xl bg-white font-mono text-[10px]"></div>' +
+              '<div><label class="text-[10px] font-bold block mb-0.5">Link GDrive Foto Kepala TU:</label><input type="text" id="prf-foto-ktu" placeholder="https://drive.google.com/..." class="w-full p-2 border rounded-xl bg-white font-mono text-[10px]"></div>' +
+            '</div>' +
+            '<button type="button" onclick="adm_simpanProfil()" class="w-full py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-black rounded-xl shadow">Simpan Identitas Sekolah, Foto &amp; Pimpinan &rarr;</button>' +
+          '</div>' +
+          '<div class="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex flex-wrap items-end gap-2">' +
+            '<div class="flex-1 min-w-[200px]"><label class="text-[10px] font-bold block mb-0.5">Tahun Ajaran Aktif:</label><input type="text" id="prf-ta" value="' + ADM_PROFIL.tahunAjaranAktif + '" class="w-full p-2 border rounded-xl bg-white font-black"></div>' +
+            '<button type="button" onclick="adm_simpanTa()" class="px-5 py-2 bg-amber-500 text-slate-950 font-black rounded-xl">Terapkan Tahun Ajaran</button>' +
+          '</div>';
+        return;
+      }
+
+      // MODUL 2: MASTER SISWA 5 TAB
+      if (mod === 'SISWA') {
+        var tabs = [
+          { key: 'AKTIF', label: 'Siswa Aktif' },
+          { key: 'MUTASI_MASUK', label: 'Mutasi Masuk' },
+          { key: 'MUTASI_KELUAR', label: 'Mutasi Keluar' },
+          { key: 'LULUS', label: 'Lulus' },
+          { key: 'TIDAK_NAIK', label: 'Tidak Naik Kelas' }
+        ];
+        var list = (ADM_DATA_SISWA.dataByTab && ADM_DATA_SISWA.dataByTab[adm_tabSiswaAktif]) || [];
+        var tabBtns = tabs.map(function(t) {
+          var cnt = ((ADM_DATA_SISWA.dataByTab && ADM_DATA_SISWA.dataByTab[t.key]) || []).length;
+          var cls = (t.key === adm_tabSiswaAktif) ? 'bg-indigo-600 text-white font-black shadow' : 'bg-indigo-50 text-indigo-950 font-bold';
+          return '<button type="button" onclick="adm_tabSiswaAktif=\'' + t.key + '\';adm_renderModul(\'SISWA\')" class="px-3 py-1.5 rounded-xl text-[11px] ' + cls + '">' + t.label + ' (' + cnt + ')</button>';
+        }).join('');
+
+        var rows = list.map(function(s, i) {
+          var aksiNaik = (adm_tabSiswaAktif === 'AKTIF')
+            ? '<button type="button" onclick="adm_naikKelas(' + s.rowIndex + ',\'' + s.nama.replace(/'/g, "\\'") + '\')" class="px-2 py-0.5 bg-emerald-600 text-white rounded font-bold text-[10px]">Naik Kelas</button>' +
+              '<button type="button" onclick="adm_tidakNaikKelas(' + s.rowIndex + ',\'' + s.nama.replace(/'/g, "\\'") + '\')" class="px-2 py-0.5 bg-amber-500 text-slate-950 rounded font-bold text-[10px]">Tidak Naik</button>' +
+              '<button type="button" onclick="adm_luluskanSiswa(' + s.rowIndex + ',\'' + s.nama.replace(/'/g, "\\'") + '\')" class="px-2 py-0.5 bg-sky-600 text-white rounded font-bold text-[10px]">Luluskan</button>'
+            : '';
+          return '<tr>' +
+            '<td class="p-2 border text-center">' + (i + 1) + '</td>' +
+            '<td class="p-2 border font-bold">' + s.nama + '</td>' +
+            '<td class="p-2 border text-center font-black">' + s.kelas + '</td>' +
+            '<td class="p-2 border font-mono text-center">' + s.nisn + '</td>' +
+            '<td class="p-2 border font-mono text-center">' + s.nis + '</td>' +
+            '<td class="p-2 border">' + s.waliKelas + '</td>' +
+            '<td class="p-2 border text-center space-x-1">' + aksiNaik + '<button type="button" onclick="adm_hapusSiswa(' + s.rowIndex + ')" class="px-2 py-0.5 bg-rose-600 text-white rounded font-bold text-[10px]">Hapus</button></td>' +
+          '</tr>';
+        }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada data pada tab ini.</td></tr>';
+
+        box.innerHTML =
+          '<div class="flex flex-wrap gap-1.5">' + tabBtns + '</div>' +
+          '<div class="p-3 bg-indigo-50 border border-indigo-200 rounded-2xl grid grid-cols-1 sm:grid-cols-6 gap-2">' +
+            '<input type="text" id="sis-in-nama" placeholder="Nama Lengkap Siswa..." class="p-2 border rounded-xl bg-white font-bold">' +
+            '<input type="text" id="sis-in-kelas" placeholder="Kelas (cth: X-1)..." class="p-2 border rounded-xl bg-white font-bold">' +
+            '<input type="text" id="sis-in-nisn" placeholder="NISN..." class="p-2 border rounded-xl bg-white font-mono">' +
+            '<input type="text" id="sis-in-nis" placeholder="NIS..." class="p-2 border rounded-xl bg-white font-mono">' +
+            '<input type="text" id="sis-in-walas" placeholder="Wali Kelas..." class="p-2 border rounded-xl bg-white">' +
+            '<button type="button" onclick="adm_tambahSiswa()" class="py-2 bg-indigo-600 text-white font-black rounded-xl">+ Tambah Siswa</button>' +
+          '</div>' +
+          '<div class="p-3 bg-slate-50 border rounded-2xl flex flex-wrap items-center gap-2">' +
+            '<input type="text" id="sis-imp-gd" placeholder="Impor Massal via Link GDrive / Teks Tab..." class="flex-1 p-2 border rounded-xl bg-white font-mono">' +
+            '<button type="button" onclick="adm_imporSiswaGdrive()" class="px-4 py-2 bg-sky-700 text-white font-black rounded-xl">Impor Massal</button>' +
+          '</div>' +
+          '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-indigo-100 font-black text-[10px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Nama Siswa</th><th class="p-2 border text-center">Kelas</th><th class="p-2 border text-center">NISN</th><th class="p-2 border text-center">NIS</th><th class="p-2 border">Wali Kelas</th><th class="p-2 border text-center">Aksi</th></tr></thead><tbody class="divide-y">' + rows + '</tbody></table></div>';
+        return;
+      }
+
+      // MODUL 3: MANAJEMEN AKUN & PERAN
+      if (mod === 'PENGGUNA') {
+        var users = ADM_DATA_CFG.userList || [];
+        var rowsU = users.map(function(u, i) {
+          return '<tr>' +
+            '<td class="p-2 border text-center">' + (i + 1) + '</td>' +
+            '<td class="p-2 border font-bold">' + u.nama + '</td>' +
+            '<td class="p-2 border font-mono">' + u.username + '</td>' +
+            '<td class="p-2 border font-bold text-emerald-900">' + u.role + '</td>' +
+            '<td class="p-2 border">' + u.tugas + '</td>' +
+            '<td class="p-2 border font-mono text-center">' + u.defaultPassword + '</td>' +
+            '<td class="p-2 border text-center"><button type="button" onclick="adm_resetPass(\'' + u.username + '\')" class="px-2.5 py-1 bg-amber-400 text-slate-950 rounded-lg font-bold text-[10px]">Reset Sandi</button></td>' +
+          '</tr>';
+        }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada akun terdaftar.</td></tr>';
+
+        setTimeout(adm_muatTiketBantuan, 0);
+        box.innerHTML =
+          '<div class="p-3 bg-rose-50 border border-rose-200 rounded-2xl space-y-2">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2"><b class="text-rose-950">Permintaan Bantuan Masuk (Lupa Akun, Tiket Siswa, Lupa PIN BK)</b><div class="flex gap-1.5"><button type="button" onclick="adm_bukaResetPin(\'\')" class="px-3 py-1.5 bg-purple-700 text-white rounded-xl font-bold text-[10px]">Reset PIN Brankas BK</button><button type="button" onclick="adm_muatTiketBantuan()" class="px-3 py-1.5 bg-white border rounded-xl font-bold text-[10px]">Muat Ulang</button></div></div>' +
+            '<div id="adm-box-reset-pin" class="hidden grid grid-cols-1 sm:grid-cols-4 gap-2 bg-white border rounded-xl p-2"><input type="hidden" id="adm-pin-tiket"><input type="text" id="adm-pin-user" placeholder="Username Admin Anda" autocomplete="off" class="p-2 border rounded-xl"><input type="password" id="adm-pin-pass" placeholder="Kata sandi Admin" autocomplete="off" class="p-2 border rounded-xl"><input type="text" id="adm-pin-baru" inputmode="numeric" maxlength="6" placeholder="PIN baru (6 angka)" class="p-2 border rounded-xl font-mono"><button type="button" onclick="adm_simpanPinBk()" class="py-2 bg-purple-700 text-white font-black rounded-xl">Ganti PIN</button></div>' +
+            '<div class="border rounded-xl overflow-auto max-h-56 bg-white"><table class="w-full text-left border-collapse"><thead class="bg-rose-100 font-black text-[10px]"><tr><th class="p-2 border">Waktu</th><th class="p-2 border">Peran &amp; Pelapor</th><th class="p-2 border">Kategori &amp; Uraian</th><th class="p-2 border">Status</th><th class="p-2 border">Tindakan</th></tr></thead><tbody id="adm-tbody-tiket"><tr><td colspan="5" class="p-3 text-center text-slate-400">Memuat...</td></tr></tbody></table></div>' +
+          '</div>' +
+          '<div class="p-3 bg-sky-50 border border-sky-200 rounded-2xl space-y-2">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2"><b class="text-sky-950">Sinkron Akun Pendidik dengan Tugas Guru (distribusi mapel, tugas tambahan, jadwal piket)</b><div class="flex gap-1.5"><button type="button" onclick="adm_periksaSinkronGuru()" class="px-3 py-1.5 bg-sky-600 text-white rounded-xl font-bold text-[11px]">Periksa</button><button type="button" onclick="adm_terapkanSinkronGuru()" class="px-3 py-1.5 bg-emerald-600 text-white rounded-xl font-bold text-[11px]">Selaraskan Tugas Akun</button></div></div>' +
+            '<div id="adm-sinkron-guru-hasil" class="text-[11px] text-slate-500">Klik Periksa untuk membandingkan akun dengan data tugas guru.</div>' +
+          '</div>' +
+          '<div class="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl grid grid-cols-1 sm:grid-cols-5 gap-2">' +
+            '<input type="text" id="usr-nama" placeholder="Nama Lengkap & Gelar..." class="p-2 border rounded-xl bg-white font-bold">' +
+            '<input type="text" id="usr-uname" placeholder="Username..." class="p-2 border rounded-xl bg-white font-mono"><input type="text" id="usr-pass" autocomplete="off" placeholder="Password awal (kosong = bawaan peran)" class="p-2 border rounded-xl bg-white">' +
+            '<select id="usr-role" class="p-2 border rounded-xl bg-white font-bold"><option>Guru Mapel</option><option>Wali Kelas</option><option>Guru Piket</option><option>Guru BK</option><option>Waka Kurikulum</option><option>Waka Kesiswaan</option><option>Waka Sarpras</option><option>Waka HUMAS</option><option>Kepala Madrasah</option><option>Orang Tua</option></select>' +
+            '<input type="text" id="usr-tugas" placeholder="Tugas / Kelas / Mapel..." class="p-2 border rounded-xl bg-white">' +
+            '<button type="button" onclick="adm_simpanUser()" class="py-2 bg-emerald-600 text-white font-black rounded-xl">+ Terbitkan Akun</button>' +
+          '</div>' +
+          '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-emerald-100 font-black text-[10px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Nama</th><th class="p-2 border">Username</th><th class="p-2 border">Peran</th><th class="p-2 border">Tugas / Mapel</th><th class="p-2 border text-center">Password Default</th><th class="p-2 border text-center">Aksi</th></tr></thead><tbody class="divide-y">' + rowsU + '</tbody></table></div>';
+        return;
+      }
+
+      // MODUL 4: MASTER MAPEL & DISTRIBUSI GURU
+      if (mod === 'MAPEL') {
+        var mps = ADM_DATA_CFG.masterMapelList || [];
+        var dists = ADM_DATA_CFG.distribusiGuruList || [];
+        box.innerHTML =
+          '<div class="p-3 bg-amber-50 border border-amber-200 rounded-2xl flex gap-2">' +
+            '<input type="text" id="mpl-nama" placeholder="Nama Mata Pelajaran Baru..." class="flex-1 p-2 border rounded-xl bg-white font-bold">' +
+            '<button type="button" onclick="adm_simpanMapel()" class="px-5 py-2 bg-amber-500 text-slate-950 font-black rounded-xl">+ Tambah Mapel</button>' +
+          '</div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+            '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-amber-100 font-black text-[10px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Mata Pelajaran Terdaftar (' + mps.length + ')</th></tr></thead><tbody class="divide-y">' +
+              mps.map(function(m, i) { return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-bold">' + m + '</td></tr>'; }).join('') +
+            '</tbody></table></div>' +
+            '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-sky-100 font-black text-[10px]"><tr><th class="p-2 border">Nama Guru</th><th class="p-2 border">Mapel</th><th class="p-2 border">Kelas Ampu</th></tr></thead><tbody class="divide-y">' +
+              dists.map(function(d) { return '<tr><td class="p-2 border font-bold">' + d.nama + '</td><td class="p-2 border">' + d.mapel + '</td><td class="p-2 border">' + d.kelasAmpu + '</td></tr>'; }).join('') +
+            '</tbody></table></div>' +
+          '</div>';
+        return;
+      }
+
+      // MODUL 5: JADWAL KBM (TAB TINGKATAN -> KELAS -> PER HARI) & TAB SAMPING JADWAL GURU PIKET HARIAN
+      if (mod === 'JADWAL') {
+        var isPiketTab = (adm_tabJadwalUtama === 'PIKET');
+        var jdws = ADM_DATA_CFG.jadwalList || [];
+        var pkts = ADM_DATA_CFG.piketList || [];
+        var semuaKelas = (ADM_DATA_SISWA.daftarKelas && ADM_DATA_SISWA.daftarKelas.length) ? ADM_DATA_SISWA.daftarKelas : ['X-1', 'X-2', 'X-3', 'XI-1', 'XI-2', 'XI-3', 'XII-1', 'XII-2', 'XII-3'];
+        var tingkatOptions = ['X', 'XI', 'XII'];
+        if (semuaKelas.some(function(k) { return k.indexOf('VII-') === 0 || k.indexOf('VIII-') === 0 || k.indexOf('IX-') === 0; })) {
+          tingkatOptions = ['VII', 'VIII', 'IX'];
+        }
+        if (tingkatOptions.indexOf(adm_jdwTingkatAktif) === -1) adm_jdwTingkatAktif = tingkatOptions[0];
+
+        var kelasDiTingkat = semuaKelas.filter(function(k) {
+          return k.toUpperCase().indexOf(adm_jdwTingkatAktif + '-') === 0 || k.toUpperCase().indexOf(adm_jdwTingkatAktif + ' ') === 0;
+        });
+        if (!kelasDiTingkat.length) kelasDiTingkat = [adm_jdwTingkatAktif + '-1', adm_jdwTingkatAktif + '-2', adm_jdwTingkatAktif + '-3'];
+        if (kelasDiTingkat.indexOf(adm_jdwKelasAktif) === -1) adm_jdwKelasAktif = kelasDiTingkat[0];
+
+        var tabHeaderHtml =
+          '<div class="grid grid-cols-2 gap-2.5">' +
+            '<button type="button" onclick="adm_tabJadwalUtama=\'KBM\';adm_renderModul(\'JADWAL\')" class="p-2.5 rounded-2xl text-left font-black ' + (!isPiketTab ? 'bg-cyan-600 text-white shadow' : 'bg-cyan-50 text-cyan-950') + '"><i class="fa-solid fa-calendar-days mr-1.5"></i>1. Jadwal KBM (Tingkatan &rarr; Kelas &rarr; Per Hari)</button>' +
+            '<button type="button" onclick="adm_tabJadwalUtama=\'PIKET\';adm_renderModul(\'JADWAL\')" class="p-2.5 rounded-2xl text-left font-black ' + (isPiketTab ? 'bg-emerald-600 text-white shadow' : 'bg-emerald-50 text-emerald-950') + '"><i class="fa-solid fa-clipboard-user mr-1.5"></i>2. Jadwal Guru Piket Harian</button>' +
+          '</div>';
+
+        if (isPiketTab) {
+          var rowsPkt = pkts.map(function(p, idx) {
+            return '<tr><td class="p-2 border text-center">' + (idx + 1) + '</td><td class="p-2 border font-bold text-emerald-950">' + p.hari + '</td><td class="p-2 border font-bold">' + p.guru + '</td><td class="p-2 border">' + (p.pos || 'Gerbang Utama & Kontrol Rombel') + '</td></tr>';
+          }).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400">Belum ada jadwal guru piket harian.</td></tr>';
+
+          box.innerHTML = tabHeaderHtml +
+            '<div class="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl grid grid-cols-1 sm:grid-cols-4 gap-2">' +
+              '<select id="pkt-in-hari" class="p-2 border rounded-xl bg-white font-bold"><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option></select>' +
+              '<input type="text" id="pkt-in-guru" placeholder="Nama Guru Piket..." class="p-2 border rounded-xl bg-white font-bold">' +
+              '<input type="text" id="pkt-in-pos" value="Gerbang Utama & Kontrol Rombel" class="p-2 border rounded-xl bg-white">' +
+              '<button type="button" onclick="adm_simpanPiketHarian()" class="py-2 bg-emerald-600 text-white font-black rounded-xl">+ Tambah Petugas Piket</button>' +
+            '</div>' +
+            '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-emerald-100 font-black text-[10px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Hari</th><th class="p-2 border">Nama Guru Piket</th><th class="p-2 border">Pos / Area Tugas</th></tr></thead><tbody class="divide-y">' + rowsPkt + '</tbody></table></div>';
+          return;
+        }
+
+        // Sub-Tab Tingkatan (X, XI, XII)
+        var subTingkatHtml = '<div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-2 rounded-2xl"><span class="text-[10px] font-black text-slate-600 px-1">Pilih Tingkatan:</span>' +
+          tingkatOptions.map(function(t) {
+            var activeT = (t === adm_jdwTingkatAktif);
+            return '<button type="button" onclick="adm_jdwTingkatAktif=\'' + t + '\';adm_renderModul(\'JADWAL\')" class="px-3.5 py-1.5 rounded-xl text-xs ' + (activeT ? 'bg-sky-700 text-white font-black shadow' : 'bg-white text-slate-800 font-bold border') + '">Tingkat ' + t + '</button>';
+          }).join('') +
+        '</div>';
+
+        // Sub-Tab Kelas di Tingkatan terpilih
+        var subKelasHtml = '<div class="flex flex-wrap items-center gap-1.5 bg-cyan-50 p-2 rounded-2xl border border-cyan-200"><span class="text-[10px] font-black text-cyan-900 px-1">Pilih Kelas (Tingkat ' + adm_jdwTingkatAktif + '):</span>' +
+          kelasDiTingkat.map(function(k) {
+            var activeK = (k === adm_jdwKelasAktif);
+            return '<button type="button" onclick="adm_jdwKelasAktif=\'' + k + '\';adm_renderModul(\'JADWAL\')" class="px-3 py-1 rounded-xl text-xs ' + (activeK ? 'bg-cyan-600 text-white font-black shadow' : 'bg-white text-cyan-950 font-bold border') + '">Kelas ' + k + '</button>';
+          }).join('') +
+        '</div>';
+
+        // Kelompokkan jadwal kelas terpilih per hari (Senin - Sabtu)
+        var hariList = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        var jdwKelasIni = jdws.filter(function(j) { return String(j.kelas || '').trim().toLowerCase() === adm_jdwKelasAktif.toLowerCase(); });
+        var perHariGridHtml = '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">' +
+          hariList.map(function(h) {
+            var itemHari = jdwKelasIni.filter(function(j) { return String(j.hari || '').trim().toLowerCase() === h.toLowerCase(); });
+            var isiHari = itemHari.map(function(j) {
+              return '<tr class="hover:bg-cyan-50/50">' +
+                '<td class="p-1.5 border text-center font-bold">' + j.jp + '</td>' +
+                '<td class="p-1.5 border font-mono text-[10px]">' + j.waktu + '</td>' +
+                '<td class="p-1.5 border font-bold text-slate-900">' + j.mapel + '<br><span class="text-[9px] font-normal text-slate-500">' + (j.guru || '-') + '</span></td>' +
+                '<td class="p-1.5 border text-center"><button type="button" onclick="adm_hapusJadwal(' + j.rowIndex + ')" class="px-1.5 py-0.5 bg-rose-600 text-white rounded text-[9px] font-bold">Hapus</button></td>' +
+              '</tr>';
+            }).join('') || '<tr><td colspan="4" class="p-3 text-center text-slate-400 text-[10px]">Belum ada jadwal hari ' + h + '</td></tr>';
+            return '<div class="border rounded-2xl overflow-hidden bg-white shadow-sm">' +
+              '<div class="px-3 py-1.5 bg-cyan-700 text-white font-black text-xs flex justify-between"><span>' + h + '</span><span>Kelas ' + adm_jdwKelasAktif + '</span></div>' +
+              '<table class="w-full text-left border-collapse text-[11px]"><thead class="bg-slate-100 font-black text-[9.5px]"><tr><th class="p-1.5 border text-center w-10">JP</th><th class="p-1.5 border">Waktu</th><th class="p-1.5 border">Mapel &amp; Guru</th><th class="p-1.5 border text-center w-12">Aksi</th></tr></thead><tbody class="divide-y">' + isiHari + '</tbody></table>' +
+            '</div>';
+          }).join('') +
+        '</div>';
+
+        box.innerHTML = tabHeaderHtml + subTingkatHtml + subKelasHtml +
+          '<div class="p-3 bg-sky-50 border border-sky-200 rounded-2xl grid grid-cols-2 sm:grid-cols-6 gap-2">' +
+            '<select id="jdw-hari" class="p-2 border rounded-xl bg-white font-bold"><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option></select>' +
+            '<input type="text" id="jdw-jp" placeholder="JP (cth: 1-2)..." class="p-2 border rounded-xl bg-white">' +
+            '<input type="text" id="jdw-waktu" placeholder="07.00 - 08.30..." class="p-2 border rounded-xl bg-white">' +
+            '<input type="text" id="jdw-kelas" value="' + adm_jdwKelasAktif + '" class="p-2 border rounded-xl bg-white font-bold">' +
+            '<input type="text" id="jdw-mapel" placeholder="Mata Pelajaran..." class="p-2 border rounded-xl bg-white font-bold">' +
+            '<button type="button" onclick="adm_simpanJadwal()" class="py-2 bg-cyan-600 text-white font-black rounded-xl">+ Jadwal ' + adm_jdwKelasAktif + '</button>' +
+          '</div>' + perHariGridHtml;
+        return;
+      }
+
+      // MODUL 6: PENGATURAN KURIKULUM & BATAS MINIMAL KKTP (LENGKAP DENGAN TOMBOL EDIT & HAPUS)
+      if (mod === 'KKTP') {
+        var kktps = ADM_DATA_CFG.kktpList || [];
+        var rowsK = kktps.map(function(item, idx) {
+          return '<tr class="hover:bg-purple-50/40">' +
+            '<td class="p-2 border text-center">' + (idx + 1) + '</td>' +
+            '<td class="p-2 border font-bold text-slate-900">' + (item.mapel || 'Semua Mata Pelajaran') + '</td>' +
+            '<td class="p-2 border text-center font-semibold">' + (item.kelas || '-') + '</td>' +
+            '<td class="p-2 border text-center">' + (item.semester || '-') + '</td>' +
+            '<td class="p-2 border text-center font-black text-purple-900">' + (item.kktp || 75) + '</td>' +
+            '<td class="p-2 border text-center font-black text-emerald-800">' + (item.maksRapor || 98) + '</td>' +
+            '<td class="p-2 border text-center whitespace-nowrap space-x-1">' +
+              '<button type="button" onclick="adm_editKktpByIdx(' + idx + ')" class="px-2.5 py-1 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-lg font-black text-[10px]"><i class="fa-solid fa-pen mr-1"></i>Edit</button>' +
+              '<button type="button" onclick="adm_hapusKktpByIdx(' + idx + ')" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-black text-[10px]"><i class="fa-solid fa-trash mr-1"></i>Hapus</button>' +
+            '</td>' +
+          '</tr>';
+        }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada pengaturan batas minimal KKTP.</td></tr>';
+
+        box.innerHTML =
+          '<div class="p-3.5 bg-purple-50 border border-purple-200 rounded-2xl space-y-2">' +
+            '<div class="flex justify-between items-center">' +
+              '<b id="adm-kktp-form-judul" class="text-purple-950">Tambah Pengaturan Batas Minimal KKTP</b>' +
+              '<button type="button" onclick="adm_resetFormKktp()" class="px-2.5 py-1 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-[10px]">Reset Form</button>' +
+            '</div>' +
+            '<input type="hidden" id="adm-kktp-edit-row" value="">' +
+            '<div class="grid grid-cols-1 sm:grid-cols-6 gap-2">' +
+              '<input type="text" id="adm-kktp-mapel" placeholder="Mata Pelajaran..." class="p-2 border rounded-xl bg-white font-bold">' +
+              '<input type="text" id="adm-kktp-kelas" placeholder="Tingkat / Kelas (cth: Tingkat X)..." class="p-2 border rounded-xl bg-white font-semibold">' +
+              '<input type="text" id="adm-kktp-semester" placeholder="Semester (Ganjil / Genap)..." class="p-2 border rounded-xl bg-white font-semibold">' +
+              '<input type="number" id="adm-kktp-min" value="75" min="0" max="100" placeholder="KKTP Min" class="p-2 border rounded-xl bg-white text-center font-black text-purple-900">' +
+              '<input type="number" id="adm-kktp-maks" value="98" min="0" max="100" placeholder="Maks Rapor" class="p-2 border rounded-xl bg-white text-center font-black text-emerald-900">' +
+              '<button type="button" id="adm-kktp-btn-simpan" onclick="adm_simpanAtauUpdateKktp()" class="py-2 bg-purple-700 hover:bg-purple-800 text-white font-black rounded-xl shadow">Simpan KKTP</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="border rounded-2xl overflow-auto bg-white">' +
+            '<table class="w-full text-left border-collapse">' +
+              '<thead class="bg-purple-100 font-black text-[11px]">' +
+                '<tr>' +
+                  '<th class="p-2 border text-center w-10">No</th>' +
+                  '<th class="p-2 border">Mata Pelajaran</th>' +
+                  '<th class="p-2 border text-center">Kelas / Tingkat</th>' +
+                  '<th class="p-2 border text-center">Semester</th>' +
+                  '<th class="p-2 border text-center">Batas KKTP</th>' +
+                  '<th class="p-2 border text-center">Maks Rapor</th>' +
+                  '<th class="p-2 border text-center">Aksi Edit &amp; Hapus</th>' +
+                '</tr>' +
+              '</thead>' +
+              '<tbody id="adm-tbody-kktp-list" class="divide-y text-[11px]">' + rowsK + '</tbody>' +
+            '</table>' +
+          '</div>';
+        return;
+      }
+
+      // MODUL 7: ATURAN NILAI RAKER (+/-)
+      if (mod === 'RAKER') {
+        var rkrs = ADM_DATA_CFG.rakerList || [];
+        setTimeout(adm_muatAturanReset, 0);
+        box.innerHTML =
+          '<div class="p-3 mb-2 bg-amber-50 border-2 border-amber-300 rounded-2xl space-y-2"><b class="block">Reset Poin &amp; Hitungan Alpa (sesuai hasil Raker)</b><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+          '<div class="p-2.5 bg-white border rounded-xl"><label class="text-[11px] font-black block mb-1" for="rkr-reset-poin">Poin pelanggaran &amp; potongan nilai Raker:</label><select id="rkr-reset-poin" disabled class="w-full p-2 border rounded-xl bg-white font-bold"><option value="TIDAK">Tidak direset (diakumulasikan terus)</option><option value="YA">Reset setiap tahun ajaran baru</option></select></div>' +
+          '<div class="p-2.5 bg-white border rounded-xl"><label class="text-[11px] font-black block mb-1" for="rkr-reset-alpa">Hitungan alpa:</label><select id="rkr-reset-alpa" disabled class="w-full p-2 border rounded-xl bg-white font-bold"><option value="TIDAK">Tidak direset (diakumulasikan terus)</option><option value="YA">Reset setiap tahun ajaran baru</option></select></div>' +
+          '</div><p id="rkr-reset-ket" class="text-[10px] text-amber-900">Memuat pilihan tersimpan...</p><button type="button" id="rkr-reset-simpan" disabled onclick="adm_simpanAturanReset()" class="w-full py-2 bg-amber-500 text-slate-950 font-black rounded-xl">Simpan Pilihan Reset</button></div>' +
+          '<div class="p-3 bg-teal-50 border border-teal-200 rounded-2xl grid grid-cols-1 sm:grid-cols-4 gap-2">' +
+            '<select id="rkr-jenis" class="p-2 border rounded-xl bg-white font-bold"><option value="SERTIFIKAT_PRESTASI">Penambah Nilai (Prestasi)</option><option value="KETERLAMBATAN_PIKET">Pengurang Nilai (Telat/Poin)</option></select>' +
+            '<input type="text" id="rkr-kriteria" placeholder="Kriteria (cth: Juara 1 Nasional)..." class="p-2 border rounded-xl bg-white font-bold">' +
+            '<input type="number" id="rkr-nilai" value="5" class="p-2 border rounded-xl bg-white text-center font-black">' +
+            '<button type="button" onclick="adm_simpanRaker()" class="py-2 bg-teal-600 text-white font-black rounded-xl">+ Aturan Raker</button>' +
+          '</div>' +
+          '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-teal-100 font-black text-[10px]"><tr><th class="p-2 border">Jenis</th><th class="p-2 border">Kriteria</th><th class="p-2 border text-center">Bobot Nilai</th><th class="p-2 border text-center">Aksi</th></tr></thead><tbody class="divide-y">' +
+            rkrs.map(function(r, ix) { return '<tr id="rkr-baris-' + ix + '"><td class="p-2 border font-bold">' + r.jenis + '</td><td class="p-2 border">' + adm_amanTeks(r.kriteria) + '</td><td class="p-2 border text-center font-black">' + r.nilai + '</td><td class="p-2 border text-center whitespace-nowrap"><button type="button" onclick="adm_editRaker(' + ix + ')" class="px-2 py-0.5 mr-1 bg-sky-600 text-white rounded text-[10px] font-bold">Edit</button><button type="button" onclick="adm_hapusRaker(\'' + r.sourceTab + '\',' + r.rowIndex + ')" class="px-2 py-0.5 bg-rose-600 text-white rounded text-[10px] font-bold">Hapus</button></td></tr>'; }).join('') +
+          '</tbody></table></div>';
+        return;
+      }
+
+      // MODUL 8: TEMPLATE RAPOR, ALPA, POIN, KLAUSUL & REDAKSI ALPA 3/5/7/10
+      if (mod === 'TEMPLATE') {
+        var tplsRaw = (ADM_DATA_CFG.tplRaporList || []).concat(ADM_DATA_CFG.tplAlpaList || []).concat(ADM_DATA_CFG.tplPoinList || []).concat(ADM_DATA_CFG.tplKlausulList || []);
+        var tpls = tplsRaw.filter(function(t) {
+          var isi = String(t.keterangan || t.isiKlausul || '').trim();
+          return isi !== '' && isi !== '-';
+        });
+        box.innerHTML =
+          '<div class="p-3 bg-rose-50 border border-rose-200 rounded-2xl space-y-2">' +
+            '<b class="text-rose-950 block">Tambah Template Dokumen Resmi Sekolah:</b>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' +
+              '<select id="tpl-kat" class="p-2 border rounded-xl bg-white font-bold"><option value="RAPOR">Template Buku Rapor</option><option value="ALPA">Template Panggilan Alpa</option><option value="POIN">Template Panggilan Poin</option><option value="KLAUSUL">Klausul Surat Perjanjian</option></select>' +
+              '<input type="text" id="tpl-judul" placeholder="Nama / Jenis Template..." class="p-2 border rounded-xl bg-white font-bold">' +
+              '<input type="text" id="tpl-url" placeholder="Link GDrive / Keterangan..." class="p-2 border rounded-xl bg-white">' +
+            '</div>' +
+            '<button type="button" onclick="adm_simpanTemplate()" class="w-full py-2 bg-rose-600 text-white font-black rounded-xl">Simpan Template Dokumen</button>' +
+          '</div>' +
+          '<div class="p-3 bg-amber-50 border border-amber-200 rounded-2xl space-y-2">' +
+            '<b class="text-amber-950 block">Redaksi Peringatan Otomatis Akumulasi Alpa (3 / 5 / 7 / 10 Kali):</b>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+              '<input type="text" id="red-alpa-3" value="Peringatan Pertama: Siswa tercatat Alpa mencapai 3 kali." class="p-2 border rounded-xl bg-white">' +
+              '<input type="text" id="red-alpa-5" value="Pemanggilan Orang Tua Tahap I bersama Wali Kelas (Alpa 5 kali)." class="p-2 border rounded-xl bg-white">' +
+              '<input type="text" id="red-alpa-7" value="Peringatan Lanjutan & Perjanjian Tahap II bersama Guru BK (Alpa 7 kali)." class="p-2 border rounded-xl bg-white">' +
+              '<input type="text" id="red-alpa-10" value="Pemanggilan Tahap III (Alpa 10 kali): Berkonsekuensi tidak naik kelas." class="p-2 border rounded-xl bg-white">' +
+            '</div>' +
+            '<button type="button" onclick="adm_simpanRedaksiAlpa()" class="w-full py-2 bg-amber-500 text-slate-950 font-black rounded-xl">Simpan Redaksi Peringatan Alpa</button>' +
+          '</div>' +
+          '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-rose-100 font-black text-[10px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Nama / Jenis Template</th><th class="p-2 border">Keterangan / Klausul</th><th class="p-2 border text-center w-20">Aksi</th></tr></thead><tbody class="divide-y">' +
+            (tpls.map(function(t, i) {
+              var srcT = t.sourceTab || 'template_dokumen';
+              return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-bold">' + (t.jenisRapor || t.tahap || t.namaTemplate || '-') + '</td><td class="p-2 border">' + (t.keterangan || t.isiKlausul || '-') + '</td><td class="p-2 border text-center"><button type="button" onclick="adm_hapusTemplate(\'' + srcT + '\',' + (t.rowIndex || 0) + ')" class="px-2 py-0.5 bg-rose-600 text-white rounded text-[10px] font-bold">Hapus</button></td></tr>';
+            }).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400">Belum ada template dengan klausul/keterangan aktif.</td></tr>') +
+          '</tbody></table></div>';
+        return;
+      }
+
+      // MODUL 9: GEOFENCING & KALENDER AKADEMIK
+      if (mod === 'GEOFENCE') {
+        var kal = ADM_DATA_CFG.kalenderList || [];
+        box.innerHTML =
+          '<div class="p-3 bg-lime-50 border border-lime-200 rounded-2xl grid grid-cols-1 sm:grid-cols-4 gap-2">' +
+            '<div><label class="text-[10px] font-bold block">Latitude:</label><input type="text" id="geo-lat" value="' + ADM_PROFIL.latitude + '" class="w-full p-2 border rounded-xl bg-white font-mono"></div>' +
+            '<div><label class="text-[10px] font-bold block">Longitude:</label><input type="text" id="geo-lng" value="' + ADM_PROFIL.longitude + '" class="w-full p-2 border rounded-xl bg-white font-mono"></div>' +
+            '<div><label class="text-[10px] font-bold block">Radius (Meter):</label><input type="number" id="geo-rad" value="' + ADM_PROFIL.radius + '" class="w-full p-2 border rounded-xl bg-white text-center font-bold"></div>' +
+            '<div class="flex items-end"><button type="button" onclick="adm_simpanGeo()" class="w-full py-2 bg-lime-700 text-white font-black rounded-xl">Simpan Geofencing</button></div>' +
+          '</div>' +
+          '<div class="p-3 bg-sky-50 border border-sky-200 rounded-2xl grid grid-cols-1 sm:grid-cols-4 gap-2">' +
+            '<input type="text" id="kal-judul" placeholder="Agenda Kalender Akademik..." class="p-2 border rounded-xl bg-white font-bold">' +
+            '<input type="text" id="kal-sem" value="Semester Ganjil" class="p-2 border rounded-xl bg-white">' +
+            '<input type="text" id="kal-url" placeholder="Link GDrive Kalender (Opsional)..." class="p-2 border rounded-xl bg-white">' +
+            '<button type="button" onclick="adm_simpanKalender()" class="py-2 bg-sky-600 text-white font-black rounded-xl">+ Agenda Kalender</button>' +
+          '</div>' +
+          '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-sky-100 font-black text-[10px]"><tr><th class="p-2 border">Agenda</th><th class="p-2 border">Semester</th><th class="p-2 border">Tautan</th></tr></thead><tbody class="divide-y">' +
+            kal.map(function(k) { return '<tr><td class="p-2 border font-bold">' + k.judul + '</td><td class="p-2 border">' + k.semester + '</td><td class="p-2 border">' + k.urlFile + '</td></tr>'; }).join('') +
+          '</tbody></table></div>' +
+          '<div class="p-3 border rounded-2xl space-y-2"><div class="flex justify-between items-center"><b>Presensi GPS &amp; Selfie Guru (100 terbaru)</b><button type="button" onclick="adm_muatPresensiGuru()" class="px-3 py-1 bg-lime-700 text-white rounded-xl font-bold text-[10px]">Muat Ulang</button></div><div id="adm-presensi-list" class="overflow-auto max-h-64"></div></div>';
+        adm_muatPresensiGuru();
+        return;
+      }
+
+      // MODUL 10: SAKLAR FITUR PERAN (LENGKAP) & TATA TERTIB SEKOLAH
+      var daftarPeranSaklar = ['Guru Mapel', 'Wali Kelas', 'Guru Piket', 'Guru BK', 'Waka Kurikulum', 'Waka Kesiswaan', 'Waka Sarpras', 'Waka HUMAS', 'Kepala Madrasah', 'Siswa', 'Orang Tua'];
+      if (daftarPeranSaklar.indexOf(adm_peranSaklarAktif) === -1) adm_peranSaklarAktif = 'Guru Mapel';
+      var katalogFiturPeran = {
+        'Guru Mapel': [
+          { kode: 'GEO_JURNAL', nama: 'Geofencing Kelas, Jurnal Mengajar & Absensi Harian' },
+          { kode: 'BANK_SOAL_GFORM', nama: 'Bank Soal, Pengaturan PG & Generate Google Form Otomatis' },
+          { kode: 'EXAMBRO_LINK', nama: 'Fitur Exambro Terkunci & Salin Link Panitia' },
+          { kode: 'PERANGKAT_F4', nama: 'Generator Perangkat Ajar F4 & Ajukan TTD Pimpinan' },
+          { kode: 'NILAI_PROSES', nama: 'Penilaian PROSES (PH Dinamis, Bobot %, Override & Kirim Rapor)' },
+          { kode: 'REMEDIAL_REVIEW', nama: 'Kelola Remedial & Review Jawaban Esai / Foto' }
+        ],
+        'Wali Kelas': [
+          { kode: 'ABSENSI_3_JALUR', nama: 'Monitoring Absensi 3 Jalur & Alert Alpa 3/5/7/10' },
+          { kode: 'LEGER_KIRIM_RAPOR', nama: 'Leger Nilai Semua Mapel & Kirim Nilai Rapor ke Siswa' },
+          { kode: 'CETAK_RAPOR_PDF', nama: 'Cetak Buku Rapor ATS/ASAS PDF' },
+          { kode: 'SP_TAHAP_1', nama: 'Surat Perjanjian Tahap I & Surat Panggilan Orang Tua' },
+          { kode: 'SERTIFIKAT_SISWA', nama: 'Input Pengajuan Sertifikat Prestasi Siswa' }
+        ],
+        'Guru Piket': [
+          { kode: 'ABSENSI_GERBANG', nama: 'Absensi Gerbang Harian (Sinkron Otomatis ke Guru Mapel)' },
+          { kode: 'KETERLAMBATAN_SISWA', nama: 'Catatan Keterlambatan Siswa & Potong Poin Raker' },
+          { kode: 'PERSETUJUAN_DISPENSASI', nama: 'Persetujuan Surat Dispensasi Kegiatan dari Wakil' },
+          { kode: 'KONTROL_KEHADIRAN_GURU', nama: 'Kontrol Kehadiran Guru & Penugasan Kelas Kosong' }
+        ],
+        'Guru BK': [
+          { kode: 'KONSELING_PRIVAT', nama: 'Brankas Rahasia Konseling Privat (Terkunci PIN)' },
+          { kode: 'BIMBINGAN_KLASIKAL', nama: 'Bimbingan Klasikal Lintas Peran (Sesuai Jenjang)' },
+          { kode: 'GENERATOR_RPL_F4', nama: 'Generator RPL / RPP Khusus BK Format F4 & Ajukan TTD' },
+          { kode: 'SP_TAHAP_2', nama: 'Surat Perjanjian Tahap II (70 Poin / Alpa 7x)' }
+        ],
+        'Waka Kurikulum': [
+          { kode: 'ARSIP_PERANGKAT_PDF', nama: 'Arsip & Supervisi Perangkat Ajar Guru & RPL BK' },
+          { kode: 'VERIFIKASI_SERTIFIKAT', nama: 'Validasi Sertifikat Prestasi (Satuan & Keseluruhan)' },
+          { kode: 'KIRIM_DISPENSASI', nama: 'Kirim Surat Dispensasi Kegiatan + Lampiran PDF' },
+          { kode: 'SP_TAHAP_3', nama: 'Surat Perjanjian Tahap III (+ Pengajuan TTD Pimpinan)' }
+        ],
+        'Waka Kesiswaan': [
+          { kode: 'INPUT_POIN_PELANGGARAN', nama: 'Input Poin Pelanggaran Tata Tertib & Potong Nilai Raker' },
+          { kode: 'REKAP_PELANGGARAN_ALPA', nama: 'Rekapitulasi Pelanggaran & Akumulasi Alpa Siswa' },
+          { kode: 'SP_TAHAP_3_KES', nama: 'Surat Perjanjian Tahap III & Surat Dispensasi Kegiatan' }
+        ],
+        'Waka Sarpras': [
+          { kode: 'INVENTARIS_QR', nama: 'Inventaris Aset & Kode QR Otomatis' },
+          { kode: 'TIKET_KERUSAKAN', nama: 'Pengelolaan Tiket Laporan Kerusakan Sarana' },
+          { kode: 'PEMINJAMAN_CEK_BENTROK', nama: 'Peminjaman Ruang & Alat dengan Deteksi Bentrok Jadwal' }
+        ],
+        'Waka HUMAS': [
+          { kode: 'PENGUMUMAN_TERTARGET', nama: 'Pusat Pengumuman & Publikasi Bertarget' },
+          { kode: 'UNDANGAN_ORTU', nama: 'Undangan Pertemuan Orang Tua & Konfirmasi Hadir' },
+          { kode: 'MITRA_HIBAH', nama: 'Kerja Sama Mitra, MoU & Hibah Sarana (Sinkron Sarpras)' }
+        ],
+        'Kepala Madrasah': [
+          { kode: 'TTD_STEMPEL_DIGITAL', nama: 'Persetujuan & Eksekusi TTD Elektronik Berstempel' },
+          { kode: 'SPESIMEN_TTD_STEMPEL', nama: 'Input Spesimen TTD Kepala Madrasah/Sekolah & Stempel Sekolah' },
+          { kode: 'MONITORING_EKSEKUTIF', nama: 'Monitoring Lintas Wakil, Guru Mapel, Walas, Piket & BK' }
+        ],
+        'Siswa': [
+          { kode: 'RUANG_UJIAN_ANTICHEAT', nama: 'Ruang Ujian & Asesmen Terpadu (Mode Anti-Cheat & Exambro)' },
+          { kode: 'TRANSKRIP_3_TAHUN', nama: 'Transkrip Nilai Tahun Berjalan & Riwayat 3 Tahun (Tren Panah)' },
+          { kode: 'PENGAJUAN_SERTIFIKAT_SISWA', nama: 'Unggah Sertifikat Prestasi & Foto Lembar Jawaban' }
+        ],
+        'Orang Tua': [
+          { kode: 'PANTAU_MULTI_ANAK', nama: 'Pantauan Akademik, Kehadiran, Poin & Transkrip Anak (Read-Only)' },
+          { kode: 'KONFIRMASI_PANGGILAN', nama: 'Konfirmasi Surat Panggilan & Undangan Orang Tua' }
+        ]
+      };
+      var fiturList = katalogFiturPeran[adm_peranSaklarAktif] || [];
+      var fMap = ADM_DATA_CFG.fiturPeranMap || {};
+      var tatibs = ADM_DATA_CFG.tatibList || [];
+
+      box.innerHTML =
+        '<div class="p-3.5 bg-indigo-50 border border-indigo-200 rounded-2xl space-y-2.5">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<b class="text-indigo-950"><i class="fa-solid fa-toggle-on mr-1"></i>Pengaturan Saklar Fitur Aktif per Peran:</b>' +
+            '<select id="adm-sel-peran-saklar" onchange="adm_peranSaklarAktif=this.value;adm_renderModul(\'FITUR\')" class="p-2 border rounded-xl bg-white font-black text-indigo-950">' +
+              daftarPeranSaklar.map(function(p) { return '<option value="' + p + '" ' + (p === adm_peranSaklarAktif ? 'selected' : '') + '>' + p + '</option>'; }).join('') +
+            '</select>' +
+          '</div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+            fiturList.map(function(ft) {
+              var keyMap = adm_peranSaklarAktif + '||' + ft.kode;
+              var isChecked = (fMap[keyMap] === undefined) ? true : !!fMap[keyMap];
+              return '<label class="p-2.5 bg-white border rounded-xl flex items-center justify-between gap-2 cursor-pointer hover:bg-sky-50/50">' +
+                '<span class="font-bold text-slate-800">' + ft.nama + '</span>' +
+                '<input type="checkbox" class="adm-cek-saklar-fitur w-5 h-5 accent-indigo-600 shrink-0" data-kode="' + ft.kode + '" ' + (isChecked ? 'checked' : '') + '>' +
+              '</label>';
+            }).join('') +
+          '</div>' +
+          '<button type="button" onclick="adm_simpanSaklarFiturPeran()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl shadow">Simpan Pengaturan Saklar Fitur (' + adm_peranSaklarAktif + ') &rarr;</button>' +
+        '</div>' +
+        '<div class="p-3 bg-slate-100 border rounded-2xl grid grid-cols-1 sm:grid-cols-3 gap-2">' +
+          '<input type="text" id="ttb-perihal" placeholder="Perihal Tata Tertib / Kebijakan..." class="p-2 border rounded-xl bg-white font-bold">' +
+          '<input type="text" id="ttb-ket" placeholder="Ketentuan..." class="p-2 border rounded-xl bg-white">' +
+          '<button type="button" onclick="adm_simpanTatib()" class="py-2 bg-slate-800 text-white font-black rounded-xl">+ Simpan Kebijakan</button>' +
+        '</div>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-slate-200 font-black text-[10px]"><tr><th class="p-2 border">Perihal</th><th class="p-2 border">Ketentuan</th><th class="p-2 border text-center">Status</th></tr></thead><tbody class="divide-y">' +
+          tatibs.map(function(t) { return '<tr><td class="p-2 border font-bold">' + t.perihal + '</td><td class="p-2 border">' + t.ketentuan + '</td><td class="p-2 border text-center font-bold">' + t.status + '</td></tr>'; }).join('') +
+        '</tbody></table></div>';
+    }
+
+    // AKSI CRUD MODUL-MODUL ADMIN SEKOLAH
+    function adm_simpanProfil() {
+      var payload = {
+        namaSekolah: document.getElementById('prf-nama').value.trim(),
+        npsn: document.getElementById('prf-npsn').value.trim(),
+        kota: document.getElementById('prf-kota').value.trim(),
+        namaKamad: document.getElementById('prf-kamad').value.trim(),
+        nipKamad: document.getElementById('prf-nip-kamad').value.trim(),
+        namaKtu: document.getElementById('prf-ktu').value.trim(),
+        nipKtu: document.getElementById('prf-nip-ktu').value.trim(),
+        fotoGedung: (document.getElementById('prf-foto-gedung') && document.getElementById('prf-foto-gedung').value.trim()) || '',
+        fotoKamad: (document.getElementById('prf-foto-kamad') && document.getElementById('prf-foto-kamad').value.trim()) || '',
+        fotoKtu: (document.getElementById('prf-foto-ktu') && document.getElementById('prf-foto-ktu').value.trim()) || ''
+      };
+      elrRun().withSuccessHandler(function(res) {
+        Object.assign(ADM_PROFIL, payload);
+        alert(res.message);
+      }).adminSimpanProfilSekolah(ADM_SCH_ID, payload);
+    }
+
+    function adm_simpanTa() {
+      var ta = document.getElementById('prf-ta').value.trim();
+      elrRun().withSuccessHandler(function(res) {
+        ADM_PROFIL.tahunAjaranAktif = ta;
+        alert(res.message);
+      }).adminSimpanPeriodeAkademik(ADM_SCH_ID, { tahunAjaran: ta });
+    }
+
+    function adm_tambahSiswa() {
+      var nm = document.getElementById('sis-in-nama').value.trim();
+      if (!nm) return alert('Isi nama siswa!');
+      elrRun().withSuccessHandler(function(res) {
+        ADM_DATA_SISWA = res;
+        adm_updateStatistik();
+        adm_renderModul('SISWA');
+      }).adminSimpanSiswaKeTab(ADM_SCH_ID, adm_tabSiswaAktif, {
+        nama: nm,
+        kelas: document.getElementById('sis-in-kelas').value.trim() || 'X-1',
+        nisn: document.getElementById('sis-in-nisn').value.trim() || '-',
+        nis: document.getElementById('sis-in-nis').value.trim() || '-',
+        waliKelas: document.getElementById('sis-in-walas').value.trim() || '-'
+      });
+    }
+
+    function adm_hapusSiswa(rowIndex) {
+      if (!confirm('Hapus data siswa ini?')) return;
+      elrRun().withSuccessHandler(function(res) {
+        ADM_DATA_SISWA = res;
+        adm_updateStatistik();
+        adm_renderModul('SISWA');
+      }).adminHapusSiswaDiTab(ADM_SCH_ID, adm_tabSiswaAktif, rowIndex);
+    }
+
+    function adm_naikKelas(rowIndex, nama) {
+      var klsBaru = prompt('Masukkan kelas tujuan kenaikan untuk [' + nama + ']:', 'XI-1');
+      if (!klsBaru) return;
+      elrRun().withSuccessHandler(function(res) {
+        ADM_DATA_SISWA = res;
+        adm_renderModul('SISWA');
+      }).adminNaikkanKelasSiswa(ADM_SCH_ID, rowIndex, klsBaru.trim());
+    }
+
+    function adm_imporSiswaGdrive() {
+      var val = document.getElementById('sis-imp-gd').value.trim();
+      if (!val) return alert('Tempel Link Google Drive atau teks data siswa!');
+      var isUrl = val.indexOf('http') === 0;
+      elrRun().withSuccessHandler(function(res) {
+        ADM_DATA_SISWA = res;
+        adm_updateStatistik();
+        alert('Berhasil mengimpor ' + (res.importedCount || 0) + ' siswa!');
+        adm_renderModul('SISWA');
+      }).adminImportMassalSiswaKeTab(ADM_SCH_ID, adm_tabSiswaAktif, isUrl ? { gdriveUrl: val } : { rawText: val });
+    }
+
+    function adm_tampilSinkronGuru_(a, pesan) {
+      var box = document.getElementById('adm-sinkron-guru-hasil'); if (!box) return;
+      var bar = (a && a.baris) || [];
+      box.innerHTML = (pesan ? '<div class="font-bold text-emerald-800 mb-1">' + pesan + '</div>' : '') +
+        '<div class="font-bold mb-1">' + (a ? a.selaras + ' dari ' + a.total + ' guru sudah selaras.' : '') + '</div>' +
+        '<div class="border rounded-xl overflow-auto max-h-56 bg-white"><table class="w-full text-left border-collapse"><thead class="bg-sky-100 font-black text-[10px] sticky top-0"><tr><th class="p-1.5 border">Nama Guru</th><th class="p-1.5 border">Akun Saat Ini</th><th class="p-1.5 border">Menurut Data Tugas</th><th class="p-1.5 border">Status</th><th class="p-1.5 border">Catatan</th></tr></thead><tbody>' +
+        (bar.map(function(b) { return '<tr><td class="p-1.5 border font-bold">' + b.nama + '</td><td class="p-1.5 border">' + b.akun + '</td><td class="p-1.5 border">' + b.data + '</td><td class="p-1.5 border font-black ' + (b.status === 'SELARAS' ? 'text-emerald-700' : 'text-rose-700') + '">' + b.status + '</td><td class="p-1.5 border">' + b.catatan + '</td></tr>'; }).join('') || '<tr><td colspan="5" class="p-3 text-center text-slate-400">Belum ada data guru.</td></tr>') +
+        '</tbody></table></div>';
+    }
+    function adm_periksaSinkronGuru() {
+      var box = document.getElementById('adm-sinkron-guru-hasil'); if (box) box.textContent = 'Memeriksa...';
+      elrRun().withSuccessHandler(function(res) { if (res && res.status === 'success') adm_tampilSinkronGuru_(res); else if (box) box.textContent = (res && res.message) || 'Gagal memeriksa.'; }).withFailureHandler(function(e) { if (box) box.textContent = 'Gagal: ' + e.message; }).adminAnalisisSinkronGuru(ADM_SCH_ID);
+    }
+    function adm_terapkanSinkronGuru() {
+      var box = document.getElementById('adm-sinkron-guru-hasil'); if (box) box.textContent = 'Menyelaraskan...';
+      elrRun().withSuccessHandler(function(res) {
+        if (!res || res.status !== 'success') { if (box) box.textContent = (res && res.message) || 'Gagal.'; return; }
+        adm_tampilSinkronGuru_(res.analisis, res.message);
+        elrRun().withSuccessHandler(function(b) { if (b && b.userList) { ADM_DATA_CFG = b; } }).adminGetMasterKonfigurasiLengkap(ADM_SCH_ID);
+      }).withFailureHandler(function(e) { if (box) box.textContent = 'Gagal: ' + e.message; }).adminTerapkanSinkronTugasGuru(ADM_SCH_ID);
+    }
+    function adm_simpanUser() {
+      var nm = document.getElementById('usr-nama').value.trim();
+      var un = document.getElementById('usr-uname').value.trim();
+      if (!nm || !un) return alert('Isi nama dan username!');
+      elrRun().withSuccessHandler(function(res) {
+        if (res && res.status === 'error') return alert(res.message);
+        if (res && res.bundle) ADM_DATA_CFG = res.bundle;
+        adm_updateStatistik();
+        adm_renderModul('PENGGUNA');
+      }).adminSimpanPenggunaBaru(ADM_SCH_ID, {
+        nama: nm,
+        username: un,
+        password: document.getElementById('usr-pass') ? document.getElementById('usr-pass').value.trim() : '',
+        role: document.getElementById('usr-role').value,
+        tugas: document.getElementById('usr-tugas').value.trim()
+      });
+    }
+
+    function adm_amanTeks(v) { var d = document.createElement('div'); d.textContent = String(v == null ? '' : v); return d.innerHTML.replace(/'/g, '&#39;').replace(/"/g, '&quot;'); }
+    function adm_muatTiketBantuan() {
+      elrRun().withSuccessHandler(function(res) {
+        var tb = document.getElementById('adm-tbody-tiket');
+        if (!tb) return;
+        tb.innerHTML = ((res && res.list) || []).map(function(t) {
+          var tunggu = t.status === 'MENUNGGU', id = adm_amanTeks(t.idTiket), aksi = '-';
+          if (tunggu) aksi = (t.kategori === 'Reset PIN Brankas BK' ? '<button type="button" onclick="adm_bukaResetPin(\'' + id + '\')" class="px-2 py-1 bg-purple-700 text-white rounded-lg font-bold text-[10px] mr-1">Reset PIN</button>' : '') + '<button type="button" onclick="adm_selesaiTiket(\'' + id + '\')" class="px-2 py-1 bg-emerald-600 text-white rounded-lg font-bold text-[10px]">Tandai Selesai</button>';
+          return '<tr><td class="p-2 border font-mono text-[10px]">' + adm_amanTeks(t.waktu) + '</td><td class="p-2 border"><b>' + adm_amanTeks(t.pelapor) + '</b><br>' + adm_amanTeks(t.peran) + '</td><td class="p-2 border"><b>' + adm_amanTeks(t.kategori) + '</b><br>' + adm_amanTeks(t.uraian) + '</td><td class="p-2 border font-bold">' + adm_amanTeks(t.status) + (t.catatan ? '<br><span class="font-normal">' + adm_amanTeks(t.catatan) + '</span>' : '') + '</td><td class="p-2 border">' + aksi + '</td></tr>';
+        }).join('') || '<tr><td colspan="5" class="p-3 text-center text-slate-400">Belum ada permintaan bantuan.</td></tr>';
+      }).withFailureHandler(function(err) { alert('Gagal memuat permintaan bantuan: ' + err.message); }).adminGetTiketBantuan(ADM_SCH_ID);
+    }
+    function adm_bukaResetPin(idTiket) {
+      document.getElementById('adm-box-reset-pin').classList.remove('hidden');
+      document.getElementById('adm-pin-tiket').value = idTiket || '';
+      document.getElementById('adm-pin-user').focus();
+    }
+    function adm_selesaiTiket(idTiket) {
+      var catatan = prompt('Catatan penyelesaian:', 'Sudah ditangani');
+      if (catatan === null) return;
+      elrRun().withSuccessHandler(function(res) { alert(res.message); adm_muatTiketBantuan(); }).adminSelesaikanTiketBantuan(ADM_SCH_ID, idTiket, catatan);
+    }
+    function adm_simpanPinBk() {
+      elrRun().withSuccessHandler(function(res) {
+        alert(res.message);
+        document.getElementById('adm-pin-pass').value = '';
+        if (res.status === 'success') { document.getElementById('adm-pin-baru').value = ''; document.getElementById('adm-box-reset-pin').classList.add('hidden'); adm_muatTiketBantuan(); }
+      }).withFailureHandler(function(err) { alert('Gagal mereset PIN: ' + err.message); }).adminResetPinBrankasBk(ADM_SCH_ID, {
+        username: document.getElementById('adm-pin-user').value.trim(),
+        password: document.getElementById('adm-pin-pass').value,
+        pinBaru: document.getElementById('adm-pin-baru').value.trim(),
+        idTiket: document.getElementById('adm-pin-tiket').value
+      });
+    }
+
+    function adm_resetPass(uname) {
+      elrRun().withSuccessHandler(function(res) { alert(res.message); }).adminResetPasswordPengguna(ADM_SCH_ID, uname);
+    }
+
+    function adm_simpanMapel() {
+      var nm = document.getElementById('mpl-nama').value.trim();
+      if (!nm) return alert('Isi nama mata pelajaran!');
+      elrRun().withSuccessHandler(function(res) {
+        if (res && res.bundle) ADM_DATA_CFG = res.bundle;
+        adm_updateStatistik();
+        adm_renderModul('MAPEL');
+      }).adminSimpanMasterMapel(ADM_SCH_ID, nm);
+    }
+
+    function adm_simpanJadwal() {
+      elrRun().withSuccessHandler(function(res) {
+        if (res && res.bundle) ADM_DATA_CFG = res.bundle;
+        adm_renderModul('JADWAL');
+      }).adminSimpanJadwalKbm(ADM_SCH_ID, {
+        hari: document.getElementById('jdw-hari').value,
+        jp: document.getElementById('jdw-jp').value,
+        waktu: document.getElementById('jdw-waktu').value,
+        kelas: document.getElementById('jdw-kelas').value,
+        mapel: document.getElementById('jdw-mapel').value
+      });
+    }
+
+    function adm_hapusJadwal(rowIndex) {
+      elrRun().withSuccessHandler(function(res) {
+        if (res && res.bundle) ADM_DATA_CFG = res.bundle;
+        adm_renderModul('JADWAL');
+      }).adminHapusJadwalKbm(ADM_SCH_ID, rowIndex);
+    }
+
+    // AKSI TAMBAH, EDIT & HAPUS KKTP (MODUL 6)
+    function adm_editKktpByIdx(idx) {
+      var item = (ADM_DATA_CFG.kktpList || [])[idx];
+      if (!item) return;
+      document.getElementById('adm-kktp-edit-row').value = JSON.stringify({ rowIndex: item.rowIndex, sourceTab: item.sourceTab || 'MASTER_KURIKULUM_KKTP' });
+      document.getElementById('adm-kktp-form-judul').innerText = 'Edit Pengaturan Batas Minimal KKTP';
+      document.getElementById('adm-kktp-mapel').value = item.mapel || '';
+      document.getElementById('adm-kktp-kelas').value = item.kelas || '';
+      document.getElementById('adm-kktp-semester').value = item.semester || '';
+      document.getElementById('adm-kktp-min').value = item.kktp || 75;
+      document.getElementById('adm-kktp-maks').value = item.maksRapor || 98;
+      document.getElementById('adm-kktp-btn-simpan').innerText = 'Update KKTP';
+    }
+
+    function adm_resetFormKktp() {
+      document.getElementById('adm-kktp-edit-row').value = '';
+      document.getElementById('adm-kktp-form-judul').innerText = 'Tambah Pengaturan Batas Minimal KKTP';
+      document.getElementById('adm-kktp-mapel').value = '';
+      document.getElementById('adm-kktp-kelas').value = '';
+      document.getElementById('adm-kktp-semester').value = '';
+      document.getElementById('adm-kktp-min').value = 75;
+      document.getElementById('adm-kktp-maks').value = 98;
+      document.getElementById('adm-kktp-btn-simpan').innerText = 'Simpan KKTP';
+    }
+
+    function adm_simpanAtauUpdateKktp() {
+      var rawMeta = document.getElementById('adm-kktp-edit-row').value;
+      var payload = {
+        kurikulum: 'Kurikulum Merdeka',
+        mapel: document.getElementById('adm-kktp-mapel').value.trim() || 'Semua Mata Pelajaran',
+        kelas: document.getElementById('adm-kktp-kelas').value.trim() || 'Tingkat X',
+        semester: document.getElementById('adm-kktp-semester').value.trim() || 'Semester Ganjil',
+        kktp: Number(document.getElementById('adm-kktp-min').value || 75),
+        maksRapor: Number(document.getElementById('adm-kktp-maks').value || 98)
+      };
+      if (rawMeta) {
+        var meta = JSON.parse(rawMeta);
+        payload.rowIndex = meta.rowIndex;
+        payload.sourceTab = meta.sourceTab;
+        elrRun().withSuccessHandler(function(res) {
+          alert(res.message);
+          if (res && res.bundle) ADM_DATA_CFG = res.bundle;
+          adm_updateStatistik();
+          adm_renderModul('KKTP');
+        }).adminEditMasterKktp(ADM_SCH_ID, payload);
+      } else {
+        elrRun().withSuccessHandler(function(res) {
+          alert('Pengaturan batas minimal KKTP berhasil disimpan!');
+          if (res && res.bundle) ADM_DATA_CFG = res.bundle;
+          adm_updateStatistik();
+          adm_renderModul('KKTP');
+        }).adminSimpanMasterKktp(ADM_SCH_ID, payload);
+      }
+    }
+
+    function adm_hapusKktpByIdx(idx) {
+      var item = (ADM_DATA_CFG.kktpList || [])[idx];
+      if (!item) return;
+      if (!confirm('Hapus pengaturan KKTP untuk [' + (item.mapel || 'Semua Mapel') + ' - ' + (item.kelas || '') + ']?')) return;
+      elrRun().withSuccessHandler(function(res) {
+        alert(res.message);
+        if (res && res.bundle) ADM_DATA_CFG = res.bundle;
+        adm_updateStatistik();
+        adm_renderModul('KKTP');
+      }).adminHapusMasterKktp(ADM_SCH_ID, item.sourceTab || 'MASTER_KURIKULUM_KKTP', item.rowIndex);
+    }
+
+    function adm_simpanRaker() {
+      elrRun().withSuccessHandler(function(res) {
+        alert(res.message);
+        if (res && res.bundle) ADM_DATA_CFG = res.bundle;
+        adm_renderModul('RAKER');
+      }).adminSimpanAturanRaker(ADM_SCH_ID, {
+        jenis: document.getElementById('rkr-jenis').value,
+        kriteria: document.getElementById('rkr-kriteria').value,
+        nilai: document.getElementById('rkr-nilai').value
+      });
+    }
+
+    function adm_muatAturanReset() {
+      elrRun().withSuccessHandler(function(r) {
+        var p = document.getElementById('rkr-reset-poin'), al = document.getElementById('rkr-reset-alpa');
+        if (!p || !al || !r || r.status !== 'success') return;
+        p.value = r.aturan.poin ? 'YA' : 'TIDAK'; al.value = r.aturan.alpa ? 'YA' : 'TIDAK';
+        p.disabled = al.disabled = document.getElementById('rkr-reset-simpan').disabled = false;
+        document.getElementById('rkr-reset-ket').textContent = 'Tahun ajaran aktif ' + r.tahunAjaran + '. Bila direset, hitungan dimulai sejak 1 Juli tahun awal tahun ajaran aktif. Catatan lama tidak dihapus dan muncul lagi bila pilihan dikembalikan.';
+      }).withFailureHandler(function(e) { var k = document.getElementById('rkr-reset-ket'); if (k) k.textContent = 'Gagal memuat pilihan: ' + e.message; }).adminGetAturanReset(ADM_SCH_ID);
+    }
+    function adm_simpanAturanReset() {
+      var form = { poin: document.getElementById('rkr-reset-poin').value === 'YA', alpa: document.getElementById('rkr-reset-alpa').value === 'YA' };
+      if ((form.poin || form.alpa) && !confirm('Terapkan reset per tahun ajaran? Pilihan ini berlaku di semua peran.')) return;
+      elrRun().withSuccessHandler(function(r) { alert(r.message); }).withFailureHandler(function(e) { alert('Gagal menyimpan: ' + e.message); }).adminSimpanAturanReset(ADM_SCH_ID, form);
+    }
+
+    function adm_editRaker(ix) {
+      var r = (ADM_DATA_CFG.rakerList || [])[ix], tr = document.getElementById('rkr-baris-' + ix);
+      if (!r || !tr) return;
+      tr.cells[1].innerHTML = '<input type="text" id="rkr-edit-kriteria-' + ix + '" class="w-full p-1 border rounded bg-white font-bold">';
+      tr.cells[2].innerHTML = '<input type="number" step="any" id="rkr-edit-nilai-' + ix + '" class="w-20 p-1 border rounded bg-white text-center font-black">';
+      tr.cells[3].innerHTML = '<button type="button" onclick="adm_simpanEditRaker(' + ix + ')" class="px-2 py-0.5 mr-1 bg-emerald-600 text-white rounded text-[10px] font-bold">Simpan</button><button type="button" onclick="adm_renderModul(\'RAKER\')" class="px-2 py-0.5 bg-slate-500 text-white rounded text-[10px] font-bold">Batal</button>';
+      document.getElementById('rkr-edit-kriteria-' + ix).value = r.kriteria;
+      document.getElementById('rkr-edit-nilai-' + ix).value = Math.abs(r.nilai);
+    }
+
+    function adm_simpanEditRaker(ix) {
+      var r = (ADM_DATA_CFG.rakerList || [])[ix];
+      var kriteria = document.getElementById('rkr-edit-kriteria-' + ix).value.trim();
+      var angka = document.getElementById('rkr-edit-nilai-' + ix).value.trim();
+      if (!kriteria || angka === '' || isNaN(Number(angka))) return alert('Isi kriteria dan angka poin.');
+      var pengurang = Number(r.nilai) < 0;
+      elrRun().withSuccessHandler(function(res) {
+        alert(res.message);
+        if (res && res.bundle) ADM_DATA_CFG = res.bundle;
+        adm_renderModul('RAKER');
+      }).withFailureHandler(function(e) { alert('Gagal menyimpan: ' + e.message); }).adminSimpanAturanRaker(ADM_SCH_ID, {
+        sourceTab: r.sourceTab, rowIndex: r.rowIndex, jenis: r.jenis, kriteria: kriteria,
+        nilai: pengurang ? -Math.abs(Number(angka)) : Math.abs(Number(angka))
+      });
+    }
+
+    function adm_hapusRaker(src, rowIdx) {
+      elrRun().withSuccessHandler(function(res) {
+        if (res && res.bundle) ADM_DATA_CFG = res.bundle;
+        adm_renderModul('RAKER');
+      }).adminHapusAturanRaker(ADM_SCH_ID, src, rowIdx);
+    }
+
+    function adm_simpanTemplate() {
+      var kat = document.getElementById('tpl-kat').value;
+      var jdl = document.getElementById('tpl-judul').value.trim();
+      var url = document.getElementById('tpl-url').value.trim();
+      if (!jdl) return alert('Isi nama template!');
+      elrRun().withSuccessHandler(function(res) {
+        alert(res.message);
+        if (res && res.bundle) ADM_DATA_CFG = res.bundle;
+        adm_renderModul('TEMPLATE');
+      }).adminSimpanTemplateLengkap(ADM_SCH_ID, kat, {
+        jenisRapor: jdl, tahap: jdl, namaTemplate: jdl, pihakPembuat: 'Admin Sekolah',
+        tingkat: 'Semua Tingkat', semester: 'Ganjil & Genap', pejabat: 'Wali Kelas / BK / Wakil',
+        urlFile: url, keterangan: url, isiKlausul: url
+      });
+    }
+
+    function adm_muatPresensiGuru() {
+      var box = document.getElementById('adm-presensi-list');
+      if (!box) return;
+      box.textContent = 'Memuat...';
+      elrRun().withSuccessHandler(function(res) {
+        var list = (res && res.list) || [];
+        box.innerHTML = !list.length ? '<span class="text-slate-400">Belum ada presensi GPS.</span>' : '<table class="w-full text-left border-collapse text-[11px]"><thead class="bg-lime-100"><tr><th class="p-1.5 border">Waktu</th><th class="p-1.5 border">Guru</th><th class="p-1.5 border">Kelas</th><th class="p-1.5 border">Status Lokasi</th><th class="p-1.5 border">Selfie</th></tr></thead><tbody>' + list.map(function(p) {
+          var foto = /^https:\/\//.test(p.urlSelfie) ? '<a href="' + adm_amanTeks(p.urlSelfie) + '" target="_blank" rel="noopener" class="text-sky-700 underline">Buka</a>' : '-';
+          return '<tr><td class="p-1.5 border">' + adm_amanTeks(p.waktu) + '</td><td class="p-1.5 border font-bold">' + adm_amanTeks(p.nama) + '</td><td class="p-1.5 border">' + adm_amanTeks(p.kelas) + '</td><td class="p-1.5 border">' + adm_amanTeks(p.status) + '</td><td class="p-1.5 border">' + foto + '</td></tr>';
+        }).join('') + '</tbody></table>';
+      }).withFailureHandler(function(e) { box.textContent = 'Gagal memuat: ' + e.message; }).adminGetPresensiGuru(ADM_SCH_ID);
+    }
+
+    function adm_simpanGeo() {
+      var lat = document.getElementById('geo-lat').value.trim();
+      var lng = document.getElementById('geo-lng').value.trim();
+      var rad = document.getElementById('geo-rad').value.trim();
+      elrRun().withSuccessHandler(function(res) {
+        ADM_PROFIL.latitude = lat; ADM_PROFIL.longitude = lng; ADM_PROFIL.radius = rad;
+        alert(res.message);
+      }).adminSimpanGeofencing(ADM_SCH_ID, { latitude: lat, longitude: lng, radius: rad });
+    }
+
+    function adm_simpanKalender() {
+      var jdl = document.getElementById('kal-judul').value.trim();
+      if (!jdl) return alert('Isi judul agenda kalender!');
+      elrRun().withSuccessHandler(function(res) {
+        alert(res.message);
+        if (res && res.bundle) ADM_DATA_CFG = res.bundle;
+        adm_renderModul('GEOFENCE');
+      }).adminSimpanKalenderAkademik(ADM_SCH_ID, {
+        judul: jdl,
+        semester: document.getElementById('kal-sem').value,
+        urlFile: document.getElementById('kal-url').value.trim()
+      });
+    }
+
+    function adm_simpanTatib() {
+      var pr = document.getElementById('ttb-perihal').value.trim();
+      if (!pr) return alert('Isi perihal tata tertib!');
+      elrRun().withSuccessHandler(function(res) {
+        alert(res.message);
+        if (res && res.bundle) ADM_DATA_CFG = res.bundle;
+        adm_renderModul('FITUR');
+      }).adminSimpanTataTertib(ADM_SCH_ID, {
+        pembuat: 'Admin Sekolah',
+        perihal: pr,
+        ketentuan: document.getElementById('ttb-ket').value.trim()
+      });
+    }
+
+    function adm_luluskanSiswa(rowIndex, nama) {
+      if (!confirm('Luluskan [' + nama + '] dan pindahkan ke Tab Siswa Lulus?')) return;
+      elrRun().withSuccessHandler(function(res) {
+        ADM_DATA_SISWA = res;
+        adm_updateStatistik();
+        adm_renderModul('SISWA');
+      }).adminLuluskanSiswaKelasXii(ADM_SCH_ID, rowIndex);
+    }
+
+    function adm_simpanRedaksiAlpa() {
+      elrRun().withSuccessHandler(function(res) { alert(res.message); }).adminSimpanRedaksiAlpa(ADM_SCH_ID, {
+        alpa3: document.getElementById('red-alpa-3').value,
+        alpa5: document.getElementById('red-alpa-5').value,
+        alpa7: document.getElementById('red-alpa-7').value,
+        alpa10: document.getElementById('red-alpa-10').value
+      });
+    }
+
+
+    var adm_tabJadwalUtama = 'KBM';
+    var adm_jdwTingkatAktif = 'X';
+    var adm_jdwKelasAktif = 'X-1';
+    var adm_peranSaklarAktif = 'Guru Mapel';
+
+    function adm_tidakNaikKelas(rowIndex, nama) {
+      var alasan = prompt('Masukkan keterangan / alasan Tidak Naik Kelas untuk [' + nama + ']:', 'Tidak Naik Kelas T.A. ' + ADM_PROFIL.tahunAjaranAktif);
+      if (alasan === null) return;
+      elrRun().withSuccessHandler(function(res) {
+        ADM_DATA_SISWA = res;
+        adm_updateStatistik();
+        adm_renderModul('SISWA');
+      }).adminTidakNaikkanKelasSiswa(ADM_SCH_ID, rowIndex, alasan);
+    }
+
+    function adm_simpanPiketHarian() {
+      var guru = document.getElementById('pkt-in-guru').value.trim();
+      if (!guru) return alert('Isi nama guru piket!');
+      elrRun().withSuccessHandler(function(res) {
+        if (res && res.bundle) ADM_DATA_CFG = res.bundle;
+        adm_renderModul('JADWAL');
+      }).adminSimpanJadwalPiket(ADM_SCH_ID, {
+        hari: document.getElementById('pkt-in-hari').value,
+        guru: guru,
+        pos: document.getElementById('pkt-in-pos').value.trim() || 'Gerbang Utama & Kontrol Rombel'
+      });
+    }
+
+    function adm_hapusTemplate(srcTab, rowIdx) {
+      if (!confirm('Hapus baris template dokumen ini?')) return;
+      elrRun().withSuccessHandler(function(res) {
+        alert(res.message);
+        if (res && res.bundle) ADM_DATA_CFG = res.bundle;
+        adm_renderModul('TEMPLATE');
+      }).adminHapusTemplateDokumen(ADM_SCH_ID, srcTab, rowIdx);
+    }
+
+    function adm_simpanSaklarFiturPeran() {
+      var obj = {};
+      Array.prototype.forEach.call(document.querySelectorAll('.adm-cek-saklar-fitur'), function(cb) {
+        obj[cb.getAttribute('data-kode')] = !!cb.checked;
+      });
+      elrRun().withSuccessHandler(function(res) {
+        alert(res.message);
+        if (res && res.bundle) ADM_DATA_CFG = res.bundle;
+        adm_renderModul('FITUR');
+      }).adminSimpanFiturPeranLengkap(ADM_SCH_ID, adm_peranSaklarAktif, obj);
+    }
+
+  </script>
+<script>
+  // ================= INPUT & EKSPOR DOKUMEN PADA TIAP FITUR =================
+  var ELR_IO_LEWATI = /(ujian|dokumen-io|foto|percakapan|notif|spesimen|ganti|login|password)/i;
+  function elrIoNorm_(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9؀-ۿ]/g, ''); }
+  function elrIoAman_(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function elrIoTampak_(el) { return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length); }
+  // Salinan isi fitur apa adanya: kotak isian menjadi teks, tombol dan bagian tersembunyi dibuang.
+  function elrIoSalinan_(kartu) {
+    var salin = kartu.cloneNode(true), asli = kartu.querySelectorAll('*'), tiru = salin.querySelectorAll('*'), buang = [], ganti = [];
+    for (var i = 0; i < asli.length; i++) {
+      var a = asli[i], b = tiru[i], tag = a.tagName;
+      if (tag === 'BUTTON' || tag === 'SCRIPT' || tag === 'STYLE' || a.hasAttribute('data-elr-io') || (tag !== 'OPTION' && tag !== 'BR' && !elrIoTampak_(a)) || (tag === 'INPUT' && /^(password|file|hidden)$/i.test(a.type))) { buang.push(b); continue; }
+      if (tag === 'SELECT') ganti.push([b, a.selectedIndex >= 0 ? a.options[a.selectedIndex].text : '']);
+      else if (tag === 'TEXTAREA') ganti.push([b, a.value]);
+      else if (tag === 'INPUT') ganti.push([b, /^(checkbox|radio)$/i.test(a.type) ? (a.checked ? '[x] ' : '[ ] ') : a.value]);
+    }
+    ganti.forEach(function(g) { var s = document.createElement('span'); s.textContent = g[1]; s.style.whiteSpace = 'pre-wrap'; if (g[0].parentNode) g[0].parentNode.replaceChild(s, g[0]); });
+    buang.forEach(function(b) { if (b.parentNode) b.parentNode.removeChild(b); });
+    return salin.innerHTML;
+  }
+  function elrIoJudul_(kartu) { var h = kartu.querySelector('h3'); return ((h && h.innerText) || 'Dokumen').trim(); }
+  function elrIoEkspor(kartu, fmt) {
+    var isi = elrIoSalinan_(kartu), nama = elrIoJudul_(kartu).replace(/[^A-Za-z0-9]+/g, '_').slice(0, 60) || 'Dokumen';
+    var gaya = '<style>body{font-family:Arial,sans-serif;font-size:10pt;}table{border-collapse:collapse;width:100%;}th,td{border:1px solid #333;padding:4px;vertical-align:top;}@page{size:landscape;margin:10mm;}</style>';
+    if (fmt === 'PDF') {
+      var w = window.open('', '_blank');
+      if (!w) return alert('Izinkan jendela pop-up untuk mencetak ke PDF.');
+      w.document.write('<html><head><meta charset="utf-8"><title>' + nama + '</title>' + gaya + '</head><body>' + isi + '<script>window.onload=function(){window.print();};<\/script></body></html>');
+      w.document.close(); return;
+    }
+    var blob = new Blob(['', '<html><head><meta charset="utf-8">' + gaya + '</head><body>' + isi + '</body></html>'], { type: fmt === 'WORD' ? 'application/msword' : 'application/vnd.ms-excel' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nama + (fmt === 'WORD' ? '.doc' : '.xls');
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+  // Baris teks dari file HTML (hasil ekspor aplikasi ini) atau CSV/TXT: dibaca langsung di perangkat.
+  function elrIoBarisDariTeks_(teks) {
+    if (/^?\s*</.test(teks)) {
+      var d = new DOMParser().parseFromString(teks, 'text/html'), out = [], tr = d.querySelectorAll('tr');
+      Array.prototype.forEach.call(tr, function(r) { out.push(Array.prototype.map.call(r.cells, function(c) { return c.textContent.replace(/\s+/g, ' ').trim(); }).join('\t')); });
+      return out.length ? out : (d.body.textContent || '').split(/\n+/);
+    }
+    return teks.replace(/^/, '').split(/\r?\n/);
+  }
+  function elrIoPecah_(baris) { return baris.indexOf('\t') !== -1 ? baris.split('\t') : (baris.indexOf('|') !== -1 ? baris.split('|') : (baris.indexOf(';') !== -1 ? baris.split(';') : baris.split(','))); }
+  function elrIoTabelIsian_(kartu) {
+    return Array.prototype.filter.call(kartu.querySelectorAll('table'), function(t) { return elrIoTampak_(t) && t.querySelector('tbody input:not([type=file]):not([type=checkbox]), tbody select'); });
+  }
+  // Mengisi tabel: baris dicocokkan lewat nama, kolom lewat judul kolom. Kolom hasil hitungan tidak ditimpa.
+  function elrIoIsiTabel_(tabel, baris) {
+    var kepala = tabel.tHead && tabel.tHead.rows.length ? Array.prototype.map.call(tabel.tHead.rows[tabel.tHead.rows.length - 1].cells, function(c) { return elrIoNorm_(c.innerText); }) : [];
+    var data = baris.map(function(b) { return elrIoPecah_(b).map(function(x) { return x.trim(); }); });
+    var iHead = -1;
+    for (var i = 0; i < data.length && iHead < 0; i++) if (data[i].filter(function(x) { return x && kepala.indexOf(elrIoNorm_(x)) !== -1; }).length >= 2) iHead = i;
+    if (iHead < 0) return { baris: 0, sel: 0, alasan: 'Judul kolom pada file tidak sama dengan judul kolom tabel. Cara termudah: Ekspor Excel dulu, isi file itu, lalu input kembali.' };
+    var peta = [];
+    data[iHead].forEach(function(h, k) { var n = elrIoNorm_(h), kol = kepala.indexOf(n); if (n && kol !== -1 && !/(rata|rapor|raport|deskripsi|predikat|override|kirim|aksi|nama|^no$)/.test(n)) peta.push([k, kol]); });
+    var jmlBaris = 0, jmlSel = 0;
+    Array.prototype.forEach.call(tabel.tBodies[0] ? tabel.tBodies[0].rows : [], function(tr) {
+      var sel = Array.prototype.map.call(tr.cells, function(c) { return elrIoNorm_(c.innerText); });
+      var cocok = null;
+      for (var j = iHead + 1; j < data.length && !cocok; j++) if (data[j].some(function(x) { var n = elrIoNorm_(x); return n.length > 2 && !/^\d+$/.test(n) && sel.indexOf(n) !== -1; })) cocok = data[j];
+      if (!cocok) return;
+      var kena = 0;
+      peta.forEach(function(p) {
+        var el = tr.cells[p[1]] && tr.cells[p[1]].querySelector('input:not([type=file]):not([type=checkbox]), select, textarea'), v = String(cocok[p[0]] === undefined ? '' : cocok[p[0]]).trim();
+        if (!el || el.disabled || el.readOnly || v === '') return;
+        if (el.tagName === 'SELECT') {
+          var o = Array.prototype.filter.call(el.options, function(x) { return elrIoNorm_(x.value) === elrIoNorm_(v) || elrIoNorm_(x.text) === elrIoNorm_(v); })[0];
+          if (!o) return; el.value = o.value;
+        } else { if (el.type === 'number') { v = v.replace(',', '.'); if (isNaN(Number(v))) return; } el.value = v; }
+        el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); kena++;
+      });
+      if (kena) { jmlBaris++; jmlSel += kena; }
+    });
+    return { baris: jmlBaris, sel: jmlSel, alasan: jmlSel ? '' : 'Tidak ada nama atau nilai yang cocok.' };
+  }
+  function elrIoPanelInput(kartu) {
+    var lama = kartu.querySelector('[data-elr-io="panel"]');
+    if (lama) { lama.parentNode.removeChild(lama); return; }
+    var p = document.createElement('div');
+    p.setAttribute('data-elr-io', 'panel'); p.className = 'p-2.5 bg-sky-50 border-2 border-sky-300 rounded-2xl space-y-2 shrink-0 overflow-y-auto';
+    p.style.maxHeight = '45vh';
+    p.innerHTML = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><label class="text-[11px] font-black block">File Word, Excel, PDF, CSV, atau TXT<input type="file" data-r="file" accept=".doc,.docx,.xls,.xlsx,.csv,.pdf,.txt" class="w-full p-1.5 border rounded-xl bg-white font-normal"></label>' +
+      '<label class="text-[11px] font-black block">atau Link Google Drive<input type="url" data-r="link" placeholder="https://drive.google.com/..." class="w-full p-2 border rounded-xl bg-white font-normal"></label></div>' +
+      '<button type="button" data-r="baca" class="w-full py-2 bg-sky-700 text-white font-black rounded-xl">1. Baca Dokumen</button><div data-r="hasil" class="hidden space-y-2"><label class="text-[11px] font-black block">Isi yang terbaca (boleh dirapikan dulu):<textarea data-r="teks" rows="4" class="w-full p-2 border rounded-xl bg-white font-mono text-[10px]"></textarea></label>' +
+      '<label class="text-[11px] font-black block">Masukkan ke:<select data-r="tujuan" class="w-full p-2 border rounded-xl bg-white font-bold"></select></label><button type="button" data-r="pakai" class="w-full py-2 bg-emerald-700 text-white font-black rounded-xl">2. Isikan</button><p class="text-[10px] text-slate-600">Data baru tersimpan setelah Anda menekan tombol simpan atau kirim milik fitur ini.</p></div><p data-r="ket" class="text-[11px] font-bold text-sky-950"></p>';
+    var bar = kartu.querySelector('[data-elr-io="bar"]'); bar.parentNode.insertBefore(p, bar.nextSibling);
+    var q = function(r) { return p.querySelector('[data-r="' + r + '"]'); }, tujuan = [];
+    var tampilkan = function(baris) {
+      q('teks').value = baris.join('\n').replace(/\n{3,}/g, '\n\n'); q('hasil').classList.remove('hidden');
+      tujuan = elrIoTabelIsian_(kartu).map(function(t, i) { return { label: 'Tabel isian ' + (i + 1) + ' (dicocokkan lewat nama & judul kolom)', tabel: t }; });
+      Array.prototype.forEach.call(kartu.querySelectorAll('textarea, input[type=text], input:not([type])'), function(el) {
+        if (p.contains(el) || el.closest('tbody') || el.readOnly || el.disabled || !elrIoTampak_(el)) return;
+        var lbl = (el.labels && el.labels[0] && el.labels[0].innerText) || el.getAttribute('placeholder') || el.getAttribute('aria-label') || el.id || 'Kotak isian';
+        tujuan.push({ label: 'Kotak: ' + lbl.replace(/\s+/g, ' ').slice(0, 70), el: el });
+      });
+      q('tujuan').innerHTML = tujuan.map(function(t, i) { return '<option value="' + i + '">' + elrIoAman_(t.label) + '</option>'; }).join('') || '<option value="">Fitur ini tidak punya kotak isian yang terbuka</option>';
+      q('ket').textContent = baris.length + ' baris terbaca.';
+    };
+    q('baca').onclick = function() {
+      var f = q('file').files[0], link = q('link').value.trim();
+      if (!f && !link) return alert('Pilih file atau tempel Link Google Drive.');
+      if (f && f.size > 5 * 1024 * 1024) return alert('Ukuran file maksimal 5 MB.');
+      var keServer = function(payload) {
+        q('ket').textContent = 'Membaca dokumen...';
+        elrRun().withSuccessHandler(function(r) { if (!r || r.status !== 'success') { q('ket').textContent = (r && r.message) || 'Dokumen gagal dibaca.'; return; } tampilkan(r.baris); })
+          .withFailureHandler(function(e) { q('ket').textContent = 'Dokumen gagal dibaca: ' + e.message; }).elrBacaDokumen(typeof GLOBAL_SCH_ID !== 'undefined' ? GLOBAL_SCH_ID : (typeof ADM_SCH_ID !== 'undefined' ? ADM_SCH_ID : ''), payload);
+      };
+      if (!f) return keServer({ gdriveUrl: link });
+      var awal = new FileReader();
+      awal.onload = function() {
+        var kepalaTeks = String(awal.result);
+        if (/\.(csv|txt)$/i.test(f.name) || /^?\s*<(html|!doctype|table)/i.test(kepalaTeks)) {
+          var penuh = new FileReader(); penuh.onload = function() { tampilkan(elrIoBarisDariTeks_(String(penuh.result))); }; penuh.readAsText(f); return;
+        }
+        var biner = new FileReader(); biner.onload = function() { keServer({ b64File: biner.result, fileName: f.name, mimeType: f.type }); }; biner.readAsDataURL(f);
+      };
+      awal.readAsText(f.slice(0, 400));
+    };
+    q('pakai').onclick = function() {
+      var t = tujuan[Number(q('tujuan').value)], teks = q('teks').value;
+      if (!t) return alert('Tidak ada tujuan isian pada tampilan ini.');
+      if (t.tabel) { var h = elrIoIsiTabel_(t.tabel, teks.split('\n')); q('ket').textContent = h.sel ? (h.sel + ' isian pada ' + h.baris + ' baris sudah diisi. Periksa, lalu simpan atau kirim.') : h.alasan; return; }
+      if (t.el.value.trim() && !confirm('Kotak ini sudah berisi. Ganti isinya?')) return;
+      t.el.value = t.el.tagName === 'TEXTAREA' ? teks.trim() : teks.replace(/\s+/g, ' ').trim();
+      t.el.dispatchEvent(new Event('input', { bubbles: true })); t.el.dispatchEvent(new Event('change', { bubbles: true }));
+      q('ket').textContent = 'Sudah diisikan. Periksa, lalu simpan atau kirim.';
+    };
+  }
+  function elrPasangIo(kartu) {
+    if (!kartu || kartu.querySelector('[data-elr-io="bar"]') || kartu.querySelector('input[type=password]')) return;
+    var kepala = kartu.firstElementChild; if (!kepala) return;
+    var sudahEkspor = /eksporKeWordDariEl|adm_eksporArea|univ_eksporPratinjau/.test(kepala.innerHTML);
+    var bar = document.createElement('div');
+    bar.setAttribute('data-elr-io', 'bar'); bar.className = 'flex flex-wrap items-center gap-1.5 shrink-0';
+    var tombol = function(teks, warna, aksi) { var b = document.createElement('button'); b.type = 'button'; b.className = 'px-2.5 py-1.5 rounded-xl font-black text-[11px] text-white ' + warna; b.textContent = teks; b.onclick = aksi; bar.appendChild(b); };
+    tombol('Input Dokumen (Word/PDF/Excel/Drive)', 'bg-sky-700', function() { elrIoPanelInput(kartu); });
+    if (!sudahEkspor) {
+      tombol('Ekspor PDF', 'bg-rose-600', function() { elrIoEkspor(kartu, 'PDF'); });
+      tombol('Ekspor Word', 'bg-blue-700', function() { elrIoEkspor(kartu, 'WORD'); });
+      tombol('Ekspor Excel', 'bg-emerald-700', function() { elrIoEkspor(kartu, 'EXCEL'); });
+    }
+    kartu.insertBefore(bar, kepala.nextSibling);
+  }
+  (function() {
+    var asli = window.adm_renderModul;
+    if (asli) window.adm_renderModul = function(mod) {
+      asli.apply(this, arguments);
+      var m = document.getElementById('adm-modal-modul'), kartu = m && m.firstElementChild;
+      if (!kartu) return;
+      var lama = kartu.querySelector('[data-elr-io="panel"]'); if (lama) lama.parentNode.removeChild(lama);
+      elrPasangIo(kartu);
+    };
+  })();
+</script>
+</body>
+</html>
