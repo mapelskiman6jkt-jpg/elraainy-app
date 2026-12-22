@@ -1,0 +1,682 @@
+<!-- ==========================================================================
+     MODUL TERISOLASI: PORTAL KEPALA MADRASAH / KEPALA SEKOLAH (FINAL v13)
+     ========================================================================== -->
+<div id="portal-kamad" class="portal-view min-h-screen bg-gradient-to-br from-slate-200 via-emerald-50 to-teal-100 p-3 sm:p-6 text-slate-800 hidden">
+  <div class="max-w-7xl mx-auto space-y-4">
+    <header class="ios-glass p-4 sm:p-5 rounded-3xl flex flex-wrap justify-between items-center shadow-sm gap-3">
+      <div class="flex items-center space-x-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-700 to-teal-600 text-white flex items-center justify-center text-xl font-black shadow">
+          <i class="fa-solid fa-crown"></i>
+        </div>
+        <div>
+          <span class="px-2.5 py-0.5 bg-emerald-100 text-emerald-950 rounded-full text-[10px] font-black uppercase">
+            DASHBOARD UTAMA <span class="pdk-lbl-sebutan-kepala uppercase">KEPALA MADRASAH</span> &bull; Tahun Ajaran: <span class="pdk-lbl-ta-sekolah">2026-2027</span>
+          </span>
+          <h1 class="text-base sm:text-xl font-black text-slate-900 mt-0.5"><span class="pdk-nama-user">Dr. H. Syafrizal Anwar, M.Pd.</span></h1>
+          <p class="text-xs text-slate-600 font-semibold"><span class="pdk-lbl-sebutan-kepala">Kepala Madrasah</span> &bull; <span class="pdk-lbl-nama-sekolah">MAN 2 Padang</span></p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer">Kembali</button>
+        <button type="button" onclick="kembaliKeBerandaPortal()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">Beranda</button>
+        <button type="button" onclick="keluarKeHalamanSekolah()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">Keluar</button>
+      </div>
+    </header>
+
+    <div id="kmd-banner-notif-ttd" class="hidden ios-card p-4 rounded-3xl border-2 border-amber-400 bg-amber-50/95 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center font-black"><i class="fa-solid fa-bell"></i></span>
+        <div>
+          <b id="kmd-teks-notif-ttd" class="text-amber-950 block">Ada Permohonan TTD &amp; Stempel Menunggu Persetujuan Anda!</b>
+          <span class="text-[11px] text-amber-800">Klik tombol di samping untuk meninjau dokumen dan menyetujui (otomatis membubuhkan TTD &amp; Stempel Sekolah di seluruh halaman pengesahan).</span>
+        </div>
+      </div>
+      <button type="button" onclick="kmd_bukaPanelTtdElektronik()" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl font-black text-xs shadow cursor-pointer">Tinjau &amp; Setujui TTD &rarr;</button>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-sky-300">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center"><i class="fa-solid fa-compass-drafting"></i></span>
+            <span class="px-2 py-0.5 bg-sky-100 text-sky-900 rounded-full text-[10px] font-black">Read-Only</span>
+          </div>
+          <h3 class="font-black text-sm text-slate-900">1. Monitoring Wakil Kurikulum</h3>
+          <p class="text-xs text-slate-500">Laporan lengkap kurikulum (Read-Only): Arsip Perangkat Ajar, Sertifikat Prestasi, Surat Dispensasi, SP Tahap III &amp; Leger Nilai.</p>
+        </div>
+        <button type="button" onclick="kmd_bukaMonitoringKurikulum()" class="mt-4 w-full py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+      </div>
+
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-rose-300">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center"><i class="fa-solid fa-gavel"></i></span>
+            <span id="kmd-badge-kasus-kes" class="px-2 py-0.5 bg-rose-100 text-rose-900 rounded-full text-[10px] font-black">Read-Only</span>
+          </div>
+          <h3 class="font-black text-sm text-slate-900">2. Monitoring Wakil Kesiswaan</h3>
+          <p class="text-xs text-slate-500">Laporan kedisiplinan (Read-Only): Rekapitulasi Poin Pelanggaran, Akumulasi Alpa &amp; Arsip Surat Perjanjian.</p>
+        </div>
+        <button type="button" onclick="kmd_bukaMonitoringKesiswaan()" class="mt-4 w-full py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+      </div>
+
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-indigo-300">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center"><i class="fa-solid fa-chalkboard-user"></i></span>
+            <span id="kmd-badge-kbm" class="px-2 py-0.5 bg-indigo-100 text-indigo-900 rounded-full text-[10px] font-black">Read-Only</span>
+          </div>
+          <h3 class="font-black text-sm text-slate-900">3. Monitoring Guru Mapel &amp; KBM</h3>
+          <p class="text-xs text-slate-500">Laporan KBM (Read-Only): Rekap Jurnal Mengajar, Materi/CP-TP, Tugas &amp; Kehadiran Siswa per Kelas.</p>
+        </div>
+        <button type="button" onclick="kmd_bukaMonitoringGuruMapel()" class="mt-4 w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+      </div>
+
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-purple-300">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center"><i class="fa-solid fa-heart-pulse"></i></span>
+            <span id="kmd-badge-bk" class="px-2 py-0.5 bg-purple-100 text-purple-900 rounded-full text-[10px] font-black">Read-Only</span>
+          </div>
+          <h3 class="font-black text-sm text-slate-900">4. Monitoring Layanan BK</h3>
+          <p class="text-xs text-slate-500">Laporan layanan BK (Read-Only): Pelaksanaan Bimbingan Klasikal &amp; Tindak Lanjut Konseling Lintas Peran.</p>
+        </div>
+        <button type="button" onclick="kmd_bukaMonitoringBk()" class="mt-4 w-full py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+      </div>
+
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-emerald-300">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-clipboard-check"></i></span>
+            <span id="kmd-badge-piket" class="px-2 py-0.5 bg-emerald-100 text-emerald-900 rounded-full text-[10px] font-black">Read-Only</span>
+          </div>
+          <h3 class="font-black text-sm text-slate-900">5. Monitoring Absensi Piket</h3>
+          <p class="text-xs text-slate-500">Laporan piket harian (Read-Only): Keterlambatan Siswa, Kehadiran Guru di Kelas &amp; Dispensasi.</p>
+        </div>
+        <button type="button" onclick="kmd_bukaMonitoringPiket()" class="mt-4 w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+      </div>
+
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-teal-300">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center"><i class="fa-solid fa-users-rectangle"></i></span>
+            <span class="px-2 py-0.5 bg-teal-100 text-teal-900 rounded-full text-[10px] font-black">Read-Only</span>
+          </div>
+          <h3 class="font-black text-sm text-slate-900">6. Monitoring Kelas &amp; Rapor Walas</h3>
+          <p class="text-xs text-slate-500">Laporan leger nilai semua rombel &amp; mata pelajaran (Read-Only) dari Wali Kelas.</p>
+        </div>
+        <button type="button" onclick="kmd_bukaMonitoringWalas()" class="mt-4 w-full py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+      </div>
+
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-amber-400 bg-amber-50/40">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-xl bg-amber-200 text-amber-950 flex items-center justify-center"><i class="fa-solid fa-stamp"></i></span>
+            <span id="kmd-badge-ttd-pending" class="px-2 py-0.5 bg-amber-500 text-slate-950 rounded-full text-[10px] font-black">0 Menunggu</span>
+          </div>
+          <h3 class="font-black text-sm text-slate-900">7. Persetujuan &amp; TTD Berstempel</h3>
+          <p class="text-xs text-slate-600">Daftar dokumen yang meminta TTD <span class="pdk-lbl-sebutan-kepala">Kepala Madrasah</span> &amp; Stempel Sekolah. Klik Setujui &rarr; seluruh halaman yang membutuhkan otomatis tertandatangani &amp; berstempel.</p>
+        </div>
+        <button type="button" onclick="kmd_bukaPanelTtdElektronik()" class="mt-4 w-full py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+      </div>
+
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-pink-300">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center"><i class="fa-solid fa-bell"></i></span>
+            <span id="kmd-badge-notif-count" class="px-2 py-0.5 bg-pink-100 text-pink-900 rounded-full text-[10px] font-black">Read-Only</span>
+          </div>
+          <h3 class="font-black text-sm text-slate-900">8. Pusat Notifikasi Eksekutif</h3>
+          <p class="text-xs text-slate-500">Arus notifikasi pengajuan pengesahan dokumen, peringatan Alpa 3/5/7/10 &amp; aktivitas sekolah (Read-Only).</p>
+        </div>
+        <button type="button" onclick="kmd_bukaNotifikasiEksekutif()" class="mt-4 w-full py-2 bg-pink-600 hover:bg-pink-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+      </div>
+
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-emerald-400 bg-emerald-50/40">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-xl bg-emerald-200 text-emerald-950 flex items-center justify-center"><i class="fa-solid fa-pen-nib"></i></span>
+            <span id="kmd-badge-spesimen-st" class="px-2 py-0.5 bg-emerald-100 text-emerald-900 rounded-full text-[10px] font-black">TTD &amp; Stempel</span>
+          </div>
+          <h3 class="font-black text-sm text-slate-900">9. Spesimen TTD &amp; Stempel Sekolah</h3>
+          <p class="text-xs text-slate-600">Gambar atau unggah spesimen tanda tangan <span class="pdk-lbl-sebutan-kepala">Kepala Madrasah</span> &amp; stempel resmi sekolah untuk pengesahan dokumen sekali klik.</p>
+        </div>
+        <button type="button" onclick="kmd_bukaModalSpesimenTtdStempel()" class="mt-4 w-full py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+      </div>
+
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-teal-300">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center"><i class="fa-solid fa-boxes-stacked"></i></span>
+            <span class="px-2 py-0.5 bg-teal-100 text-teal-900 rounded-full text-[10px] font-black">Read-Only</span>
+          </div>
+          <h3 class="font-black text-sm text-slate-900">10. Monitoring Sarana &amp; Prasarana</h3>
+          <p class="text-xs text-slate-500">Laporan Sarpras (Read-Only): Inventaris Aset, Kondisi Ruang, Tiket Kerusakan, Peminjaman &amp; Hibah.</p>
+        </div>
+        <button type="button" onclick="kmd_bukaMonitoringSarpras()" class="mt-4 w-full py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+      </div>
+
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-amber-300">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-file-signature"></i></span>
+            <span class="px-2 py-0.5 bg-amber-100 text-amber-900 rounded-full text-[10px] font-black">Persetujuan</span>
+          </div>
+          <h3 class="font-black text-sm text-slate-900">Persetujuan Pengadaan Sarana</h3>
+          <p class="text-xs text-slate-500">Usulan dari Waka Sarpras diolah menjadi surat resmi permohonan. Jika disetujui, surat kembali ke Waka Sarpras untuk diajukan ke Tata Usaha.</p>
+        </div>
+        <button type="button" onclick="srp_bukaPersetujuanKamad()" class="mt-4 w-full py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+      </div>
+
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-indigo-300">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center"><i class="fa-solid fa-bullhorn"></i></span>
+            <span class="px-2 py-0.5 bg-indigo-100 text-indigo-900 rounded-full text-[10px] font-black">Read-Only</span>
+          </div>
+          <h3 class="font-black text-sm text-slate-900">11. Monitoring HUMAS &amp; Publikasi</h3>
+          <p class="text-xs text-slate-500">Laporan HUMAS (Read-Only): Pengumuman, Undangan Orang Tua, Kegiatan Eksternal, Mitra &amp; Aspirasi.</p>
+        </div>
+        <button type="button" onclick="kmd_bukaMonitoringHumas()" class="mt-4 w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+      </div>
+
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-sky-300">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center"><i class="fa-solid fa-file-shield"></i></span>
+            <span class="px-2 py-0.5 bg-sky-100 text-sky-900 rounded-full text-[10px] font-black">Read-Only</span>
+          </div>
+          <h3 class="font-black text-sm text-slate-900">12. Arsip Dokumen Sah Berstempel</h3>
+          <p class="text-xs text-slate-500">Daftar seluruh perangkat ajar, RPL &amp; surat yang telah disetujui dan berstempel resmi (Read-Only).</p>
+        </div>
+        <button type="button" onclick="kmd_bukaArsipDokumenSah()" class="mt-4 w-full py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-black text-xs shadow cursor-pointer">Selengkapnya &gt;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DETAIL MONITORING EKSEKUTIF -->
+<div id="kmd-modal-detail" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
+  <div class="bg-white rounded-3xl p-4 sm:p-5 max-w-6xl w-full h-[92vh] max-h-[92vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl my-auto">
+    <div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2 shrink-0">
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-[11px] cursor-pointer">Kembali</button>
+        <button type="button" onclick="kembaliKeBerandaPortal()" class="px-2.5 py-1 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-[11px] cursor-pointer">Beranda</button>
+        <h3 id="kmd-detail-judul" class="font-black text-sm text-emerald-950">Monitoring Eksekutif (Read-Only)</h3>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" onclick="eksporKeWordDariEl('kmd-detail-konten', 'Laporan_Monitoring_Pimpinan')" class="px-2.5 py-1 bg-blue-700 text-white rounded-xl font-black text-[10px] cursor-pointer"><i class="fa-solid fa-file-word mr-1"></i>Ekspor Word</button>
+        <button type="button" onclick="eksporKeExcelDariEl('kmd-detail-konten', 'Laporan_Monitoring_Pimpinan')" class="px-2.5 py-1 bg-emerald-700 text-white rounded-xl font-black text-[10px] cursor-pointer"><i class="fa-solid fa-file-excel mr-1"></i>Ekspor Excel</button>
+        <button type="button" onclick="cetakKartuPdf('kmd-detail-konten', 'Laporan_Monitoring_Pimpinan')" class="px-2.5 py-1 bg-rose-600 text-white rounded-xl font-black text-[10px] cursor-pointer"><i class="fa-solid fa-file-pdf mr-1"></i>Ekspor PDF</button>
+        <button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold px-1 cursor-pointer">&times;</button>
+      </div>
+    </div>
+    <div id="kmd-detail-konten" class="flex-1 min-h-0 overflow-y-auto space-y-3 pr-1"></div>
+  </div>
+</div>
+
+<!-- MODAL SPESIMEN TTD & STEMPEL -->
+<div id="kmd-modal-spesimen-ttd" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
+  <div class="bg-white rounded-3xl p-4 sm:p-5 max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl my-auto">
+    <div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2 shrink-0">
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-[11px] cursor-pointer">Kembali</button>
+        <button type="button" onclick="kembaliKeBerandaPortal()" class="px-2.5 py-1 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-[11px] cursor-pointer">Beranda</button>
+        <h3 class="font-black text-sm text-emerald-950">Spesimen Tanda Tangan <span class="pdk-lbl-sebutan-kepala">Kepala Madrasah</span> &amp; Stempel Sekolah</h3>
+      </div>
+      <button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold px-1 cursor-pointer">&times;</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto space-y-3 pr-1">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl space-y-2">
+          <b class="text-emerald-950 block"><i class="fa-solid fa-signature mr-1"></i>1. Spesimen Tanda Tangan (<span class="pdk-lbl-sebutan-kepala">Kepala Madrasah</span>):</b>
+          <canvas id="kmd-canvas-ttd" width="320" height="110" class="w-full bg-white border-2 border-emerald-300 rounded-xl cursor-crosshair"></canvas>
+          <div class="flex justify-between items-center">
+            <button type="button" onclick="kmd_clearCanvasSpesimen('kmd-canvas-ttd')" class="text-rose-600 font-bold underline text-[10px] cursor-pointer">Hapus Goresan TTD</button>
+            <label class="px-2.5 py-1 bg-white border rounded-lg font-bold text-[10px] cursor-pointer">Upload File TTD<input type="file" id="kmd-file-ttd" accept="image/*" onchange="kmd_bacaFileSpesimen(this, 'TTD')" class="hidden"></label>
+          </div>
+          <input type="text" id="kmd-url-ttd" placeholder="Atau tempel link gambar TTD (GDrive)..." class="w-full p-2 border rounded-xl bg-white font-mono text-[10px]">
+        </div>
+
+        <div class="p-3.5 bg-sky-50 border border-sky-200 rounded-2xl space-y-2">
+          <b class="text-sky-950 block"><i class="fa-solid fa-stamp mr-1"></i>2. Spesimen Stempel Resmi Sekolah / Madrasah:</b>
+          <div class="h-[110px] bg-white border-2 border-sky-300 rounded-xl flex items-center justify-center overflow-hidden">
+            <img id="kmd-img-preview-stempel" src="" alt="Preview Stempel" class="hidden max-h-24 object-contain">
+            <span id="kmd-lbl-preview-stempel" class="text-[10px] text-slate-400 font-bold">Pratinjau Stempel Sekolah</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-[10px] text-slate-500 font-semibold">Format PNG transparan / JPG</span>
+            <label class="px-2.5 py-1 bg-white border rounded-lg font-bold text-[10px] cursor-pointer">Upload File Stempel<input type="file" id="kmd-file-stempel" accept="image/*" onchange="kmd_bacaFileSpesimen(this, 'STEMPEL')" class="hidden"></label>
+          </div>
+          <input type="text" id="kmd-url-stempel" placeholder="Atau tempel link gambar Stempel (GDrive)..." class="w-full p-2 border rounded-xl bg-white font-mono text-[10px]">
+        </div>
+      </div>
+
+      <button type="button" id="kmd-btn-simpan-spesimen" onclick="kmd_simpanSpesimenSekarang()" class="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-black rounded-xl shadow cursor-pointer">Simpan Spesimen TTD &amp; Stempel Resmi &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONTROLLER JAVASCRIPT KEPALA MADRASAH / KEPALA SEKOLAH -->
+<script>
+  var kmd_ttdListCache = [];
+  var kmd_ttdUploadB64 = '';
+  var kmd_stempelUploadB64 = '';
+
+  function kmd_getSebutan_() {
+    return (typeof getSebutanKepalaSekolah_ === 'function') ? getSebutanKepalaSekolah_() : 'Kepala Madrasah';
+  }
+
+  function kmd_initPortalKamad() {
+    if (typeof terapkanLabelSebutanKepalaDinamis_ === 'function') {
+      terapkanLabelSebutanKepalaDinamis_();
+    }
+    elrRun().withSuccessHandler(function(list) {
+      kmd_ttdListCache = list || [];
+      var pending = kmd_ttdListCache.filter(function(x) {
+        var st = String(x.statusTtd || '').toUpperCase();
+        return st !== 'DISETUJUI_KAMAD' && st !== 'TERVERIFIKASI_TTD_KAMAD';
+      });
+      var badge = document.getElementById('kmd-badge-ttd-pending');
+      if (badge) badge.innerText = pending.length + ' Menunggu';
+      var banner = document.getElementById('kmd-banner-notif-ttd');
+      if (banner) {
+        if (pending.length > 0) {
+          banner.classList.remove('hidden');
+          var tBanner = document.getElementById('kmd-teks-notif-ttd');
+          if (tBanner) tBanner.innerText = 'Notifikasi: Terdapat ' + pending.length + ' Permohonan TTD & Stempel (' + pending[0].jenisDokumen + ') Menunggu Persetujuan Anda!';
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+    }).kamadGetTtdFast(GLOBAL_SCH_ID);
+  }
+
+  function kmd_bukaModalDetail(judul, html) {
+    var el = document.getElementById('kmd-modal-detail');
+    if (el) {
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      el.style.display = 'flex';
+    }
+    var jEl = document.getElementById('kmd-detail-judul');
+    var kEl = document.getElementById('kmd-detail-konten');
+    if (jEl) jEl.innerText = judul;
+    if (kEl) kEl.innerHTML = html;
+    if (el && typeof elrPasangFormSaja === 'function') elrPasangFormSaja(el.firstElementChild);
+  }
+
+  function kmd_renderTabelTtdElektronik_(listData, sebut) {
+    kmd_ttdListCache = listData || [];
+    var rows = kmd_ttdListCache.map(function(item, i) {
+      var stUp = String(item.statusTtd || '').toUpperCase();
+      var isSah = (stUp === 'DISETUJUI_KAMAD' || stUp === 'TERVERIFIKASI_TTD_KAMAD');
+      var aksiBtn = !isSah
+        ? '<button type="button" onclick="kmd_eksekusiSetujuiTtd(\'' + String(item.idPengajuan || '').replace(/'/g, '') + '\')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black text-[11px] shadow cursor-pointer"><i class="fa-solid fa-stamp mr-1"></i>Setujui &amp; Tempelkan TTD Stempel</button>'
+        : '<span class="px-2.5 py-1 bg-emerald-100 text-emerald-900 rounded-xl font-black text-[10px]"><i class="fa-solid fa-circle-check mr-1"></i>SAH TERTANDATANGANI &amp; BERSTEMPEL</span>';
+      return '<tr>' +
+        '<td class="p-2 border text-center">' + (i + 1) + '</td>' +
+        '<td class="p-2 border font-mono text-[10px]">' + (item.tanggal || '-') + '</td>' +
+        '<td class="p-2 border font-bold">' + (item.jenisDokumen || 'Dokumen') + '</td>' +
+        '<td class="p-2 border font-bold text-sky-950">' + (item.pemohon || '-') + '</td>' +
+        '<td class="p-2 border">' + (item.judulDokumen || '-') + ' (' + (item.mapelKelas || '-') + ')</td>' +
+        '<td class="p-2 border text-center space-x-1">' +
+          '<button type="button" onclick="kmd_lihatPratinjauPengajuanTtd(' + i + ')" class="px-2.5 py-1 bg-sky-100 text-sky-900 rounded-lg font-bold text-[10px] cursor-pointer">Lihat Isi Dokumen</button>' +
+          aksiBtn +
+        '</td>' +
+      '</tr>';
+    }).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada permohonan tanda tangan &amp; stempel yang masuk. Silakan klik Ajukan TTD Kamad pada Perangkat Ajar / RPL / Surat Perjanjian Tahap III terlebih dahulu.</td></tr>';
+
+    document.getElementById('kmd-detail-konten').innerHTML =
+      '<div class="p-3 bg-amber-50 border border-amber-300 rounded-2xl flex flex-wrap justify-between items-center gap-2 text-amber-950 font-bold text-[11px]">' +
+        '<span>Daftar seluruh dokumen (Perangkat Ajar Guru, RPL BK, dan Surat Perjanjian Tahap III) yang meminta TTD ' + sebut + ' &amp; Stempel Sekolah. Klik <b>Setujui &amp; Tempelkan TTD Stempel</b> untuk menempelkan tanda tangan &amp; stempel di seluruh halaman yang membutuhkan pengesahan.</span>' +
+        '<button type="button" onclick="kmd_bukaPanelTtdElektronik()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl font-black text-[10px] shrink-0 cursor-pointer"><i class="fa-solid fa-rotate mr-1"></i>Muat Ulang</button>' +
+      '</div>' +
+      '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-amber-100 font-black text-[11px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Tanggal</th><th class="p-2 border">Jenis Dokumen</th><th class="p-2 border">Pemohon</th><th class="p-2 border">Perihal &amp; Sasaran</th><th class="p-2 border text-center">Eksekusi TTD &amp; Stempel</th></tr></thead><tbody class="divide-y">' + rows + '</tbody></table></div>' +
+      '<div id="kmd-preview-ttd-area" class="hidden p-4 border-2 border-emerald-400 rounded-2xl bg-white space-y-3"></div>';
+  }
+
+  function kmd_bukaPanelTtdElektronik() {
+    var sebut = kmd_getSebutan_();
+    kmd_bukaModalDetail('Persetujuan & Eksekusi TTD Elektronik Berstempel (' + sebut + ')', '<div class="p-5 text-center text-slate-400 font-bold">Memuat daftar dokumen yang meminta TTD &amp; Stempel...</div>');
+    if (kmd_ttdListCache && kmd_ttdListCache.length > 0) {
+      kmd_renderTabelTtdElektronik_(kmd_ttdListCache, sebut);
+    }
+    elrRun().withSuccessHandler(function(list) {
+      kmd_renderTabelTtdElektronik_(list || [], sebut);
+    }).kamadGetTtdFast(GLOBAL_SCH_ID);
+  }
+
+  function kmd_lihatPratinjauPengajuanTtd(idx) {
+    var item = kmd_ttdListCache[idx];
+    if (!item) return;
+    var box = document.getElementById('kmd-preview-ttd-area');
+    if (!box) return;
+    box.classList.remove('hidden');
+    var stUp = String(item.statusTtd || '').toUpperCase();
+    var isSah = (stUp === 'DISETUJUI_KAMAD' || stUp === 'TERVERIFIKASI_TTD_KAMAD');
+    var barAksi = !isSah
+      ? '<div class="p-2.5 bg-amber-50 border border-amber-300 rounded-xl flex flex-wrap items-center justify-between gap-2"><span class="font-bold text-amber-950 text-[11px]">Klik tombol di samping untuk menyetujui dan menempelkan TTD &amp; Stempel pada seluruh halaman pengesahan dokumen ini:</span><button type="button" onclick="kmd_eksekusiSetujuiTtd(\'' + item.idPengajuan + '\')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black text-xs shadow cursor-pointer"><i class="fa-solid fa-stamp mr-1"></i>Setujui &amp; Tempelkan TTD Stempel</button></div>'
+      : '<div class="p-2 bg-emerald-50 border border-emerald-300 rounded-xl text-emerald-900 font-black text-[11px]"><i class="fa-solid fa-circle-check mr-1"></i>Dokumen ini sudah disetujui, tertandatangani &amp; berstempel resmi pada halaman pengesahannya.</div>';
+    box.innerHTML = barAksi + '<div id="kmd-isi-dok-lazy" class="pt-2 text-center text-slate-400 font-bold">Memuat isi halaman dokumen...</div>';
+    elrRun().withSuccessHandler(function(htmlIsi) {
+      var elLazy = document.getElementById('kmd-isi-dok-lazy');
+      if (elLazy) {
+        elLazy.className = 'pt-2 text-left';
+        elLazy.innerHTML = htmlIsi || ('<p><b>' + item.judulDokumen + '</b> — Pemohon: ' + item.pemohon + '</p>');
+      }
+    }).kamadGetKontenHtmlDokumen(GLOBAL_SCH_ID, item.idPengajuan);
+  }
+
+  function kmd_eksekusiSetujuiTtd(idPengajuan) {
+    elrRun().withSuccessHandler(function(res) {
+      alert((res && res.message) || 'Dokumen disetujui & seluruh halaman pengesahan telah tertandatangani serta berstempel resmi!');
+      kmd_initPortalKamad();
+      kmd_bukaPanelTtdElektronik();
+    }).kamadSetujuiPermohonanTtd(GLOBAL_SCH_ID, idPengajuan);
+  }
+
+  function kmd_bukaMonitoringKurikulum() {
+    var sebut = kmd_getSebutan_();
+    kmd_bukaModalDetail('Monitoring Wakil Kurikulum — Laporan Lengkap (Read-Only)', '<div class="p-5 text-center text-slate-400 font-bold">Memuat laporan Wakil Kurikulum...</div>');
+    elrRun().withSuccessHandler(function(sync) {
+      var arsipPa = (sync && sync.arsipPa) || [];
+      var sertifikat = (sync && sync.sertifikat) || [];
+      var dispensasi = (sync && sync.dispensasi) || [];
+      var spCount = Number((sync && sync.spCount) || 0);
+      var raporCount = Number((sync && sync.raporCount) || 0);
+
+      var rowsPa = arsipPa.map(function(p, i) {
+        var stLbl = (p.statusTtd === 'TERVERIFIKASI_TTD_KAMAD')
+          ? '<span class="px-2 py-0.5 bg-emerald-100 text-emerald-900 rounded font-black text-[10px]">SAH BERSTEMPEL</span>'
+          : '<span class="px-2 py-0.5 bg-amber-100 text-amber-900 rounded font-bold text-[10px]">Menunggu Pengesahan</span>';
+        return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-mono">' + p.tanggal + '</td><td class="p-2 border font-bold">' + p.namaGuru + '</td><td class="p-2 border">' + p.mapel + ' (Tingkat ' + p.tingkat + ')</td><td class="p-2 border">' + p.unsurCeklis + '</td><td class="p-2 border text-center">' + stLbl + '</td></tr>';
+      }).join('') || '<tr><td colspan="6" class="p-3 text-center text-slate-400">Belum ada arsip perangkat ajar / RPL.</td></tr>';
+
+      var rowsSrt = sertifikat.map(function(s, i) {
+        return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-bold">' + s.namaSiswa + ' (' + s.kelas + ')</td><td class="p-2 border">' + s.juara + ' - ' + s.tentang + ' (' + s.tingkat + ')</td><td class="p-2 border text-center font-bold">' + s.status + '</td><td class="p-2 border text-center font-black text-emerald-800">+' + s.poinRaker + '</td></tr>';
+      }).join('') || '<tr><td colspan="5" class="p-3 text-center text-slate-400">Belum ada data sertifikat prestasi.</td></tr>';
+
+      var rowsDisp = dispensasi.map(function(d, i) {
+        return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-mono">' + d.tanggal + '</td><td class="p-2 border font-bold">' + d.namaSiswa + ' (' + d.kelas + ')</td><td class="p-2 border">' + d.kegiatan + '</td><td class="p-2 border">' + d.pengirimWakil + '</td><td class="p-2 border text-center font-bold">' + d.status + '</td></tr>';
+      }).join('') || '<tr><td colspan="6" class="p-3 text-center text-slate-400">Belum ada data dispensasi kegiatan.</td></tr>';
+
+      document.getElementById('kmd-detail-konten').innerHTML =
+        '<div class="p-2.5 bg-sky-50 border border-sky-200 rounded-xl text-sky-950 font-bold text-[11px]"><i class="fa-solid fa-eye mr-1"></i>Mode Laporan Read-Only (' + sebut + '): Perangkat Ajar/RPL: <b>' + arsipPa.length + '</b> | Sertifikat: <b>' + sertifikat.length + '</b> | Dispensasi: <b>' + dispensasi.length + '</b> | Surat Perjanjian: <b>' + spCount + '</b> | Nilai Rapor Tercatat: <b>' + raporCount + '</b>.</div>' +
+        '<h4 class="font-black text-xs text-sky-950 pt-1">A. Laporan Arsip Perangkat Ajar Guru &amp; RPL BK (' + arsipPa.length + ')</h4>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-sky-100 font-black text-[10px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Tanggal</th><th class="p-2 border">Nama Guru</th><th class="p-2 border">Mapel &amp; Tingkat</th><th class="p-2 border">Unsur Perangkat</th><th class="p-2 border text-center">Status Pengesahan</th></tr></thead><tbody class="divide-y">' + rowsPa + '</tbody></table></div>' +
+        '<h4 class="font-black text-xs text-emerald-950 pt-2">B. Laporan Sertifikat Prestasi Siswa (' + sertifikat.length + ')</h4>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-emerald-100 font-black text-[10px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Siswa &amp; Kelas</th><th class="p-2 border">Prestasi &amp; Tingkat</th><th class="p-2 border text-center">Status Validasi</th><th class="p-2 border text-center">Poin Raker</th></tr></thead><tbody class="divide-y">' + rowsSrt + '</tbody></table></div>' +
+        '<h4 class="font-black text-xs text-indigo-950 pt-2">C. Laporan Surat Dispensasi Kegiatan (' + dispensasi.length + ')</h4>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-indigo-100 font-black text-[10px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Tanggal</th><th class="p-2 border">Siswa &amp; Kelas</th><th class="p-2 border">Kegiatan</th><th class="p-2 border">Pengirim</th><th class="p-2 border text-center">Status</th></tr></thead><tbody class="divide-y">' + rowsDisp + '</tbody></table></div>';
+    }).kamadGetKurikulumFast(GLOBAL_SCH_ID);
+  }
+
+  function kmd_bukaMonitoringKesiswaan() {
+    var sebut = kmd_getSebutan_();
+    kmd_bukaModalDetail('Monitoring Wakil Kesiswaan — Laporan Kedisiplinan & Perjanjian (Read-Only)', '<div class="p-5 text-center text-slate-400 font-bold">Memuat laporan Wakil Kesiswaan...</div>');
+    elrRun().withSuccessHandler(function(sync) {
+      var poinLog = (sync && sync.poinLog) || [];
+      var spList = (sync && sync.spList) || [];
+      var rowsPoin = poinLog.map(function(p, i) {
+        return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-mono">' + p.tanggal + '</td><td class="p-2 border font-bold">' + p.namaSiswa + '</td><td class="p-2 border text-center">' + p.kelas + '</td><td class="p-2 border">' + p.keterangan + '</td><td class="p-2 border text-center font-black text-rose-700">+' + p.poin + '</td><td class="p-2 border text-center font-bold">-' + p.potongRaker + '</td></tr>';
+      }).join('') || '<tr><td colspan="7" class="p-3 text-center text-slate-400">Tidak ada pelanggaran tercatat.</td></tr>';
+
+      var rowsSp = spList.map(function(s, i) {
+        return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-mono">' + s.tanggal + '</td><td class="p-2 border font-bold">' + s.tahap + '</td><td class="p-2 border font-bold text-rose-900">' + s.namaSiswa + ' (' + s.kelas + ')</td><td class="p-2 border">' + s.jenisPelanggaran + '</td><td class="p-2 border text-center font-bold">' + s.statusTtdKamad + '</td></tr>';
+      }).join('') || '<tr><td colspan="6" class="p-3 text-center text-slate-400">Belum ada surat perjanjian tercatat.</td></tr>';
+
+      document.getElementById('kmd-detail-konten').innerHTML =
+        '<div class="p-2.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-950 font-bold text-[11px]"><i class="fa-solid fa-eye mr-1"></i>Mode Laporan Read-Only (' + sebut + '): Rekapitulasi Poin Pelanggaran Tata Tertib dan Arsip Surat Perjanjian Siswa.</div>' +
+        '<h4 class="font-black text-xs text-rose-950">A. Laporan Catatan Poin Pelanggaran (' + poinLog.length + ')</h4>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-rose-100 font-black text-[10px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Tanggal</th><th class="p-2 border">Nama Siswa</th><th class="p-2 border text-center">Kelas</th><th class="p-2 border">Pelanggaran</th><th class="p-2 border text-center">Poin</th><th class="p-2 border text-center">Potong Raker</th></tr></thead><tbody class="divide-y">' + rowsPoin + '</tbody></table></div>' +
+        '<h4 class="font-black text-xs text-slate-900 pt-2">B. Laporan Surat Perjanjian Tahap I / II / III (' + spList.length + ')</h4>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-slate-200 font-black text-[10px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Tanggal</th><th class="p-2 border">Tahap</th><th class="p-2 border">Siswa &amp; Kelas</th><th class="p-2 border">Pemicu</th><th class="p-2 border text-center">Status Pengesahan</th></tr></thead><tbody class="divide-y">' + rowsSp + '</tbody></table></div>';
+    }).kamadGetKesiswaanFast(GLOBAL_SCH_ID);
+  }
+
+  function kmd_bukaMonitoringGuruMapel() {
+    var sebut = kmd_getSebutan_();
+    kmd_bukaModalDetail('Monitoring Guru Mapel & KBM — Laporan Jurnal Mengajar (Read-Only)', '<div class="p-5 text-center text-slate-400 font-bold">Memuat laporan jurnal KBM guru...</div>');
+    elrRun().withSuccessHandler(function(res) {
+      var list = (res && res.jurnalList) || [];
+      var rows = list.map(function(j, i) {
+        return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-mono text-[10px]">' + j.waktu + '</td><td class="p-2 border font-bold">' + j.kelas + '</td><td class="p-2 border font-bold text-indigo-950">' + j.mapel + '</td><td class="p-2 border">' + j.cpTpMateri + '</td><td class="p-2 border">' + j.tugas + '</td><td class="p-2 border text-center font-bold">H:' + j.hadir + ' | I:' + j.izin + ' | S:' + j.sakit + ' | A:' + j.alpa + '</td></tr>';
+      }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada laporan jurnal KBM guru.</td></tr>';
+      document.getElementById('kmd-detail-konten').innerHTML =
+        '<div class="p-2.5 bg-indigo-50 border border-indigo-200 rounded-xl text-indigo-950 font-bold text-[11px]"><i class="fa-solid fa-eye mr-1"></i>Mode Laporan Read-Only (' + sebut + '): Rekapitulasi keterlaksanaan KBM, materi ajar, dan presensi kelas oleh Guru Mapel.</div>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-indigo-100 font-black text-[10px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Waktu</th><th class="p-2 border">Kelas</th><th class="p-2 border">Mata Pelajaran</th><th class="p-2 border">CP/TP &amp; Materi</th><th class="p-2 border">Tugas</th><th class="p-2 border text-center">Kehadiran</th></tr></thead><tbody class="divide-y">' + rows + '</tbody></table></div>';
+    }).mapelGetRekapJurnalDanAbsensi(GLOBAL_SCH_ID, 'SEMUA', 'SEMUA', 'SEMUA');
+  }
+
+  function kmd_bukaMonitoringBk() {
+    var sebut = kmd_getSebutan_();
+    kmd_bukaModalDetail('Monitoring Layanan BK — Laporan Konseling & Klasikal (Read-Only)', '<div class="p-5 text-center text-slate-400 font-bold">Memuat laporan layanan BK...</div>');
+    elrRun().withSuccessHandler(function(list) {
+      var rows = (list || []).map(function(l, i) {
+        return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-mono">' + l.hariTanggal + '</td><td class="p-2 border font-bold">' + l.namaSiswa + '</td><td class="p-2 border text-center">' + l.kelas + '</td><td class="p-2 border">' + l.jenisKonsultasi + '</td><td class="p-2 border">' + l.kalimatLaporan + '</td></tr>';
+      }).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada laporan layanan BK.</td></tr>';
+      document.getElementById('kmd-detail-konten').innerHTML =
+        '<div class="p-2.5 bg-purple-50 border border-purple-200 rounded-xl text-purple-950 font-bold text-[11px]"><i class="fa-solid fa-eye mr-1"></i>Mode Laporan Read-Only (' + sebut + '): Laporan bimbingan klasikal &amp; tindak lanjut konseling siswa (berkas konseling privat tetap terjaga kerahasiaannya).</div>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-purple-100 font-black text-[10px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Tanggal</th><th class="p-2 border">Sasaran</th><th class="p-2 border text-center">Kelas</th><th class="p-2 border">Jenis Layanan</th><th class="p-2 border">Uraian Laporan</th></tr></thead><tbody class="divide-y">' + rows + '</tbody></table></div>';
+    }).getLaporanKonselingLintasRole(GLOBAL_SCH_ID);
+  }
+
+  function kmd_bukaMonitoringPiket() {
+    var sebut = kmd_getSebutan_();
+    kmd_bukaModalDetail('Monitoring Absensi Piket — Laporan Keterlambatan & Kehadiran Guru (Read-Only)', '<div class="p-5 text-center text-slate-400 font-bold">Memuat laporan piket harian...</div>');
+    elrRun().withSuccessHandler(function(listTelat) {
+      var rowsTelat = (listTelat || []).map(function(t, i) {
+        return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-mono">' + t.tanggal + '</td><td class="p-2 border font-bold">' + t.namaSiswa + '</td><td class="p-2 border text-center font-bold">' + t.kelas + '</td><td class="p-2 border text-center font-black text-rose-700">' + t.menit + ' Menit</td><td class="p-2 border">' + t.alasan + '</td></tr>';
+      }).join('') || '<tr><td colspan="6" class="p-3 text-center text-slate-400">Tidak ada catatan keterlambatan siswa.</td></tr>';
+
+      elrRun().withSuccessHandler(function(listGuru) {
+        var rowsGuru = (listGuru || []).map(function(g, i) {
+          return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-mono">' + g.hariTanggalBulan + '</td><td class="p-2 border font-bold">' + g.namaGuru + '</td><td class="p-2 border">' + g.mapel + ' (' + g.kelas + ')</td><td class="p-2 border text-center font-bold">' + g.statusGuru + '</td><td class="p-2 border">' + g.tugasKelas + '</td></tr>';
+        }).join('') || '<tr><td colspan="6" class="p-3 text-center text-slate-400">Belum ada catatan ketidakhadiran guru di kelas.</td></tr>';
+
+        document.getElementById('kmd-detail-konten').innerHTML =
+          '<div class="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-950 font-bold text-[11px]"><i class="fa-solid fa-eye mr-1"></i>Mode Laporan Read-Only (' + sebut + '): Laporan keterlambatan siswa dan kontrol kehadiran guru di kelas dari Guru Piket.</div>' +
+          '<h4 class="font-black text-xs text-emerald-950">A. Laporan Keterlambatan Siswa (' + (listTelat || []).length + ')</h4>' +
+          '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-emerald-100 font-black text-[10px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Tanggal</th><th class="p-2 border">Nama Siswa</th><th class="p-2 border text-center">Kelas</th><th class="p-2 border text-center">Durasi Telat</th><th class="p-2 border">Alasan</th></tr></thead><tbody class="divide-y">' + rowsTelat + '</tbody></table></div>' +
+          '<h4 class="font-black text-xs text-sky-950 pt-2">B. Laporan Kontrol Kehadiran Guru di Kelas (' + (listGuru || []).length + ')</h4>' +
+          '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-sky-100 font-black text-[10px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Hari &amp; Tanggal</th><th class="p-2 border">Nama Guru</th><th class="p-2 border">Mapel &amp; Kelas</th><th class="p-2 border text-center">Status</th><th class="p-2 border">Tugas Kelas</th></tr></thead><tbody class="divide-y">' + rowsGuru + '</tbody></table></div>';
+      }).piketGetDaftarKehadiranGuru(GLOBAL_SCH_ID);
+    }).piketGetDaftarKeterlambatan(GLOBAL_SCH_ID);
+  }
+
+  function kmd_bukaMonitoringWalas() {
+    var sebut = kmd_getSebutan_();
+    kmd_bukaModalDetail('Monitoring Kelas & Rapor Wali Kelas — Leger Rombel (Read-Only)', '<div class="p-2.5 bg-teal-50 border border-teal-200 rounded-xl text-teal-950 font-bold text-[11px]"><i class="fa-solid fa-eye mr-1"></i>Mode Laporan Read-Only (' + sebut + '): Leger nilai akademik peserta didik lintas rombel.</div><div id="kmd-leger-wrap" class="space-y-2"></div>');
+    elrMuatLegerDuaSemester(document.getElementById('kmd-leger-wrap'), 'SEMUA');
+  }
+
+  function kmd_bukaNotifikasiEksekutif() {
+    var sebut = kmd_getSebutan_();
+    kmd_bukaModalDetail('Pusat Notifikasi Eksekutif (Read-Only)', '<div class="p-5 text-center text-slate-400 font-bold">Memuat notifikasi eksekutif...</div>');
+    elrRun().withSuccessHandler(function(res) {
+      var list = ((res && res.otomatis) || []).concat((res && res.manual) || []);
+      var rows = list.map(function(n, i) {
+        return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-mono">' + n.tanggal + '</td><td class="p-2 border font-bold">' + n.judul + '</td><td class="p-2 border">' + n.pesan + '</td><td class="p-2 border">' + n.penerima + '</td></tr>';
+      }).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada notifikasi eksekutif.</td></tr>';
+      document.getElementById('kmd-detail-konten').innerHTML =
+        '<div class="p-2.5 bg-pink-50 border border-pink-200 rounded-xl text-pink-950 font-bold text-[11px]"><i class="fa-solid fa-eye mr-1"></i>Mode Laporan Read-Only (' + sebut + '): Arus informasi dan notifikasi sistem satuan pendidikan.</div>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-pink-100 font-black text-[10px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Tanggal</th><th class="p-2 border">Perihal</th><th class="p-2 border">Uraian</th><th class="p-2 border">Penerima</th></tr></thead><tbody class="divide-y">' + rows + '</tbody></table></div>';
+    }).mapelGetDanKirimNotifikasi(GLOBAL_SCH_ID, 'BACA', {});
+  }
+
+  function kmd_bukaMonitoringSarpras() {
+    var sebut = kmd_getSebutan_();
+    kmd_bukaModalDetail('Monitoring Sarana & Prasarana — Laporan Aset & Kerusakan (Read-Only)', '<div class="p-5 text-center text-slate-400 font-bold">Memuat laporan Sarpras...</div>');
+    elrRun().withSuccessHandler(function(srp) {
+      var asets = (srp && srp.asets) || [];
+      var ruangs = (srp && srp.ruangs) || [];
+      var kerusakans = (srp && srp.kerusakans) || [];
+      var pengadaans = (srp && srp.pengadaans) || [];
+      var rowsKrs = kerusakans.map(function(k, i) {
+        return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-mono">' + k.idTiket + ' (' + k.tanggal + ')</td><td class="p-2 border font-bold">' + k.ruang + ' - ' + k.aset + '</td><td class="p-2 border">' + k.uraian + '</td><td class="p-2 border text-center font-bold">' + k.prioritas + '</td><td class="p-2 border text-center font-black">' + k.status + '</td></tr>';
+      }).join('') || '<tr><td colspan="6" class="p-3 text-center text-slate-400">Tidak ada laporan kerusakan sarana.</td></tr>';
+
+      var rowsAset = asets.map(function(a, i) {
+        return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-mono">' + a.kodeAset + '</td><td class="p-2 border font-bold">' + a.nama + '</td><td class="p-2 border">' + a.ruang + '</td><td class="p-2 border text-center font-bold">' + a.jumlah + '</td><td class="p-2 border text-center">' + a.kondisi + '</td></tr>';
+      }).join('') || '<tr><td colspan="6" class="p-3 text-center text-slate-400">Belum ada aset inventaris tercatat.</td></tr>';
+
+      document.getElementById('kmd-detail-konten').innerHTML =
+        '<div class="p-2.5 bg-teal-50 border border-teal-200 rounded-xl text-teal-950 font-bold text-[11px]"><i class="fa-solid fa-eye mr-1"></i>Mode Laporan Read-Only (' + sebut + '): Total Ruang: <b>' + ruangs.length + '</b> | Total Aset: <b>' + asets.length + '</b> | Tiket Kerusakan: <b>' + kerusakans.length + '</b> | Usulan Pengadaan: <b>' + pengadaans.length + '</b>.</div>' +
+        '<h4 class="font-black text-xs text-rose-950">A. Laporan Kerusakan Sarana &amp; Prasarana (' + kerusakans.length + ')</h4>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-rose-100 font-black text-[10px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Tiket &amp; Tanggal</th><th class="p-2 border">Lokasi &amp; Aset</th><th class="p-2 border">Uraian Kerusakan</th><th class="p-2 border text-center">Prioritas</th><th class="p-2 border text-center">Status</th></tr></thead><tbody class="divide-y">' + rowsKrs + '</tbody></table></div>' +
+        '<h4 class="font-black text-xs text-teal-950 pt-2">B. Laporan Inventaris Aset Sekolah (' + asets.length + ')</h4>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-teal-100 font-black text-[10px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Kode Aset</th><th class="p-2 border">Nama Barang</th><th class="p-2 border">Ruang</th><th class="p-2 border text-center">Jumlah</th><th class="p-2 border text-center">Kondisi</th></tr></thead><tbody class="divide-y">' + rowsAset + '</tbody></table></div>';
+    }).sarprasGetMasterBundle(GLOBAL_SCH_ID);
+  }
+
+  function kmd_bukaMonitoringHumas() {
+    var sebut = kmd_getSebutan_();
+    kmd_bukaModalDetail('Monitoring HUMAS & Publikasi — Laporan Kegiatan & Kemitraan (Read-Only)', '<div class="p-5 text-center text-slate-400 font-bold">Memuat laporan HUMAS...</div>');
+    elrRun().withSuccessHandler(function(hms) {
+      var pgms = (hms && hms.pengumumans) || [];
+      var unds = (hms && hms.undangans) || [];
+      var kegs = (hms && hms.kegiatans) || [];
+      var mitras = (hms && hms.mitras) || [];
+      var rowsPgm = pgms.map(function(p, i) {
+        return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-mono">' + p.tanggal + '</td><td class="p-2 border font-bold">' + p.judul + '</td><td class="p-2 border">' + p.target + '</td><td class="p-2 border text-center font-bold">' + p.status + '</td></tr>';
+      }).join('') || '<tr><td colspan="5" class="p-3 text-center text-slate-400">Belum ada pengumuman HUMAS.</td></tr>';
+
+      var rowsMtr = mitras.map(function(m, i) {
+        return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-bold">' + m.namaMitra + '</td><td class="p-2 border">' + m.lingkup + '</td><td class="p-2 border">' + m.hibahBarang + '</td><td class="p-2 border text-center font-bold">' + m.status + '</td></tr>';
+      }).join('') || '<tr><td colspan="5" class="p-3 text-center text-slate-400">Belum ada data kemitraan eksternal.</td></tr>';
+
+      document.getElementById('kmd-detail-konten').innerHTML =
+        '<div class="p-2.5 bg-indigo-50 border border-indigo-200 rounded-xl text-indigo-950 font-bold text-[11px]"><i class="fa-solid fa-eye mr-1"></i>Mode Laporan Read-Only (' + sebut + '): Pengumuman: <b>' + pgms.length + '</b> | Undangan Ortu: <b>' + unds.length + '</b> | Kegiatan Eksternal: <b>' + kegs.length + '</b> | Mitra Kerja Sama: <b>' + mitras.length + '</b>.</div>' +
+        '<h4 class="font-black text-xs text-indigo-950">A. Laporan Pengumuman &amp; Publikasi (' + pgms.length + ')</h4>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-indigo-100 font-black text-[10px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Tanggal</th><th class="p-2 border">Judul Publikasi</th><th class="p-2 border">Sasaran</th><th class="p-2 border text-center">Status</th></tr></thead><tbody class="divide-y">' + rowsPgm + '</tbody></table></div>' +
+        '<h4 class="font-black text-xs text-amber-950 pt-2">B. Laporan Kerja Sama Mitra &amp; Hibah (' + mitras.length + ')</h4>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-amber-100 font-black text-[10px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Nama Mitra</th><th class="p-2 border">Lingkup Kerja Sama</th><th class="p-2 border">Hibah Sarana</th><th class="p-2 border text-center">Status</th></tr></thead><tbody class="divide-y">' + rowsMtr + '</tbody></table></div>';
+    }).humasGetMasterBundle(GLOBAL_SCH_ID);
+  }
+
+  function kmd_renderArsipSah_(list) {
+    kmd_ttdListCache = list || [];
+    var sahOnly = kmd_ttdListCache.filter(function(x) {
+      var st = String(x.statusTtd || '').toUpperCase();
+      return st === 'DISETUJUI_KAMAD' || st === 'TERVERIFIKASI_TTD_KAMAD';
+    });
+    var rows = sahOnly.map(function(item, i) {
+      var idxReal = kmd_ttdListCache.indexOf(item);
+      return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-mono text-[10px]">' + item.tanggal + '</td><td class="p-2 border font-bold">' + item.jenisDokumen + '</td><td class="p-2 border font-bold">' + item.pemohon + '</td><td class="p-2 border">' + item.judulDokumen + '</td><td class="p-2 border text-center"><button type="button" onclick="kmd_lihatPratinjauPengajuanTtd(' + idxReal + ')" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg font-bold text-[10px] cursor-pointer">Lihat Dokumen Sah</button></td></tr>';
+    }).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada dokumen yang disahkan.</td></tr>';
+    document.getElementById('kmd-detail-konten').innerHTML =
+      '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-emerald-100 font-black text-[11px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Tanggal</th><th class="p-2 border">Jenis Dokumen</th><th class="p-2 border">Pemohon</th><th class="p-2 border">Judul</th><th class="p-2 border text-center">Pratinjau</th></tr></thead><tbody class="divide-y">' + rows + '</tbody></table></div>' +
+      '<div id="kmd-preview-ttd-area" class="hidden p-4 border-2 border-emerald-400 rounded-2xl bg-white"></div>';
+  }
+
+  function kmd_bukaArsipDokumenSah() {
+    var sebut = kmd_getSebutan_();
+    kmd_bukaModalDetail('Arsip Dokumen Sah Tertandatangani & Berstempel (' + sebut + ')', '<div class="p-5 text-center text-slate-400 font-bold">Memuat arsip dokumen sah...</div>');
+    elrRun().withSuccessHandler(function(list) {
+      kmd_renderArsipSah_(list || []);
+    }).kamadGetTtdFast(GLOBAL_SCH_ID);
+  }
+
+  function kmd_initCanvasSpesimen_() {
+    var c = document.getElementById('kmd-canvas-ttd');
+    if (!c || c.dataset.ready) return;
+    c.dataset.ready = '1';
+    var ctx = c.getContext('2d'), drawing = false;
+    ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.strokeStyle = '#0f172a';
+    function pos(e) {
+      var r = c.getBoundingClientRect();
+      var cx = e.touches ? e.touches[0].clientX : e.clientX;
+      var cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: (cx - r.left) * (c.width / r.width), y: (cy - r.top) * (c.height / r.height) };
+    }
+    c.addEventListener('mousedown', function(e) { drawing = true; var p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    c.addEventListener('mousemove', function(e) { if (!drawing) return; var p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+    window.addEventListener('mouseup', function() { drawing = false; });
+    c.addEventListener('touchstart', function(e) { drawing = true; var p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); }, { passive: false });
+    c.addEventListener('touchmove', function(e) { if (!drawing) return; var p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); e.preventDefault(); }, { passive: false });
+    window.addEventListener('touchend', function() { drawing = false; });
+  }
+
+  function kmd_clearCanvasSpesimen(id) {
+    var c = document.getElementById(id);
+    if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height);
+    if (id === 'kmd-canvas-ttd') kmd_ttdUploadB64 = '';
+  }
+
+  function kmd_bacaFileSpesimen(inp, jenis) {
+    if (!inp.files || !inp.files[0]) return;
+    var f = inp.files[0];
+    var r = new FileReader();
+    r.onload = function(e) {
+      if (jenis === 'TTD') {
+        kmd_ttdUploadB64 = e.target.result;
+        var c = document.getElementById('kmd-canvas-ttd');
+        if (c) {
+          var img = new Image();
+          img.onload = function() {
+            var ctx = c.getContext('2d');
+            ctx.clearRect(0, 0, c.width, c.height);
+            ctx.drawImage(img, 20, 8, c.width - 40, c.height - 16);
+          };
+          img.src = kmd_ttdUploadB64;
+        }
+      } else {
+        kmd_stempelUploadB64 = e.target.result;
+        var prev = document.getElementById('kmd-img-preview-stempel');
+        var lbl = document.getElementById('kmd-lbl-preview-stempel');
+        if (prev) { prev.src = kmd_stempelUploadB64; prev.classList.remove('hidden'); }
+        if (lbl) lbl.classList.add('hidden');
+      }
+    };
+    r.readAsDataURL(f);
+  }
+
+  function kmd_bukaModalSpesimenTtdStempel() {
+    var el = document.getElementById('kmd-modal-spesimen-ttd');
+    if (el) {
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      el.style.display = 'flex';
+    }
+    if (typeof terapkanLabelSebutanKepalaDinamis_ === 'function') terapkanLabelSebutanKepalaDinamis_();
+    kmd_initCanvasSpesimen_();
+  }
+
+  function kmd_simpanSpesimenSekarang() {
+    var c = document.getElementById('kmd-canvas-ttd');
+    var canvasData = '';
+    try {
+      if (c) {
+        var px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+        var adaGoresan = false;
+        for (var i = 3; i < px.length; i += 4) { if (px[i] > 0) { adaGoresan = true; break; } }
+        if (adaGoresan) canvasData = c.toDataURL('image/png');
+      }
+    } catch (eC) {}
+
+    var ttdFinalB64 = kmd_ttdUploadB64 || canvasData;
+    var ttdUrl = (document.getElementById('kmd-url-ttd') && document.getElementById('kmd-url-ttd').value.trim()) || '';
+    var stempelUrl = (document.getElementById('kmd-url-stempel') && document.getElementById('kmd-url-stempel').value.trim()) || '';
+
+    if (!ttdFinalB64 && !ttdUrl && !kmd_stempelUploadB64 && !stempelUrl) {
+      return alert('Gambar/upload Spesimen TTD atau Stempel terlebih dahulu!');
+    }
+
+    var btn = document.getElementById('kmd-btn-simpan-spesimen');
+    if (btn) btn.innerText = 'Menyimpan Spesimen TTD & Stempel...';
+
+    elrRun().withSuccessHandler(function(res) {
+      if (btn) btn.innerHTML = 'Simpan Spesimen TTD &amp; Stempel Resmi &rarr;';
+      alert((res && res.message) || 'Spesimen TTD & Stempel berhasil disimpan!');
+      if (document.getElementById('kmd-badge-spesimen-st')) {
+        document.getElementById('kmd-badge-spesimen-st').innerText = 'Tersimpan Sah';
+      }
+    }).kamadSimpanSpesimenTtdStempel(GLOBAL_SCH_ID, {
+      ttdB64: ttdFinalB64,
+      ttdUrl: ttdUrl,
+      stempelB64: kmd_stempelUploadB64,
+      stempelUrl: stempelUrl
+    });
+  }
+</script>
