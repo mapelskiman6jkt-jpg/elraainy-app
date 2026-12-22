@@ -1,0 +1,25 @@
+<div id="adm-modal-alpa" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5">
+  <div class="bg-white rounded-3xl p-5 max-w-4xl w-full max-h-[94vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2"><h3 class="font-black text-sm text-pink-950">9. Redaksi Peringatan Alpa (3 / 5 / 7 / 10) &amp; Siaran Pengumuman</h3><button type="button" onclick="adm_tutupModalId('adm-modal-alpa')" class="text-2xl font-bold text-slate-400">&times;</button></div>
+    <div class="flex-1 overflow-y-auto space-y-2.5 pr-1">
+      <div><label class="font-bold text-amber-800 block mb-0.5">Teks Peringatan Alpa 3 Kali:</label><textarea id="alp-3" rows="2" class="w-full p-2 border rounded-xl">Peringatan Pertama: Siswa tercatat Alpa sebanyak 3 kali. Mohon perhatian dan pembinaan.</textarea></div>
+      <div><label class="font-bold text-amber-900 block mb-0.5">Teks Pemanggilan &amp; Perjanjian Alpa 5 Kali (Tahap I - Wali Kelas):</label><textarea id="alp-5" rows="2" class="w-full p-2 border rounded-xl">Pemanggilan Orang Tua Tahap I: Akumulasi Alpa mencapai 5 kali. Dimohon kehadiran Orang Tua/Wali bersama Wali Kelas.</textarea></div>
+      <div><label class="font-bold text-rose-800 block mb-0.5">Teks Peringatan Lanjutan Alpa 7 Kali (Tahap II - Guru BK):</label><textarea id="alp-7" rows="2" class="w-full p-2 border rounded-xl">Peringatan Lanjutan (Alpa 7 Kali): Siswa wajib mengikuti konseling dan perjanjian Tahap II bersama Guru BK.</textarea></div>
+      <div><label class="font-bold text-rose-950 block mb-0.5">Teks Pemanggilan &amp; Perjanjian Alpa 10 Kali (Konsekuensi Tidak Naik Kelas):</label><textarea id="alp-10" rows="2" class="w-full p-2 border rounded-xl">Pemanggilan Tahap III (Alpa 10 Kali): Sesuai ketetapan peraturan sekolah, akumulasi Alpa 10 kali berkonsekuensi tidak naik kelas.</textarea></div>
+      <button type="button" onclick="adm_simpanRedaksiAlpaAction()" class="w-full py-2.5 bg-pink-600 text-white font-black rounded-xl">Simpan Redaksi Peringatan Alpa</button>
+    </div>
+  </div>
+</div>
+<script>
+  function adm_simpanRedaksiAlpaAction() {
+    google.script.run.withSuccessHandler(function(res) {
+      alert((res && res.message) || 'Redaksi peringatan Alpa 3/5/7/10 tersimpan!');
+      adm_tutupModalId('adm-modal-alpa');
+    }).adminSimpanRedaksiAlpa(GLOBAL_SCH_ID, {
+      alpa3: document.getElementById('alp-3').value,
+      alpa5: document.getElementById('alp-5').value,
+      alpa7: document.getElementById('alp-7').value,
+      alpa10: document.getElementById('alp-10').value
+    });
+  }
+</script>
