@@ -1,0 +1,193 @@
+<!-- ==========================================================================
+     MODUL TERISOLASI: PORTAL WAKIL KESISWAAN (TAMBAH/KURANG POIN & TAHAP III)
+     ========================================================================== -->
+<div id="portal-kesiswaan" class="portal-view min-h-screen bg-gradient-to-br from-slate-200 via-rose-50 to-amber-100 p-3 sm:p-8 text-slate-800 <?= (portalAwal === 'kesiswaan') ? '' : 'hidden' ?>">
+  <div class="max-w-7xl mx-auto space-y-5">
+    <header class="ios-glass p-4 sm:p-5 rounded-3xl flex flex-col sm:flex-row justify-between items-center shadow-sm gap-3">
+      <div class="flex items-center space-x-3">
+        <div class="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-xl font-bold shadow"><i class="fa-solid fa-gavel"></i></div>
+        <div>
+          <span class="px-2 py-0.5 bg-rose-100 text-rose-900 rounded-full text-[10px] font-black uppercase">Kedisiplinan, Poin &amp; Pembinaan</span>
+          <h1 class="text-base sm:text-xl font-black text-slate-900">Portal Wakil Kesiswaan &bull; <span class="pdk-nama-user">Waka Kesiswaan</span></h1>
+          <p class="text-xs text-slate-600 font-semibold"><span class="pdk-lbl-nama-sekolah">MAN 2 Padang</span> &bull; T.A. <span class="pdk-lbl-ta-sekolah">2026-2027</span></p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-3 py-2 rounded-xl bg-slate-200 text-xs font-bold">Kembali</button>
+        <button type="button" onclick="kembaliKeBerandaPortal()" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Beranda</button>
+        <button type="button" onclick="keluarKeHalamanSekolah()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">Keluar</button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-rose-300"><div><i class="fa-solid fa-plus-minus text-2xl text-rose-600 mb-2 block"></i><h3 class="font-black text-sm">1. Tambah &amp; Kurang Poin Pelanggaran</h3><p class="text-xs text-slate-500 mt-1">Pilih tingkatan (X-XI-XII) &rarr; kelas &rarr; nama siswa &rarr; tambah atau kurangi poin; otomatis terkirim ke Siswa, Ortu, Walas, BK &amp; Kurikulum.</p></div><button type="button" onclick="ksw_bukaModalInputPoin()" class="mt-4 w-full py-2 bg-rose-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-indigo-300"><div><i class="fa-solid fa-file-pdf text-2xl text-indigo-600 mb-2 block"></i><h3 class="font-black text-sm">2. Rekapitulasi Poin Pelanggaran per Kelas</h3><p class="text-xs text-slate-500 mt-1">Pantau akumulasi saldo poin tahun ajaran aktif (reset 0 tiap tahun ajaran) &amp; ekspor PDF.</p></div><button type="button" onclick="bk_bukaRekapPelanggaranTingkat()" class="mt-4 w-full py-2 bg-indigo-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-amber-300"><div><i class="fa-solid fa-file-signature text-2xl text-amber-600 mb-2 block"></i><h3 class="font-black text-sm">3. Surat Perjanjian Tahap III (70 / 80 / 100)</h3><p class="text-xs text-slate-500 mt-1">Klausul otomatis: 70 peringatan, 80 pemanggilan &amp; TTD Tahap III, 100 dikeluarkan dari sekolah (termasuk hak by-pass pelanggaran langsung &ge; 50 poin).</p></div><button type="button" onclick="sp_bukaBuatSuratPerjanjian('Tahap III (Waka Kesiswaan — 70 / 80 / 100 Poin)', true)" class="mt-4 w-full py-2 bg-amber-500 text-slate-950 rounded-xl font-black text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-emerald-300"><div><i class="fa-solid fa-medal text-2xl text-emerald-600 mb-2 block"></i><h3 class="font-black text-sm">4. Validasi Sertifikat Prestasi Non-Akademik</h3><p class="text-xs text-slate-500 mt-1">Ajukan &amp; verifikasi piagam prestasi non-akademik siswa untuk konversi nilai Raker.</p></div><button type="button" onclick="wka_bukaVerifikasiSertifikat()" class="mt-4 w-full py-2 bg-emerald-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-teal-300"><div><i class="fa-solid fa-envelope-open-text text-2xl text-teal-600 mb-2 block"></i><h3 class="font-black text-sm">5. Kirim Surat Dispensasi Kegiatan Siswa</h3><p class="text-xs text-slate-500 mt-1">Kirim surat dispensasi kegiatan lomba/OSIS ke Guru Piket agar otomatis tercentang [I] di Guru Mapel.</p></div><button type="button" onclick="wka_bukaModalDispensasi()" class="mt-4 w-full py-2 bg-teal-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-purple-300"><div><i class="fa-solid fa-comments text-2xl text-purple-600 mb-2 block"></i><h3 class="font-black text-sm">6. Percakapan Antar-Guru</h3><p class="text-xs text-slate-500 mt-1">Koordinasi pembinaan kedisiplinan bersama Wali Kelas, Guru BK &amp; Kamad.</p></div><button type="button" onclick="chat_bukaPercakapanGuru('Waka Kesiswaan')" class="mt-4 w-full py-2 bg-purple-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-sky-300"><div><i class="fa-solid fa-user-check text-2xl text-sky-600 mb-2 block"></i><h3 class="font-black text-sm">7. Rekap Kehadiran Siswa</h3><p class="text-xs text-slate-500 mt-1">Rekap Hadir/Izin/Sakit/Alpa per siswa (gerbang piket &amp; jam pelajaran), akumulasi Alpa dan tahap peringatan, per kelas dan bulan.</p></div><button type="button" onclick="ksw_bukaRekapKehadiran()" class="mt-3 w-full py-2.5 bg-sky-600 text-white rounded-xl text-xs font-black">Buka Rekap Kehadiran</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="ksw-modal-rekap-hadir" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5">
+  <div class="bg-white rounded-3xl p-5 max-w-5xl w-full max-h-[94vh] overflow-y-auto space-y-3 text-xs text-slate-800 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2"><h3 class="font-black text-sm text-sky-950">Rekap Kehadiran Siswa</h3><button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold">&times;</button></div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+      <select id="ksw-rh-kelas" onchange="ksw_muatRekapKehadiran()" class="p-2 border rounded-xl font-bold"></select>
+      <select id="ksw-rh-bulan" onchange="ksw_muatRekapKehadiran()" class="p-2 border rounded-xl font-bold"></select>
+      <span id="ksw-rh-info" class="p-2 text-[11px] font-bold text-slate-500"></span>
+    </div>
+    <div class="border rounded-2xl overflow-auto max-h-[60vh]"><table class="w-full text-left border-collapse"><thead class="bg-slate-100 sticky top-0 text-[10px] font-black"><tr><th class="p-2 border">No</th><th class="p-2 border">Nama</th><th class="p-2 border">Kelas</th><th class="p-2 border text-center">Piket H/I/S/A</th><th class="p-2 border text-center">Mapel H/I/S/A</th><th class="p-2 border text-center">Total Alpa</th><th class="p-2 border">Status</th></tr></thead><tbody id="ksw-rh-body"></tbody></table></div>
+  </div>
+</div>
+
+<div id="ksw-modal-poin" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5">
+  <div class="bg-white rounded-3xl p-5 max-w-4xl w-full max-h-[94vh] overflow-y-auto space-y-3 text-xs text-slate-800 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2"><h3 id="ksw-judul-modal" class="font-black text-sm text-rose-950">Input Penambahan / Pengurangan Poin Pelanggaran Siswa</h3><button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold">&times;</button></div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+      <select id="ksw-mode-poin" class="p-2 border rounded-xl font-black bg-rose-50"><option value="TAMBAH">+ Tambah Poin Pelanggaran</option><option value="KURANG">- Kurangi Poin (Pembinaan / Prestasi)</option></select>
+      <select id="ksw-pilih-kelas" onchange="ksw_isiDropdownSiswa()" class="p-2 border rounded-xl font-bold"></select>
+      <select id="ksw-pilih-siswa" onchange="ksw_tampilkanAlpa()" class="p-2 border rounded-xl font-bold"></select>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+      <select id="ksw-ketentuan" onchange="ksw_pakaiKetentuan()" class="sm:col-span-4 p-2 border rounded-xl font-bold bg-indigo-50"><option value="">-- Pilih ketentuan dari Admin Sekolah (hasil raker) atau isi manual --</option></select>
+      <input type="text" id="ksw-uraian" placeholder="Jenis pelanggaran / hal yang mengurangi poin..." class="sm:col-span-2 p-2 border rounded-xl">
+      <input type="number" id="ksw-angka-poin" value="10" min="1" placeholder="Jumlah Poin" class="p-2 border rounded-xl text-center font-black">
+    </div>
+    <label class="flex flex-wrap items-center gap-2 font-bold">Nilai Raker yang ikut dipotong (mode Tambah) / dikembalikan (mode Kurang):<input type="number" id="ksw-angka-potong" value="0" min="0" class="w-24 p-2 border rounded-xl text-center"></label>
+    <p id="ksw-info-alpa" class="hidden p-2 rounded-xl bg-cyan-50 border border-cyan-200 font-bold text-cyan-950"></p>
+    <button type="button" onclick="ksw_simpanPoin()" class="w-full py-2.5 bg-rose-600 text-white font-black rounded-xl">Save &amp; Kirim Notifikasi Lintas Peran (Siswa, Ortu, Walas, BK &amp; Kurikulum)</button>
+    <div class="border-t pt-2 space-y-1.5"><b>Riwayat poin siswa terpilih (bisa diedit sesuai hasil rapat kerja):</b><div id="ksw-riwayat-poin" class="space-y-1.5"></div></div>
+  </div>
+</div>
+
+<script>
+  function ksw_initPortalKesiswaan() {}
+  function wka_bukaVerifikasiSertifikat() { wka_bukaModalVerifikasiSertifikat(); }
+  function bk_bukaRekapPelanggaranTingkat() { wls_bukaRekapPelanggaranWalas(); }
+  function ksw_bukaModalInputPoin() { ksw_bukaFormPoin('Waka Kesiswaan'); }
+  function wka_bukaPoinDariAlpa() { ksw_bukaFormPoin('Waka Kurikulum'); }
+
+  var ksw_rhSeq = 0;
+  function ksw_bukaRekapKehadiran() {
+    bukaModalById('ksw-modal-rekap-hadir');
+    var selB = document.getElementById('ksw-rh-bulan');
+    elrPasangPeriode_(selB);
+    kes_muatMaster(function(m) {
+      var kl = (m && m.daftarKelas) || [], sel = document.getElementById('ksw-rh-kelas');
+      if (!sel.options.length) { sel.innerHTML = '<option value="SEMUA">Semua kelas</option>' + kl.map(function(k) { return '<option value="' + k + '">' + k + '</option>'; }).join(''); }
+      ksw_muatRekapKehadiran();
+    });
+  }
+  function ksw_muatRekapKehadiran() {
+    var kls = document.getElementById('ksw-rh-kelas').value || 'SEMUA', bln = document.getElementById('ksw-rh-bulan').value, seq = ++ksw_rhSeq;
+    document.getElementById('ksw-rh-body').innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-400 font-bold">Memuat rekap kehadiran...</td></tr>';
+    elrRun().withSuccessHandler(function(res) {
+      if (seq !== ksw_rhSeq) return;
+      var rows = (res && res.matriks) || [];
+      document.getElementById('ksw-rh-info').innerText = rows.length + ' siswa';
+      document.getElementById('ksw-rh-body').innerHTML = rows.map(function(r, i) {
+        var k = r.rekapBulanIni || {}, merah = (k.totalAlpa || 0) >= 3;
+        return '<tr class="' + (merah ? 'bg-rose-50' : '') + '"><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-bold">' + r.nama + '</td><td class="p-2 border">' + r.kelas + '</td><td class="p-2 border text-center">' + (k.pH || 0) + '/' + (k.pI || 0) + '/' + (k.pS || 0) + '/' + (k.pA || 0) + '</td><td class="p-2 border text-center">' + (k.mH || 0) + '/' + (k.mI || 0) + '/' + (k.mS || 0) + '/' + (k.mA || 0) + '</td><td class="p-2 border text-center font-black ' + (merah ? 'text-rose-700' : '') + '">' + (k.totalAlpa || 0) + '<div class="text-[9px] font-bold text-slate-500 text-left">' + elrRincianAlpa_(k) + '</div></td><td class="p-2 border">' + (k.statusTahap || '-') + '</td></tr>';
+      }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400 font-bold">Tidak ada data.</td></tr>';
+    }).walasGetAbsensi3JalurDanRekap(GLOBAL_SCH_ID, bln, kls, 'BULANAN');
+  }
+  var ksw_sumberPoin = 'Waka Kesiswaan', ksw_dataAlpa = {};
+  function ksw_tampilkanAlpa() {
+    var el = document.getElementById('ksw-info-alpa');
+    el.classList.toggle('hidden', ksw_sumberPoin !== 'Waka Kurikulum');
+    var al = ksw_dataAlpa[document.getElementById('ksw-pilih-siswa').value] || {};
+    el.innerText = 'Alpa tercatat: ' + (al.totalAlpa || 0) + ' (Piket ' + (al.alpaPiket || 0) + ', Guru Mapel ' + (al.alpaMapel || 0) + ')';
+    ksw_muatRiwayatPoin();
+  }
+  function ksw_muatRiwayatPoin() {
+    var box = document.getElementById('ksw-riwayat-poin'), nama = document.getElementById('ksw-pilih-siswa').value;
+    if (!box) return;
+    if (!nama) { box.innerHTML = ''; return; }
+    box.innerHTML = '<span class="text-slate-400">Memuat riwayat...</span>';
+    elrRun().withSuccessHandler(function(res) {
+      if (document.getElementById('ksw-pilih-siswa').value !== nama) return;
+      box.innerHTML = '';
+      ((res && res.list) || []).forEach(function(p) {
+        var baris = document.createElement('div');
+        baris.className = 'grid grid-cols-2 sm:grid-cols-12 gap-1 items-end p-2 border rounded-xl bg-slate-50';
+        baris.innerHTML = '<label class="col-span-2 sm:col-span-6">Uraian (<span></span>)<input type="text" class="w-full p-1 border rounded bg-white"></label><label class="sm:col-span-2">Poin<input type="number" class="w-full p-1 border rounded bg-white text-center font-bold"></label><label class="sm:col-span-2">Potong Raker<input type="number" class="w-full p-1 border rounded bg-white text-center"></label><button type="button" class="col-span-2 sm:col-span-2 py-1.5 bg-slate-800 text-white rounded font-bold">Simpan Edit</button>';
+        baris.querySelector('span').textContent = p.tanggal;
+        var i = baris.querySelectorAll('input'), tombol = baris.querySelector('button');
+        i[0].value = p.uraian; i[1].value = p.poin; i[2].value = p.pengurangNilai;
+        tombol.onclick = function() {
+          tombol.disabled = true;
+          elrRun().withSuccessHandler(function(r) { tombol.disabled = false; alert(r.message); if (r.status === 'success') { kes_masterData = null; ksw_muatRiwayatPoin(); } })
+            .withFailureHandler(function(e) { tombol.disabled = false; alert('Gagal menyimpan: ' + e.message); })
+            .kesiswaanUbahPoin(GLOBAL_SCH_ID, { idPoin: p.idPoin, uraian: i[0].value, poin: i[1].value, pengurangNilai: i[2].value, sumber: ksw_sumberPoin });
+        };
+        box.appendChild(baris);
+      });
+      if (!box.children.length) box.innerHTML = '<span class="text-slate-400">Belum ada catatan poin.</span>';
+    }).withFailureHandler(function(e) { box.textContent = 'Riwayat gagal dimuat: ' + e.message; }).kesiswaanGetRiwayatPoin(GLOBAL_SCH_ID, nama);
+  }
+  function ksw_bukaFormPoin(sumber) {
+    ksw_sumberPoin = sumber;
+    var dariAlpa = sumber === 'Waka Kurikulum';
+    bukaModalById('ksw-modal-poin');
+    elrMuatPemberitahuanPoin('ksw-modal-poin');
+    document.getElementById('ksw-judul-modal').innerText = dariAlpa ? 'Tambah / Kurangi Poin Siswa dari Rekap Alpa (Waka Kurikulum)' : 'Input Penambahan / Pengurangan Poin Pelanggaran Siswa';
+    document.getElementById('ksw-uraian').value = '';
+    document.getElementById('ksw-uraian').placeholder = dariAlpa ? 'Keterangan alpa / alasan penambahan atau pengurangan...' : 'Jenis pelanggaran / hal yang mengurangi poin...';
+    document.getElementById('ksw-angka-potong').value = 0;
+    ksw_dataAlpa = {};
+    ksw_muatKetentuan();
+    document.getElementById('ksw-info-alpa').classList.add('hidden');
+    var isiKelas = function(res) {
+      document.getElementById('ksw-pilih-kelas').innerHTML = (res.daftarKelas || []).map(function(k) { return '<option value="' + k + '">' + k + '</option>'; }).join('');
+      ksw_isiDropdownSiswa();
+    };
+    if (!dariAlpa) return kes_muatMaster(isiKelas);
+    elrRun().withSuccessHandler(function(res) {
+      kes_masterData = res;
+      ksw_dataAlpa = res.akumulasiAlpa || {};
+      isiKelas(res);
+    }).withFailureHandler(function(err) { alert('Gagal memuat rekap alpa: ' + err.message); }).kesiswaanGetMasterPelanggaranDanKelas(GLOBAL_SCH_ID);
+  }
+  var ksw_ketentuan = [];
+  function ksw_muatKetentuan() {
+    elrRun().withSuccessHandler(function(r) {
+      ksw_ketentuan = (r && r.daftar) || [];
+      var el = document.getElementById('ksw-ketentuan'); if (!el) return;
+      el.innerHTML = '<option value="">-- Pilih ketentuan dari Admin Sekolah (hasil raker) atau isi manual --</option>' + ksw_ketentuan.map(function(k, i) { return '<option value="' + i + '">' + (k.arah === 'KURANG_NILAI' ? '[Pelanggaran] ' : '[Prestasi] ') + k.kriteria + ' (' + k.poin + ' poin)</option>'; }).join('');
+    }).kesiswaanGetKetentuanPoin(GLOBAL_SCH_ID);
+  }
+  function ksw_pakaiKetentuan() {
+    var i = document.getElementById('ksw-ketentuan').value; if (i === '') return;
+    var k = ksw_ketentuan[Number(i)]; if (!k) return;
+    document.getElementById('ksw-uraian').value = k.kriteria;
+    document.getElementById('ksw-angka-poin').value = k.poin;
+    document.getElementById('ksw-mode-poin').value = k.arah === 'KURANG_NILAI' ? 'TAMBAH' : 'KURANG';
+    document.getElementById('ksw-angka-potong').value = k.arah === 'KURANG_NILAI' ? k.poin : 0;
+  }
+  function ksw_isiDropdownSiswa() {
+    if (!kes_masterData) return;
+    var k = document.getElementById('ksw-pilih-kelas').value;
+    var list = (kes_masterData.daftarSiswa || []).filter(function(s) { return s.kelas === k; });
+    document.getElementById('ksw-pilih-siswa').innerHTML = list.map(function(s) { return '<option value="' + s.nama + '">' + s.nama + '</option>'; }).join('');
+    ksw_tampilkanAlpa();
+  }
+  function ksw_simpanPoin() {
+    var mode = document.getElementById('ksw-mode-poin').value;
+    var angka = Math.abs(Number(document.getElementById('ksw-angka-poin').value || 0));
+    var poinFinal = mode === 'KURANG' ? -angka : angka;
+    var uraian = document.getElementById('ksw-uraian').value.trim();
+    if (!uraian) return alert('Isi jenis pelanggaran / hal pengurang poin!');
+    elrRun().withSuccessHandler(function(res) { alert(res.message); if (res.status === 'success') { kes_masterData = null; tutupSemuaModal(); } })
+      .withFailureHandler(function(err) { alert('Gagal menyimpan: ' + err.message); }).kesiswaanSimpanPoinPelanggaranSiswa(GLOBAL_SCH_ID, {
+      namaSiswa: document.getElementById('ksw-pilih-siswa').value,
+      kelas: document.getElementById('ksw-pilih-kelas').value,
+      sumber: ksw_sumberPoin,
+      pengurangNilai: Math.abs(Number(document.getElementById('ksw-angka-potong').value || 0)),
+      jenisPelanggaran: (ksw_sumberPoin === 'Waka Kurikulum' ? '[Alpa - Waka Kurikulum] ' : '') + (mode === 'KURANG' ? '[Pengurangan Poin] ' : '') + uraian,
+      poin: poinFinal
+    });
+  }
+</script>
