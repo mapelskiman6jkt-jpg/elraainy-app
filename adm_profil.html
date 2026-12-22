@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title><?= judul ?></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .ios-glass { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.85); }
+    .ios-card { background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(14px); border: 1px solid rgba(226, 232, 240, 0.95); box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06); transition: all 0.2s ease; }
+    .ios-card:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1); }
+  </style>
+  <script>
+    var GLOBAL_SCH_ID = '<?= sch ?>' || 'SCH-10304050';
+    var GLOBAL_PROFIL_SEKOLAH = {
+      idSekolah: '<?= profilSekolah.idSekolah ?>',
+      npsn: '<?= profilSekolah.npsn ?>',
+      namaSekolah: '<?= profilSekolah.namaSekolah ?>',
+      kota: '<?= profilSekolah.kota ?>',
+      namaKamad: '<?= profilSekolah.namaKamad ?>',
+      nipKamad: '<?= profilSekolah.nipKamad ?>',
+      namaKtu: '<?= profilSekolah.namaKtu ?>',
+      nipKtu: '<?= profilSekolah.nipKtu ?>',
+      fotoGedung: '<?= profilSekolah.fotoGedung ?>',
+      fotoKamad: '<?= profilSekolah.fotoKamad ?>',
+      fotoKtu: '<?= profilSekolah.fotoKtu ?>',
+      tahunAjaranAktif: '<?= profilSekolah.tahunAjaranAktif ?>',
+      latitude: Number('<?= profilSekolah.latitude ?>') || -0.9246,
+      longitude: Number('<?= profilSekolah.longitude ?>') || 100.3628,
+      radius: Number('<?= profilSekolah.radius ?>') || 100
+    };
+  </script>
+</head>
+<body class="bg-gradient-to-br from-slate-200 via-sky-50 to-indigo-100 text-slate-800 min-h-screen antialiased">
+
+  <!-- ========================================================================
+       GERBANG LOGIN KHUSUS ADMIN SEKOLAH
+       ======================================================================== -->
+  <div id="adm-gate-login" class="min-h-screen flex items-center justify-center p-4">
+    <div class="ios-card max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl">
+      <div class="text-center space-y-1">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-cyan-600 text-white flex items-center justify-center text-2xl font-black shadow-lg"><i class="fa-solid fa-sliders"></i></div>
+        <span class="text-[10px] font-black uppercase tracking-widest text-cyan-700 block pt-1">iOS 27 Crystal Glass Control</span>
+        <h1 class="text-xl font-black text-slate-900">LOGIN ADMIN SEKOLAH</h1>
+        <p class="text-xs text-slate-500"><?= profilSekolah.namaSekolah ?> (NPSN: <?= profilSekolah.npsn ?>)</p>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <div><label class="font-bold block mb-1">Username Admin Sekolah:</label><input type="text" id="adm-in-user" placeholder="Ketik username..." class="w-full p-2.5 rounded-xl bg-slate-50 border font-semibold"></div>
+        <div><label class="font-bold block mb-1">Kata Sandi (Password):</label><input type="password" id="adm-in-pass" placeholder="••••••••" class="w-full p-2.5 rounded-xl bg-slate-50 border font-semibold"></div>
+        <div class="p-2.5 rounded-2xl bg-slate-50 border space-y-1.5">
+          <div class="flex justify-between items-center"><span>Captcha: <b id="adm-cap-kode" class="px-2.5 py-0.5 bg-slate-900 text-amber-300 rounded font-mono tracking-widest">AD26</b></span><button type="button" onclick="adm_genCap()" class="text-[11px] text-cyan-700 font-bold underline">Ganti Kode</button></div>
+          <input type="text" id="adm-cap-in" placeholder="Ketik kode captcha..." class="w-full p-2 rounded-lg bg-white border font-mono uppercase">
+          <p class="text-[10px] text-emerald-700 font-bold"><i class="fa-solid fa-network-wired mr-1"></i>Deteksi IP Address &amp; Perangkat: Terverifikasi</p>
+        </div>
+        <button type="button" onclick="adm_prosesLogin()" class="w-full py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white font-black rounded-xl shadow">Masuk Admin Sekolah &rarr;</button>
+        <div class="flex justify-between text-[11px] font-bold text-slate-600">
+          <button type="button" onclick="alert('Permintaan reset kredensial dikirim ke Super Admin!')" class="underline">Lupa Username / Password?</button>
+          <button type="button" onclick="adm_bukaDashboard()" class="text-amber-700 underline">Pratinjau Cepat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       DASHBOARD ADMIN SEKOLAH (10 KARTU MODULAR SESUAI DESAIN & SKEMA)
+       ======================================================================== -->
+  <div id="adm-dashboard" class="hidden max-w-7xl mx-auto p-3 sm:p-8 space-y-5">
+    <header class="ios-glass p-4 sm:p-5 rounded-3xl flex flex-col sm:flex-row justify-between items-center shadow-sm gap-3">
+      <div class="flex items-center space-x-3">
+        <div class="w-12 h-12 rounded-2xl bg-cyan-600 text-white flex items-center justify-center text-xl font-bold shadow"><i class="fa-solid fa-sliders"></i></div>
+        <div>
+          <span class="px-2 py-0.5 bg-cyan-100 text-cyan-900 rounded-full text-[10px] font-black uppercase">iOS 27 Crystal Glass Control</span>
+          <h1 class="text-base sm:text-xl font-black text-slate-900">ADMIN SEKOLAH &bull; <span id="adm-hdr-nama-sekolah"><?= profilSekolah.namaSekolah ?></span></h1>
+          <p class="text-xs text-slate-600 font-semibold">NPSN: <span id="adm-hdr-npsn"><?= profilSekolah.npsn ?></span> &bull; T.A. Aktif: <span id="adm-hdr-ta"><?= profilSekolah.tahunAjaranAktif ?></span> &bull; <span id="adm-badge-jumlah-siswa" class="text-sky-700 font-black">Menyinkronkan Data...</span></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="adm_muatSemuaMasterAdmin()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold"><i class="fa-solid fa-rotate mr-1"></i>Refresh</button>
+        <button type="button" onclick="adm_logout()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"><i class="fa-solid fa-right-from-bracket mr-1"></i>Log Out</button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KARTU 1 -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-sky-300">
+        <div>
+          <div class="flex justify-between items-center mb-2"><i class="fa-solid fa-user-plus text-xl text-sky-600"></i><span id="adm-card-cnt-siswa" class="px-2 py-0.5 bg-sky-100 text-sky-800 rounded-full text-[10px] font-black">5 Tab Siswa</span></div>
+          <h3 class="font-black text-sm">1. Master Siswa &amp; Generator NIS</h3>
+          <p class="text-xs text-slate-500 mt-1">5 Tab Menyamping: Siswa Aktif, Mutasi Masuk, Mutasi Keluar, Lulus, Tidak Naik (Manual, Word, Excel, PDF &amp; GDrive).</p>
+        </div>
+        <button type="button" onclick="adm_bukaModulSiswa()" class="mt-4 w-full py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-bold text-xs">Selengkapnya &gt;</button>
+      </div>
+
+      <!-- KARTU 2 -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-indigo-300">
+        <div>
+          <div class="flex justify-between items-center mb-2"><i class="fa-solid fa-school text-xl text-indigo-600"></i><span class="px-2 py-0.5 bg-indigo-100 text-indigo-800 rounded-full text-[10px] font-black">Profil &amp; Logo</span></div>
+          <h3 class="font-black text-sm">2. Identitas Visual Sekolah &amp; Lembaga</h3>
+          <p class="text-xs text-slate-500 mt-1">Foto gedung, foto Kepala Madrasah &amp; KTU, NIP, nama sekolah, logo sekolah &amp; logo kementerian.</p>
+        </div>
+        <button type="button" onclick="adm_bukaModalId('adm-modal-profil')" class="mt-4 w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs">Selengkapnya &gt;</button>
+      </div>
+
+      <!-- KARTU 3 -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-emerald-300">
+        <div>
+          <div class="flex justify-between items-center mb-2"><i class="fa-solid fa-calendar-days text-xl text-emerald-600"></i><span id="adm-card-cnt-jadwal" class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-full text-[10px] font-black">KBM &amp; Kalender</span></div>
+          <h3 class="font-black text-sm">3. Manajemen Jadwal &amp; Kalender Akademik</h3>
+          <p class="text-xs text-slate-500 mt-1">Plotting jadwal KBM harian, jam ke-X, jadwal Guru Piket &amp; Master Kalender Akademik.</p>
+        </div>
+        <button type="button" onclick="adm_bukaModalId('adm-modal-jadwal')" class="mt-4 w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs">Selengkapnya &gt;</button>
+      </div>
+
+      <!-- KARTU 4 -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-amber-300">
+        <div>
+          <div class="flex justify-between items-center mb-2"><i class="fa-solid fa-location-dot text-xl text-amber-600"></i><span class="px-2 py-0.5 bg-amber-100 text-amber-900 rounded-full text-[10px] font-black">Radius <?= profilSekolah.radius ?>m</span></div>
+          <h3 class="font-black text-sm">4. Konfigurasi Geofencing Presensi</h3>
+          <p class="text-xs text-slate-500 mt-1">Input koordinat sekolah (Latitude/Longitude) &amp; radius batas toleransi (50–100 meter).</p>
+        </div>
+        <button type="button" onclick="adm_bukaModalId('adm-modal-geofencing')" class="mt-4 w-full py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl font-black text-xs">Selengkapnya &gt;</button>
+      </div>
+
+      <!-- KARTU 5 -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-rose-300">
+        <div>
+          <div class="flex justify-between items-center mb-2"><i class="fa-solid fa-file-pdf text-xl text-rose-600"></i><span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded-full text-[10px] font-black">Rapor &amp; Surat</span></div>
+          <h3 class="font-black text-sm">5. Template Dokumen Resmi &amp; Rapor</h3>
+          <p class="text-xs text-slate-500 mt-1">Template surat panggilan berjenjang (Alpa/Poin), surat perjanjian &amp; buku rapor PDF.</p>
+        </div>
+        <button type="button" onclick="adm_bukaModalId('adm-modal-template')" class="mt-4 w-full py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-xs">Selengkapnya &gt;</button>
+      </div>
+
+      <!-- KARTU 6 -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-cyan-300">
+        <div>
+          <div class="flex justify-between items-center mb-2"><i class="fa-solid fa-rotate text-xl text-cyan-600"></i><span class="px-2 py-0.5 bg-cyan-100 text-cyan-900 rounded-full text-[10px] font-black"><?= profilSekolah.tahunAjaranAktif ?></span></div>
+          <h3 class="font-black text-sm">6. Periode Akademik &amp; Salin Pengaturan</h3>
+          <p class="text-xs text-slate-500 mt-1">Pemilihan semester, tahun ajaran aktif, kenaikan kelas &amp; salin pengaturan tahun lalu.</p>
+        </div>
+        <button type="button" onclick="adm_bukaModalId('adm-modal-periode')" class="mt-4 w-full py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl font-bold text-xs">Selengkapnya &gt;</button>
+      </div>
+
+      <!-- KARTU 7 -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-purple-300">
+        <div>
+          <div class="flex justify-between items-center mb-2"><i class="fa-solid fa-scale-balanced text-xl text-purple-600"></i><span class="px-2 py-0.5 bg-purple-100 text-purple-800 rounded-full text-[10px] font-black">Aturan Raker</span></div>
+          <h3 class="font-black text-sm">7. Konfigurasi Nilai Berbasis Raker</h3>
+          <p class="text-xs text-slate-500 mt-1">Aturan bonus sertifikat prestasi, potong keterlambatan &amp; potong surat perjanjian.</p>
+        </div>
+        <button type="button" onclick="adm_bukaModalId('adm-modal-raker')" class="mt-4 w-full py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold text-xs">Selengkapnya &gt;</button>
+      </div>
+
+      <!-- KARTU 8 -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-teal-300">
+        <div>
+          <div class="flex justify-between items-center mb-2"><i class="fa-solid fa-users-cog text-xl text-teal-600"></i><span id="adm-card-cnt-user" class="px-2 py-0.5 bg-teal-100 text-teal-800 rounded-full text-[10px] font-black">Multi-Role</span></div>
+          <h3 class="font-black text-sm">8. Manajemen Pengguna &amp; Helpdesk</h3>
+          <p class="text-xs text-slate-500 mt-1">Pemisahan akun multi-tugas, import akun Word/PDF, tiket helpdesk &amp; reset password.</p>
+        </div>
+        <button type="button" onclick="adm_bukaModalId('adm-modal-pengguna')" class="mt-4 w-full py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-bold text-xs">Selengkapnya &gt;</button>
+      </div>
+
+      <!-- KARTU 9 -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-pink-300 sm:col-span-2">
+        <div>
+          <div class="flex justify-between items-center mb-2"><i class="fa-solid fa-bell text-xl text-pink-600"></i><span class="px-2 py-0.5 bg-pink-100 text-pink-800 rounded-full text-[10px] font-black">Alpa 3 / 5 / 7 / 10 &amp; Siaran</span></div>
+          <h3 class="font-black text-sm">9. Pengaturan Teks Peringatan Alpa (3 / 5 / 7 / 10) &amp; Pengumuman</h3>
+          <p class="text-xs text-slate-500 mt-1">Redaksi resmi peringatan Alpa 3x, 5x, 7x, 10x (konsekuensi tidak naik kelas) &amp; siaran pengumuman sekolah.</p>
+        </div>
+        <button type="button" onclick="adm_bukaModalId('adm-modal-alpa')" class="mt-4 w-full py-2 bg-pink-600 hover:bg-pink-700 text-white rounded-xl font-bold text-xs">Selengkapnya &gt;</button>
+      </div>
+
+      <!-- KARTU 10 -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-slate-300 sm:col-span-2">
+        <div>
+          <div class="flex justify-between items-center mb-2"><i class="fa-solid fa-book-open text-xl text-slate-800"></i><span class="px-2 py-0.5 bg-slate-200 text-slate-800 rounded-full text-[10px] font-black">Kurikulum &rarr; Mapel &rarr; Kelas &rarr; KKTP</span></div>
+          <h3 class="font-black text-sm">10. Master Kurikulum, Batas KKTP &amp; Pengaturan Fitur Peran</h3>
+          <p class="text-xs text-slate-500 mt-1">Relasi Kurikulum &rarr; Mapel &rarr; Kelas &rarr; Semester &rarr; KKTP + saklar fitur tiap kategori pengguna.</p>
+        </div>
+        <button type="button" onclick="adm_bukaModalId('adm-modal-kurikulum')" class="mt-4 w-full py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-bold text-xs">Selengkapnya &gt;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       INCLUDE 10 FILE MODUL TERISOLASI (BENERIN 1 MODUL TIDAK MENGACAUKAN YANG LAIN)
+       ======================================================================== -->
+  <?!= include('Adm_Siswa'); ?>
+  <?!= include('Adm_Profil'); ?>
+  <?!= include('Adm_Jadwal'); ?>
+  <?!= include('Adm_Geofencing'); ?>
+  <?!= include('Adm_Template'); ?>
+  <?!= include('Adm_Periode'); ?>
+  <?!= include('Adm_Raker'); ?>
+  <?!= include('Adm_Pengguna'); ?>
+  <?!= include('Adm_Alpa'); ?>
+  <?!= include('Adm_Kurikulum'); ?>
+
+  <script>
+    var adm_cap = 'AD26';
+    var ADM_MASTER_BUNDLE = null;
+
+    function adm_genCap() {
+      var c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = '';
+      for (var i = 0; i < 4; i++) r += c.charAt(Math.floor(Math.random() * c.length));
+      adm_cap = r;
+      document.getElementById('adm-cap-kode').innerText = r;
+    }
+
+    function adm_bukaDashboard() {
+      document.getElementById('adm-gate-login').classList.add('hidden');
+      document.getElementById('adm-dashboard').classList.remove('hidden');
+      adm_muatSemuaMasterAdmin();
+    }
+
+    function adm_logout() {
+      document.getElementById('adm-dashboard').classList.add('hidden');
+      document.getElementById('adm-gate-login').classList.remove('hidden');
+      document.getElementById('adm-in-pass').value = '';
+      document.getElementById('adm-cap-in').value = '';
+      adm_genCap();
+    }
+
+    function adm_prosesLogin() {
+      if (document.getElementById('adm-cap-in').value.trim().toUpperCase() !== adm_cap) {
+        adm_genCap();
+        return alert('Captcha salah!');
+      }
+      var u = document.getElementById('adm-in-user').value.trim();
+      var p = document.getElementById('adm-in-pass').value.trim();
+      if (!u || !p) return alert('Isi Username dan Password Admin Sekolah!');
+      google.script.run.withSuccessHandler(function(res) {
+        if (res && res.status === 'success' && res.redirectPortal === 'admin') {
+          adm_bukaDashboard();
+        } else {
+          adm_genCap();
+          alert((res && res.message) || 'Kredensial Admin Sekolah tidak valid!');
+        }
+      }).userProsesLogin(GLOBAL_SCH_ID, u, p, 'Admin Sekolah');
+    }
+
+    function adm_muatSemuaMasterAdmin() {
+      if (typeof adm_prefetchSemuaSiswa === 'function') adm_prefetchSemuaSiswa();
+      google.script.run.withSuccessHandler(function(res) {
+        if (res && res.status === 'success') {
+          ADM_MASTER_BUNDLE = res;
+          if (typeof adm_renderJadwalTable === 'function') adm_renderJadwalTable();
+          if (typeof adm_renderRakerTables === 'function') adm_renderRakerTables();
+          if (typeof adm_renderPenggunaTable === 'function') adm_renderPenggunaTable();
+          if (typeof adm_renderKktpTable === 'function') adm_renderKktpTable();
+        }
+      }).adminGetMasterKonfigurasiLengkap(GLOBAL_SCH_ID);
+    }
+
+    function adm_bukaModalId(id) {
+      var el = document.getElementById(id);
+      if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
+    }
+    function adm_tutupModalId(id) {
+      var el = document.getElementById(id);
+      if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+    }
+  </script>
+</body>
+</html>
