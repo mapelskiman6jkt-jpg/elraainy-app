@@ -1,0 +1,1078 @@
+<!-- ==========================================================================
+     MODUL TERISOLASI: PORTAL GURU BK (iOS 27 CRYSTAL GLASS & BRANKAS TERKUNCI)
+     ========================================================================== -->
+<div id="portal-bk" class="portal-view min-h-screen bg-gradient-to-br from-slate-200 via-purple-50 to-indigo-100 p-3 sm:p-8 text-slate-800 hidden">
+  <div class="max-w-7xl mx-auto space-y-5">
+    <header class="ios-glass p-4 sm:p-5 rounded-3xl flex flex-col sm:flex-row justify-between items-center shadow-sm gap-3">
+      <div class="flex items-center space-x-3">
+        <div class="w-12 h-12 rounded-2xl bg-purple-700 text-white flex items-center justify-center text-xl font-bold shadow"><i class="fa-solid fa-heart-pulse"></i></div>
+        <div>
+          <span class="px-2 py-0.5 bg-purple-100 text-purple-900 rounded-full text-[10px] font-black uppercase">Kerahasiaan Terjamin &bull; Lintas Role</span>
+          <h1 class="text-base sm:text-xl font-black text-slate-900">Portal Guru BK &bull; <span class="pdk-nama-user">Konselor BK</span></h1>
+          <p class="text-xs text-slate-600 font-semibold"><span class="pdk-lbl-nama-sekolah">MAN 2 Padang</span> &bull; T.A. <span class="pdk-lbl-ta-sekolah">2026-2027</span></p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-3 py-2 rounded-xl bg-slate-200 text-xs font-bold">Kembali</button>
+        <button type="button" onclick="kembaliKeBerandaPortal()" class="px-3.5 py-2 rounded-xl bg-purple-700 text-white text-xs font-bold">Beranda</button>
+        <button type="button" onclick="keluarKeHalamanSekolah()" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Keluar</button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- KARTU 1: LAYANAN KONSELING PRIVAT & BIMBINGAN KLASIKAL (2 TAB BERDAMPINGAN, BUKAN DROP-DOWN) -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-purple-300">
+        <div>
+          <i class="fa-solid fa-user-shield text-2xl text-purple-700 mb-2 block"></i>
+          <h3 class="font-black text-sm text-purple-950">1. Konseling Privat &amp; Bimbingan Klasikal</h3>
+          <p class="text-xs text-slate-500 mt-1">2 Tab Berdampingan: Layanan Konseling Privat (Brankas Rahasia) &amp; Bimbingan Klasikal Kelas (Terkirim ke Walas, Kurikulum &amp; Kesiswaan).</p>
+        </div>
+        <div class="mt-4 grid grid-cols-1 gap-1.5"><button type="button" onclick="bk_bukaModalLayanan2Tab('PRIVAT')" class="py-2 bg-purple-100 hover:bg-purple-200 text-purple-950 rounded-xl font-black text-xs">Selengkapnya</button></div>
+      </div>
+
+      <!-- KARTU 2: KARTU MENU TERSENDIRI — GENERATOR RPL / RPP KHUSUS BK (F4) -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-cyan-300">
+        <div>
+          <i class="fa-solid fa-file-signature text-2xl text-cyan-700 mb-2 block"></i>
+          <h3 class="font-black text-sm text-cyan-950">2. Generator RPL (RPP Khusus BK) F4</h3>
+          <p class="text-xs text-slate-500 mt-1">Rencana Pelaksanaan Layanan (RPL) Bimbingan &amp; Konseling sesuai format resmi (Identitas, Komponen, Bidang, Tujuan, Langkah Layanan &amp; Evaluasi) + TTD Kamad &amp; Word/PDF.</p>
+        </div>
+        <div class="mt-4 grid grid-cols-1 gap-1.5"><button type="button" onclick="bk_bukaModalRplKhususBk()" class="py-2 bg-cyan-100 hover:bg-cyan-200 text-cyan-950 rounded-xl font-black text-xs">Selengkapnya</button></div>
+      </div>
+
+      <!-- KARTU 3: SURAT PERJANJIAN TAHAP II (GURU BK) -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-amber-300">
+        <div>
+          <i class="fa-solid fa-file-contract text-2xl text-amber-600 mb-2 block"></i>
+          <h3 class="font-black text-sm text-amber-950">3. Surat Perjanjian Tahap II (Guru BK)</h3>
+          <p class="text-xs text-slate-500 mt-1">Tindak lanjut pelanggaran 70 Poin / Alpa 7x dengan 3 kanvas tanda tangan berlabel &amp; ekspor PDF.</p>
+        </div>
+        <div class="mt-4 grid grid-cols-1 gap-1.5"><button type="button" onclick="sp_bukaBuatSuratPerjanjian('Tahap II (Guru BK)', false)" class="py-2 bg-amber-100 hover:bg-amber-200 text-amber-950 rounded-xl font-black text-xs">Selengkapnya</button></div>
+      </div>
+
+      <!-- KARTU 4: MONITORING ABSENSI 3 JALUR & ALERT ALPA (3/5/7/10) -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-emerald-300">
+        <div>
+          <i class="fa-solid fa-clipboard-list text-2xl text-emerald-600 mb-2 block"></i>
+          <h3 class="font-black text-sm text-emerald-950">4. Monitoring Absensi &amp; Alert Alpa</h3>
+          <p class="text-xs text-slate-500 mt-1">Pantau kehadiran 3 jalur (Piket, Mapel &amp; Rekap Bulanan) serta siswa pemicu Alpa 3/5/7/10.</p>
+        </div>
+        <div class="mt-4 grid grid-cols-1 gap-1.5"><button type="button" onclick="wls_bukaAbsensi3Jalur2Tabel(false)" class="py-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-950 rounded-xl font-black text-xs">Selengkapnya</button></div>
+      </div>
+
+      <!-- KARTU 5: REKAP POIN PELANGGARAN & ARSIP PERJANJIAN -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-rose-300">
+        <div>
+          <i class="fa-solid fa-scale-balanced text-2xl text-rose-600 mb-2 block"></i>
+          <h3 class="font-black text-sm text-rose-950">5. Rekap Pelanggaran &amp; Poin Siswa</h3>
+          <p class="text-xs text-slate-500 mt-1">Lihat akumulasi poin pelanggaran &amp; alpa siswa seluruh kelas untuk pembinaan konseling.</p>
+        </div>
+        <div class="mt-4 grid grid-cols-1 gap-1.5"><button type="button" onclick="wls_bukaRekapPelanggaranWalas()" class="py-2 bg-rose-100 hover:bg-rose-200 text-rose-950 rounded-xl font-black text-xs">Selengkapnya</button></div>
+      </div>
+
+      <!-- KARTU 6: PINJAM RUANG SARPRAS & AGENDA PARENTING HUMAS -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-teal-300">
+        <div>
+          <i class="fa-solid fa-building-user text-2xl text-teal-600 mb-2 block"></i>
+          <h3 class="font-black text-sm text-teal-950">6. Pinjam Ruang Sarpras &amp; Info Humas</h3>
+          <p class="text-xs text-slate-500 mt-1">Pinjam ruang konseling/pertemuan Sarpras, lapor kerusakan, serta cek pengumuman &amp; agenda parenting Humas.</p>
+        </div>
+        <div class="mt-4 grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="srp_bukaAksesLintasPeran('Guru BK')" class="py-2 bg-teal-600 text-white rounded-xl font-bold text-xs">Sarpras</button>
+          <button type="button" onclick="hms_bukaAksesLintasPeran('Guru BK')" class="py-2 bg-indigo-600 text-white rounded-xl font-bold text-xs">Humas</button>
+        </div>
+      </div>
+
+      <!-- KARTU 7: PERCAKAPAN ANTAR-GURU -->
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-sky-300 sm:col-span-2 lg:col-span-3">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+          <div>
+            <h3 class="font-black text-sm text-sky-950"><i class="fa-solid fa-comments text-sky-600 mr-1.5"></i>7. Percakapan &amp; Koordinasi Guru</h3>
+            <p class="text-xs text-slate-500">Koordinasi langsung dengan Wali Kelas, Guru Mapel, Guru Piket &amp; Wakil Kepala.</p>
+          </div>
+          <div class="flex gap-1.5 shrink-0"><button type="button" onclick="chat_bukaPercakapanGuru('Guru BK')" class="px-3 py-2 bg-sky-100 hover:bg-sky-200 text-sky-950 rounded-xl font-black text-xs">Selengkapnya</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     MODAL 1 BK: KONSELING PRIVAT & BIMBINGAN KLASIKAL (2 TAB BERDAMPINGAN)
+     ========================================================================== -->
+<div id="bk-modal-layanan-2tab" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
+  <div class="bg-white rounded-3xl p-4 sm:p-5 max-w-6xl w-full h-[94vh] max-h-[94vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl my-auto">
+    <div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2 shrink-0">
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-[11px]">Kembali</button>
+        <button type="button" onclick="kembaliKeBerandaPortal()" class="px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[11px]">Beranda</button>
+        <h3 class="font-black text-sm text-purple-950">Layanan Konseling Privat &amp; Bimbingan Klasikal BK</h3>
+      </div>
+      <button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold px-1">&times;</button>
+    </div>
+
+    <!-- 2 TAB BERDAMPINGAN (BUKAN DROP-DOWN) -->
+    <div class="grid grid-cols-2 gap-2.5 shrink-0">
+      <button type="button" id="bk-tab-btn-PRIVAT" onclick="bk_pilihTabLayanan('PRIVAT')" class="p-3 rounded-2xl bg-purple-700 text-white font-black text-left shadow transition-all">
+        <i class="fa-solid fa-lock mr-1.5"></i>1. Konseling Privat (Brankas Rahasia BK)
+      </button>
+      <button type="button" id="bk-tab-btn-KLASIKAL" onclick="bk_pilihTabLayanan('KLASIKAL')" class="p-3 rounded-2xl bg-purple-50 text-purple-950 font-black text-left transition-all">
+        <i class="fa-solid fa-users mr-1.5"></i>2. Bimbingan Klasikal Kelas (Terkirim Lintas Peran)
+      </button>
+    </div>
+
+    <!-- PANEL TAB 1: KONSELING PRIVAT -->
+    <div id="bk-panel-tab-PRIVAT" class="flex-1 min-h-0 overflow-y-auto space-y-3 pr-1">
+      <div class="p-2.5 bg-purple-50 border border-purple-200 rounded-2xl flex flex-wrap items-center justify-between gap-2">
+        <span class="font-bold text-purple-950"><i class="fa-solid fa-shield-halved mr-1"></i>Catatan Konseling Privat hanya tersimpan di Brankas Rahasia Guru BK (tidak terbuka ke peran lain).</span>
+        <div class="flex items-center gap-1.5">
+          <input type="password" id="bk-pin-privat" placeholder="PIN Brankas" class="w-36 p-1.5 border rounded-xl bg-white font-mono text-center">
+          <button type="button" id="bk-btn-buka-privat" onclick="bk_verifikasiPinBrankas()" class="px-3 py-1.5 bg-purple-700 text-white rounded-xl font-bold text-[11px]">Buka Riwayat Privat</button>
+          <button type="button" onclick="bk_lupaPin()" class="text-[11px] font-bold underline text-purple-900">Lupa PIN?</button>
+        </div>
+      </div>
+
+      <div class="p-3.5 bg-slate-50 border rounded-2xl space-y-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <div><label class="text-[10px] font-bold block mb-0.5">Hari &amp; Tanggal Layanan:</label><input type="text" id="bk-prv-haritgl" class="w-full p-2 border rounded-xl bg-white font-bold"></div>
+          <div><label class="text-[10px] font-bold block mb-0.5">Pilih Kelas Siswa:</label><select id="bk-prv-kelas" onchange="bk_isiDropdownSiswaPrivat()" class="w-full p-2 border rounded-xl bg-white font-bold"></select></div>
+          <div><label class="text-[10px] font-bold block mb-0.5">Nama Peserta Didik:</label><select id="bk-prv-siswa" class="w-full p-2 border rounded-xl bg-white font-bold"></select></div>
+          <div><label class="text-[10px] font-bold block mb-0.5">Jenis Konseling Privat:</label><select id="bk-prv-jenis" class="w-full p-2 border rounded-xl bg-white font-bold"><option value="Konseling Individual (Pribadi)">Konseling Individual (Pribadi)</option><option value="Konseling Sosial &amp; Teman Sebaya">Konseling Sosial &amp; Teman Sebaya</option><option value="Konseling Kesulitan Belajar">Konseling Kesulitan Belajar</option><option value="Konseling Perencanaan Karier">Konseling Perencanaan Karier</option><option value="Konseling Kasus Kedisiplinan / Alpa">Konseling Kasus Kedisiplinan / Alpa</option></select></div>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold block mb-0.5">Catatan / Laporan Tertulis Konseling Privat (Rahasia BK):</label>
+          <textarea id="bk-prv-laporan" rows="3" placeholder="Tuliskan inti permasalahan, asesmen kebutuhan, dan hasil wawancara konseling privat..." class="w-full p-2.5 border rounded-xl bg-white"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">
+          <div class="sm:col-span-2"><label class="text-[10px] font-bold block mb-0.5">Rencana Tindak Lanjut Konselor:</label><input type="text" id="bk-prv-tindak" placeholder="Pemantauan berkala / Home visit / Konseling lanjutan..." class="w-full p-2 border rounded-xl bg-white"></div>
+          <button type="button" onclick="bk_simpanKonselingPrivat()" class="w-full py-2.5 bg-purple-700 hover:bg-purple-800 text-white font-black rounded-xl shadow">Simpan ke Brankas Privat BK &rarr;</button>
+        </div>
+      </div>
+
+      <div id="bk-box-riwayat-privat" class="hidden space-y-2">
+        <div class="flex justify-between items-center">
+          <b class="text-purple-950">Arsip Berkas Konseling Privat (Terbuka Setelah PIN Valid):</b>
+          <button type="button" onclick="cetakKartuPdf('bk-area-cetak-privat', 'Laporan_Konseling_Privat_BK')" class="px-3 py-1 bg-rose-600 text-white rounded-xl font-bold text-[10px]">Ekspor PDF</button>
+        </div>
+        <div id="bk-area-cetak-privat" class="border rounded-2xl overflow-auto max-h-56">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-purple-100 sticky top-0 font-black text-[10px]">
+              <tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Hari &amp; Tanggal</th><th class="p-2 border">Nama Siswa</th><th class="p-2 border text-center">Kelas</th><th class="p-2 border">Jenis Konseling</th><th class="p-2 border">Catatan Rahasia</th><th class="p-2 border">Tindak Lanjut</th></tr>
+            </thead>
+            <tbody id="bk-tbody-riwayat-privat" class="divide-y text-[11px]"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL TAB 2: BIMBINGAN KLASIKAL -->
+    <div id="bk-panel-tab-KLASIKAL" class="hidden flex-1 min-h-0 overflow-y-auto space-y-3 pr-1">
+      <div class="p-2.5 bg-indigo-50 border border-indigo-200 rounded-2xl font-bold text-indigo-950">
+        <i class="fa-solid fa-share-nodes mr-1"></i>Laporan Bimbingan Klasikal otomatis terkirim ke Wali Kelas, Waka Kurikulum, Waka Kesiswaan, dan Kepala Madrasah.
+      </div>
+      <div class="p-3.5 bg-slate-50 border rounded-2xl space-y-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <div><label class="text-[10px] font-bold block mb-0.5">Hari &amp; Tanggal Pelaksanaan:</label><input type="text" id="bk-kls-haritgl" class="w-full p-2 border rounded-xl bg-white font-bold"></div>
+          <div><label class="text-[10px] font-bold block mb-0.5">Kelas Sasaran:</label><select id="bk-kls-kelas" class="w-full p-2 border rounded-xl bg-white font-bold"></select></div>
+          <div><label class="text-[10px] font-bold block mb-0.5">Bidang Layanan BK:</label><select id="bk-kls-bidang" onchange="bk_muatTopikSesuaiJenjang()" class="w-full p-2 border rounded-xl bg-white font-bold"><option value="Pribadi">Pribadi</option><option value="Sosial">Sosial</option><option value="Belajar">Belajar</option><option value="Karier">Karier</option></select></div>
+          <div><label class="text-[10px] font-bold block mb-0.5">Jumlah Siswa Hadir:</label><input type="number" id="bk-kls-hadir" value="32" min="1" class="w-full p-2 border rounded-xl bg-white text-center font-black"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div><label class="text-[10px] font-bold block mb-0.5">Topik / Materi Layanan Klasikal (Sesuai Jenjang):</label><select id="bk-kls-topik" class="w-full p-2 border rounded-xl bg-white font-bold"></select></div>
+          <div><label class="text-[10px] font-bold block mb-0.5">Evaluasi &amp; Tindak Lanjut Klasikal:</label><input type="text" id="bk-kls-tindak" value="Evaluasi pemahaman siswa &amp; tindak lanjut konseling kelompok" class="w-full p-2 border rounded-xl bg-white"></div>
+        </div>
+        <button type="button" onclick="bk_simpanBimbinganKlasikal()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl shadow">Simpan &amp; Kirim Laporan Bimbingan Klasikal Lintas Peran &rarr;</button>
+      </div>
+
+      <div class="flex justify-between items-center">
+        <b class="text-slate-900">Riwayat Laporan Bimbingan Klasikal (Terkoneksi ke Wali Kelas &amp; Kurikulum):</b>
+        <button type="button" onclick="cetakKartuPdf('bk-area-cetak-klasikal', 'Laporan_Bimbingan_Klasikal_BK')" class="px-3 py-1 bg-rose-600 text-white rounded-xl font-bold text-[10px]">Ekspor PDF</button>
+      </div>
+      <div id="bk-area-cetak-klasikal" class="border rounded-2xl overflow-auto max-h-56">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-indigo-100 sticky top-0 font-black text-[10px]">
+            <tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Hari &amp; Tanggal</th><th class="p-2 border text-center">Kelas</th><th class="p-2 border">Jenis Layanan</th><th class="p-2 border">Tindak Lanjut</th><th class="p-2 border">Ringkasan Laporan</th></tr>
+          </thead>
+          <tbody id="bk-tbody-riwayat-klasikal" class="divide-y text-[11px]"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     MODAL 2 BK: KARTU MENU TERSENDIRI — GENERATOR RPL (RPP KHUSUS BK) FORMAT F4
+     ========================================================================== -->
+<div id="bk-modal-rpl-f4" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
+  <div class="bg-white rounded-3xl p-4 sm:p-5 max-w-6xl w-full h-[94vh] max-h-[94vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl my-auto">
+    <div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2 shrink-0">
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-[11px]">Kembali</button>
+        <button type="button" onclick="kembaliKeBerandaPortal()" class="px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[11px]">Beranda</button>
+        <h3 class="font-black text-sm text-cyan-950">Generator Rencana Pelaksanaan Layanan (RPL / RPP Khusus BK) — Format F4</h3>
+      </div>
+      <button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold px-1">&times;</button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2 shrink-0">
+      <button type="button" id="bk-rpl-tab-BUAT" onclick="bk_pilihTabRplF4('BUAT')" class="p-2.5 rounded-2xl bg-cyan-600 text-white font-black text-left shadow">1. Susun &amp; Generate RPL Khusus BK (F4)</button>
+      <button type="button" id="bk-rpl-tab-ARSIP" onclick="bk_pilihTabRplF4('ARSIP')" class="p-2.5 rounded-2xl bg-cyan-50 text-cyan-950 font-black text-left">2. Daftar RPL BK Tersimpan &amp; Siap Print</button>
+    </div>
+
+    <div id="bk-rpl-panel-buat" class="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3 pr-2" style="max-height: calc(94vh - 125px);">
+      <div class="p-3.5 bg-sky-50/80 border border-sky-200 rounded-2xl space-y-2">
+        <b class="text-sky-950 block">1. Dokumen Landasan Hukum &amp; Patokan Pembuatan Perangkat RPL Khusus Guru BK:</b>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div><label class="text-[10px] font-bold block mb-0.5">Upload PDF KMA &amp; SK Dirjen Pendis (Madrasah):</label><input type="file" id="bk-rpl-pdf-kma" accept=".pdf" class="w-full p-1.5 border rounded-xl bg-white text-[10px]"></div>
+          <div><label class="text-[10px] font-bold text-indigo-900 block mb-0.5">Upload PDF Permendikbud No. 111/2014 &amp; POP BK:</label><input type="file" id="bk-rpl-pdf-popbk" accept=".pdf" class="w-full p-1.5 border border-indigo-300 rounded-xl bg-white text-[10px]"></div>
+          <div><label class="text-[10px] font-bold text-indigo-900 block mb-0.5">Upload PDF SKKPD / Capaian Layanan &amp; Kaldik:</label><input type="file" id="bk-rpl-pdf-skkpd" accept=".pdf" class="w-full p-1.5 border border-indigo-300 rounded-xl bg-white text-[10px]"></div>
+        </div>
+      </div>
+
+      <div class="p-3.5 bg-cyan-50/80 border border-cyan-200 rounded-2xl space-y-2.5">
+        <b class="text-cyan-950 block">2. Identitas Satuan Pendidikan &amp; Komponen Layanan BK (Sesuai POP BK &amp; Kurikulum Merdeka):</b>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <div><label class="text-[10px] font-bold block mb-0.5">Satuan Pendidikan:</label><input type="text" id="bk-rpl-sekolah" value="MAN 2 Padang" class="w-full p-2 border rounded-xl bg-white font-black"></div>
+          <div><label class="text-[10px] font-bold block mb-0.5">Tahun Pelajaran / Semester:</label><input type="text" id="bk-rpl-ta" value="2026-2027 / Ganjil" class="w-full p-2 border rounded-xl bg-white font-bold"></div>
+          <div><label class="text-[10px] font-bold block mb-0.5">Kelas / Fase Sasaran:</label><select id="bk-rpl-kelas" class="w-full p-2 border rounded-xl bg-white font-bold"><option value="Kelas X (Fase E)">Kelas X (Fase E)</option><option value="Kelas XI (Fase F)">Kelas XI (Fase F)</option><option value="Kelas XII (Fase F)">Kelas XII (Fase F)</option><option value="Kelas VII (Fase D)">Kelas VII (Fase D)</option><option value="Kelas VIII (Fase D)">Kelas VIII (Fase D)</option><option value="Kelas IX (Fase D)">Kelas IX (Fase D)</option></select></div>
+          <div><label class="text-[10px] font-bold block mb-0.5">Alokasi Waktu:</label><input type="text" id="bk-rpl-waktu" value="1 x 45 Menit (1 JP)" class="w-full p-2 border rounded-xl bg-white font-bold text-center"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <div><label class="text-[10px] font-bold block mb-0.5">Komponen Layanan:</label><select id="bk-rpl-komponen" class="w-full p-2 border rounded-xl bg-white font-bold"><option value="Layanan Dasar">Layanan Dasar</option><option value="Layanan Responsif">Layanan Responsif</option><option value="Layanan Peminatan &amp; Perencanaan Individual">Layanan Peminatan &amp; Perencanaan Individual</option><option value="Dukungan Sistem">Dukungan Sistem</option></select></div>
+          <div><label class="text-[10px] font-bold block mb-0.5">Bidang Layanan:</label><select id="bk-rpl-bidang" class="w-full p-2 border rounded-xl bg-white font-bold"><option value="Pribadi">Pribadi</option><option value="Sosial">Sosial</option><option value="Belajar">Belajar</option><option value="Karier">Karier</option><option value="Semua Bidang" selected>Semua Bidang (Pribadi, Sosial, Belajar, Karier)</option></select></div>
+          <div><label class="text-[10px] font-bold block mb-0.5">Jenis Layanan &amp; Fungsi:</label><select id="bk-rpl-jenis" class="w-full p-2 border rounded-xl bg-white font-bold"><option value="Bimbingan Klasikal (Fungsi Pemahaman &amp; Pencegahan)">Bimbingan Klasikal (Pemahaman &amp; Pencegahan)</option><option value="Bimbingan Kelompok (Fungsi Pengembangan)">Bimbingan Kelompok (Pengembangan)</option><option value="Konseling Individual (Fungsi Pengentasan)">Konseling Individual (Pengentasan)</option><option value="Konseling Kelompok (Fungsi Pengentasan)">Konseling Kelompok (Pengentasan)</option></select></div>
+          <div><label class="text-[10px] font-bold block mb-0.5">Metode &amp; Media Layanan:</label><input type="text" id="bk-rpl-metode" value="Curah Pendapat, Diskusi Kelompok, LKPD &amp; Slide Presentasi" class="w-full p-2 border rounded-xl bg-white font-semibold"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div><label class="text-[10px] font-bold block mb-0.5">Topik / Tema Layanan:</label><input type="text" id="bk-rpl-topik" value="Membangun Motivasi Belajar, Manajemen Waktu &amp; Perencanaan Masa Depan" class="w-full p-2 border rounded-xl bg-white font-bold"></div>
+          <div><label class="text-[10px] font-bold block mb-0.5">Capaian Layanan (SKKPD / Dimensi Profil Pelajar):</label><input type="text" id="bk-rpl-skkpd" value="Kematangan Intelektual, Kesadaran Tanggung Jawab &amp; Kemandirian Perilaku" class="w-full p-2 border rounded-xl bg-white font-semibold"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div><label class="text-[10px] font-bold block mb-0.5">Tujuan Umum &amp; Tujuan Khusus Layanan:</label><textarea id="bk-rpl-tujuan" rows="3" class="w-full p-2 border rounded-xl bg-white">1. Peserta didik mampu menganalisis faktor penghambat dan pendorong motivasi belajar (C4).
+2. Peserta didik mampu merancang jadwal belajar harian dan target akademik secara mandiri (P5).</textarea></div>
+          <div><label class="text-[10px] font-bold block mb-0.5">Tahapan Kegiatan (Awal, Inti &amp; Penutup):</label><textarea id="bk-rpl-langkah" rows="3" class="w-full p-2 border rounded-xl bg-white">A. Tahap Awal (10 Menit): Salam, doa, ice breaking, apersepsi &amp; kontrak layanan.
+B. Tahap Inti (25 Menit): Eksplorasi kasus, diskusi kelompok kecil, pengisian lembar kerja.
+C. Tahap Penutup (10 Menit): Refleksi, kesimpulan bersama, komitmen tindakan &amp; salam.</textarea></div>
+          <div><label class="text-[10px] font-bold block mb-0.5">Evaluasi Proses &amp; Evaluasi Hasil:</label><textarea id="bk-rpl-evaluasi" rows="3" class="w-full p-2 border rounded-xl bg-white">1. Evaluasi Proses: Observasi antusiasme, keaktifan diskusi, dan sikap peserta didik selama layanan.
+2. Evaluasi Hasil: Angket pemahaman baru (Understanding), perasaan positif (Comfortable), dan rencana aksi (Action).</textarea></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div><label class="text-[10px] font-bold block mb-0.5">Nama Guru BK / Konselor:</label><input type="text" id="bk-rpl-guru" value="Konselor BK, S.Pd." class="w-full p-2 border rounded-xl bg-white font-bold"></div>
+          <div><label class="text-[10px] font-bold block mb-0.5">NIP Guru BK:</label><input type="text" id="bk-rpl-nip" value="19880512 201903 2 004" class="w-full p-2 border rounded-xl bg-white font-mono"></div>
+          <div><label class="text-[10px] font-bold block mb-0.5">Tempat &amp; Tanggal Pengesahan:</label><input type="text" id="bk-rpl-tempat" value="Kota Padang, November 2026" class="w-full p-2 border rounded-xl bg-white font-semibold"></div>
+        </div>
+
+        <div class="p-3 bg-white border border-cyan-300 rounded-2xl space-y-2">
+          <b class="text-cyan-950 block">3. Ceklis Komponen Perangkat Layanan BK yang Dihasilkan (Tinggal Adaptasi &amp; Sesuaikan Kebutuhan Guru BK):</b>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] font-semibold">
+            <label class="cursor-pointer"><input type="checkbox" class="bk-rpl-cek" value="Asesmen Kebutuhan Peserta Didik (AKPD)" checked> Asesmen Kebutuhan (AKPD)</label>
+            <label class="cursor-pointer"><input type="checkbox" class="bk-rpl-cek" value="Capaian Layanan (SKKPD) &amp; Tujuan Layanan" checked> Capaian Layanan (SKKPD)</label>
+            <label class="cursor-pointer"><input type="checkbox" class="bk-rpl-cek" value="Program Tahunan BK (Prota)" checked> Program Tahunan BK</label>
+            <label class="cursor-pointer"><input type="checkbox" class="bk-rpl-cek" value="Program Semester BK (Promes)" checked> Program Semester BK</label>
+            <label class="cursor-pointer"><input type="checkbox" class="bk-rpl-cek" value="RPL Bimbingan Klasikal &amp; Kelompok" checked> RPL Klasikal &amp; Kelompok</label>
+            <label class="cursor-pointer"><input type="checkbox" class="bk-rpl-cek" value="RPL Konseling Individual &amp; Kelompok" checked> RPL Konseling Individual</label>
+            <label class="cursor-pointer"><input type="checkbox" class="bk-rpl-cek" value="Lembar Kerja Peserta Didik (LKPD) &amp; Materi BK" checked> LKPD &amp; Materi Layanan</label>
+            <label class="cursor-pointer"><input type="checkbox" class="bk-rpl-cek" value="Instrumen Evaluasi Proses, Hasil &amp; Tindak Lanjut" checked> Evaluasi &amp; Tindak Lanjut</label>
+          </div>
+          <input type="text" id="bk-rpl-prompt-utama" readonly value="Buatkan saya perangkat RPL Bimbingan dan Konseling sesuai landasan hukum dan komponen yang dicentang pada form di atas" class="w-full p-2 border rounded-xl bg-slate-100 font-semibold text-[11px]">
+          <label class="inline-flex items-center space-x-1.5 font-bold cursor-pointer"><input type="checkbox" id="bk-rpl-cek-prompt-plus" onchange="document.getElementById('bk-rpl-prompt-plus').classList.toggle('hidden', !this.checked)"><span>Tambah Penyesuaian / Kebutuhan Khusus Guru BK</span></label>
+          <textarea id="bk-rpl-prompt-plus" rows="2" placeholder="Tuliskan penyesuaian khusus topik, karakteristik siswa, atau metode layanan BK Anda..." class="hidden w-full p-2 border rounded-xl bg-white"></textarea>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="bk_generateRplF4()" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl font-black shadow">1. Susun Dokumen RPL BK (F4)</button>
+        <button type="button" onclick="bk_ajukanTtdKamadRpl()" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl font-black shadow">2. Ajukan TTD Kamad</button>
+        <button type="button" onclick="bk_simpanRplKeKurikulum()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black shadow">3. Simpan ke Arsip Kurikulum</button>
+        <button type="button" onclick="eksporIndividualDokumen('word', 'RPL_BK_' + (document.getElementById('bk-rpl-bidang').value || 'Layanan'), document.getElementById('bk-rpl-hasil-f4').innerHTML)" class="px-3.5 py-2 bg-blue-700 text-white rounded-xl font-bold">Ekspor Word (.doc)</button>
+        <button type="button" onclick="cetakKartuPdf('bk-rpl-hasil-f4', 'RPL_BK_F4')" class="px-3.5 py-2 bg-rose-600 text-white rounded-xl font-bold">Cetak / Ekspor PDF</button>
+      </div>
+
+      <div id="bk-rpl-hasil-f4" class="p-5 border-2 border-slate-300 rounded-2xl bg-white min-h-[220px]"></div>
+    </div>
+
+    <div id="bk-rpl-panel-arsip" class="hidden flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-1">
+      <div class="p-2.5 bg-cyan-50 border border-cyan-200 rounded-xl flex flex-wrap justify-between items-center gap-2">
+        <span class="font-bold text-cyan-950 text-[11px]">Seluruh RPL BK yang telah di-generate &amp; disimpan tersimpan di sini beserta status TTD/Stempel dan siap di-Print / Word / PDF:</span>
+        <button type="button" onclick="bk_muatArsipRplBk()" class="px-3 py-1 bg-cyan-600 text-white rounded-xl font-bold text-[10px]"><i class="fa-solid fa-rotate mr-1"></i>Refresh Daftar</button>
+      </div>
+      <div class="border rounded-2xl overflow-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-cyan-100 font-black text-[11px]"><tr><th class="p-2 border text-center w-10">No</th><th class="p-2 border">Tanggal</th><th class="p-2 border">Bidang &amp; Sasaran Kelas</th><th class="p-2 border">Guru BK</th><th class="p-2 border text-center">Status TTD Kamad</th><th class="p-2 border text-center">Aksi Print / Ekspor</th></tr></thead>
+          <tbody id="bk-tbody-arsip-rpl" class="divide-y text-[11px]"></tbody>
+        </table>
+      </div>
+      <div id="bk-rpl-preview-arsip-box" class="hidden p-4 border-2 border-cyan-400 rounded-2xl bg-white space-y-2"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     CONTROLLER JAVASCRIPT TERISOLASI KHUSUS PORTAL GURU BK
+     ========================================================================== -->
+<script>
+  var bk_pinTerbuka = false, bk_pinBrankas = '';
+
+  function bk_bukaModalLayanan2Tab(tabAwal) {
+    bukaModalById('bk-modal-layanan-2tab');
+    bk_pilihTabLayanan(tabAwal || 'PRIVAT');
+
+    var tglStr = bk_formatTanggalHariIni();
+    if (document.getElementById('bk-prv-haritgl')) document.getElementById('bk-prv-haritgl').value = tglStr;
+    if (document.getElementById('bk-kls-haritgl')) document.getElementById('bk-kls-haritgl').value = tglStr;
+
+    var uInfo = pdk_getUserLogin();
+    if (uInfo && uInfo.nama && document.getElementById('bk-rpl-guru')) {
+      document.getElementById('bk-rpl-guru').value = uInfo.nama;
+    }
+
+    var terapkanMasterBk = function(src) {
+      var klsList = (src && src.daftarKelas && src.daftarKelas.length) ? src.daftarKelas : ['X-1', 'X-2', 'X-3', 'XI-1', 'XI-2', 'XI-3', 'XII-1', 'XII-2', 'XII-3'];
+      var optKls = klsList.map(function(k) { return '<option value="' + k + '">' + k + '</option>'; }).join('');
+      if (document.getElementById('bk-prv-kelas')) document.getElementById('bk-prv-kelas').innerHTML = optKls;
+      if (document.getElementById('bk-kls-kelas')) document.getElementById('bk-kls-kelas').innerHTML = optKls;
+      bk_isiDropdownSiswaPrivat();
+      bk_muatTopikSesuaiJenjang();
+    };
+
+    if (!pkt_masterCache && typeof INITIAL_FAST_BUNDLE !== 'undefined' && INITIAL_FAST_BUNDLE) pkt_masterCache = INITIAL_FAST_BUNDLE;
+    if (pkt_masterCache) terapkanMasterBk(pkt_masterCache);
+    pkt_muatCacheAdmin(function(res) {
+      pkt_masterCache = res;
+      terapkanMasterBk(res);
+    });
+    bk_muatRiwayatKlasikal();
+  }
+
+  function bk_pilihTabLayanan(tab) {
+    var isPrivat = (tab === 'PRIVAT');
+    document.getElementById('bk-panel-tab-PRIVAT').classList.toggle('hidden', !isPrivat);
+    document.getElementById('bk-panel-tab-KLASIKAL').classList.toggle('hidden', isPrivat);
+    document.getElementById('bk-tab-btn-PRIVAT').className = isPrivat
+      ? 'p-3 rounded-2xl bg-purple-700 text-white font-black text-left shadow transition-all'
+      : 'p-3 rounded-2xl bg-purple-50 text-purple-950 font-black text-left transition-all';
+    document.getElementById('bk-tab-btn-KLASIKAL').className = !isPrivat
+      ? 'p-3 rounded-2xl bg-purple-700 text-white font-black text-left shadow transition-all'
+      : 'p-3 rounded-2xl bg-purple-50 text-purple-950 font-black text-left transition-all';
+    if (!isPrivat) bk_muatRiwayatKlasikal();
+  }
+
+  function bk_isiDropdownSiswaPrivat() {
+    var k = (document.getElementById('bk-prv-kelas') && document.getElementById('bk-prv-kelas').value) || 'X-1';
+    var src = pkt_masterCache || (typeof INITIAL_FAST_BUNDLE !== 'undefined' && INITIAL_FAST_BUNDLE) || { daftarSiswa: [] };
+    var list = (src.daftarSiswa || []).filter(function(s) { return String(s.kelas || '').toLowerCase() === String(k).toLowerCase(); });
+    var selS = document.getElementById('bk-prv-siswa');
+    if (selS) {
+      selS.innerHTML = list.map(function(s) { return '<option value="' + s.nama + '">' + s.nama + '</option>'; }).join('');
+    }
+  }
+
+  function bk_verifikasiPinBrankas() {
+    var pin = (document.getElementById('bk-pin-privat') && document.getElementById('bk-pin-privat').value) || '';
+    pin = pin.trim();
+    if (!pin) return alert('Masukkan PIN Brankas terlebih dahulu!');
+    bk_pinBrankas = pin;
+    bk_muatRiwayatPrivat(true);
+  }
+
+  function bk_lupaPin() {
+    if (!confirm('Kirim permintaan reset PIN Brankas ke Admin Sekolah?')) return;
+    var u = pdk_getUserLogin() || {};
+    elrRun().withSuccessHandler(function(res) { alert(res.message); })
+      .withFailureHandler(function(err) { alert('Permintaan gagal terkirim: ' + err.message); })
+      .kirimTiketBantuan(GLOBAL_SCH_ID, { peran: 'Guru BK', pelapor: u.nama || 'Guru BK', kategori: 'Reset PIN Brankas BK', uraian: 'Lupa PIN Brankas Rahasia BK, mohon direset.' });
+  }
+
+  function bk_tandaiTombolPrivat(sedangMemuat) {
+    var b = document.getElementById('bk-btn-buka-privat');
+    if (!b) return;
+    b.disabled = sedangMemuat;
+    b.textContent = sedangMemuat ? 'Membuka...' : 'Buka Riwayat Privat';
+    b.style.opacity = sedangMemuat ? '0.6' : '';
+  }
+
+  function bk_muatRiwayatPrivat(gulirKeHasil) {
+    bk_tandaiTombolPrivat(true);
+    elrRun().withSuccessHandler(function(res) {
+      bk_tandaiTombolPrivat(false);
+      if (Array.isArray(res)) return alert('Code.gs yang aktif masih versi lama. Ganti Code.gs dengan versi terbaru, lalu deploy sebagai versi baru.');
+      if (!res || res.status !== 'success') { bk_pinTerbuka = false; document.getElementById('bk-box-riwayat-privat').classList.add('hidden'); return alert((res && res.message) || 'Brankas tidak dapat dibuka.'); }
+      bk_pinTerbuka = true;
+      document.getElementById('bk-box-riwayat-privat').classList.remove('hidden');
+      var list = res.list;
+      var tb = document.getElementById('bk-tbody-riwayat-privat');
+      if (!tb) return;
+      tb.innerHTML = (list || []).map(function(r, i) {
+        return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-mono text-[10px]">' + r.hariTanggal + '</td><td class="p-2 border font-bold">' + r.namaSiswa + '</td><td class="p-2 border text-center font-black">' + r.kelas + '</td><td class="p-2 border font-bold text-purple-900">' + r.jenisKonsultasi + '</td><td class="p-2 border">' + r.laporanTertulis + '</td><td class="p-2 border">' + r.tindakLanjut + '</td></tr>';
+      }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada catatan konseling privat di brankas.</td></tr>';
+      if (gulirKeHasil) document.getElementById('bk-box-riwayat-privat').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }).withFailureHandler(function(err) { bk_tandaiTombolPrivat(false); alert('Gagal membuka brankas: ' + err.message); }).bkGetDaftarBerkasPrivat(GLOBAL_SCH_ID, bk_pinBrankas);
+  }
+
+  function bk_simpanKonselingPrivat() {
+    var laporan = (document.getElementById('bk-prv-laporan') && document.getElementById('bk-prv-laporan').value.trim()) || '';
+    if (!laporan) return alert('Isi catatan laporan konseling privat terlebih dahulu!');
+    elrRun().withSuccessHandler(function(res) {
+      alert(res.message);
+      document.getElementById('bk-prv-laporan').value = '';
+      if (bk_pinTerbuka) bk_muatRiwayatPrivat();
+    }).bkSimpanBerkasKonselingPrivat(GLOBAL_SCH_ID, {
+      hariTanggal: document.getElementById('bk-prv-haritgl').value,
+      namaSiswa: document.getElementById('bk-prv-siswa').value,
+      kelas: document.getElementById('bk-prv-kelas').value,
+      jenisKonsultasi: document.getElementById('bk-prv-jenis').value,
+      laporanTertulis: laporan,
+      tindakLanjut: document.getElementById('bk-prv-tindak').value
+    });
+  }
+
+  function bk_muatTopikSesuaiJenjang() {
+    var jKey = (JENJANG_SEKOLAH_AKTIF === 'SMP') ? 'SMP' : 'SMA';
+    var b = (document.getElementById('bk-kls-bidang') && document.getElementById('bk-kls-bidang').value) || 'Pribadi';
+    var list = (BANK_TOPIK_KLASIKAL[jKey] && BANK_TOPIK_KLASIKAL[jKey][b]) || [];
+    var selT = document.getElementById('bk-kls-topik');
+    if (selT) selT.innerHTML = list.map(function(t) { return '<option value="' + t + '">' + t + '</option>'; }).join('');
+  }
+
+  function bk_muatRiwayatKlasikal() {
+    elrRun().withSuccessHandler(function(list) {
+      var tb = document.getElementById('bk-tbody-riwayat-klasikal');
+      if (!tb) return;
+      tb.innerHTML = (list || []).map(function(r, i) {
+        return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-mono text-[10px]">' + r.hariTanggal + '</td><td class="p-2 border text-center font-black">' + r.kelas + '</td><td class="p-2 border font-bold text-indigo-900">' + r.jenisKonsultasi + '</td><td class="p-2 border">' + r.tindakLanjut + '</td><td class="p-2 border">' + r.kalimatLaporan + '</td></tr>';
+      }).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada laporan bimbingan klasikal.</td></tr>';
+    }).getLaporanKonselingLintasRole(GLOBAL_SCH_ID);
+  }
+
+  function bk_simpanBimbinganKlasikal() {
+    elrRun().withSuccessHandler(function(res) {
+      alert(res.message);
+      bk_muatRiwayatKlasikal();
+    }).bkSimpanBimbinganKlasikal(GLOBAL_SCH_ID, {
+      hariTanggal: document.getElementById('bk-kls-haritgl').value,
+      kelas: document.getElementById('bk-kls-kelas').value,
+      bidangLayanan: document.getElementById('bk-kls-bidang').value,
+      topikMateri: document.getElementById('bk-kls-topik').value,
+      jumlahHadir: document.getElementById('bk-kls-hadir').value,
+      tindakLanjut: document.getElementById('bk-kls-tindak').value
+    });
+  }
+
+  function bk_isiOtomatisIdentitasRpl_(srcRes) {
+    var prof = (srcRes && srcRes.profilSekolah) || (typeof INITIAL_FAST_BUNDLE !== 'undefined' && INITIAL_FAST_BUNDLE && INITIAL_FAST_BUNDLE.profilSekolah) || GLOBAL_PROFIL_SEKOLAH || {};
+    var namaSch = String(prof.namaSekolah || GLOBAL_PROFIL_SEKOLAH.namaSekolah || 'MAN 2 Padang').trim();
+    var kotaSch = String(prof.kota || GLOBAL_PROFIL_SEKOLAH.kota || 'Kota Padang').trim();
+    var taSch = String(prof.tahunAjaranAktif || GLOBAL_PROFIL_SEKOLAH.tahunAjaranAktif || '2026-2027').trim();
+
+    if (document.getElementById('bk-rpl-sekolah')) document.getElementById('bk-rpl-sekolah').value = namaSch;
+    if (document.getElementById('bk-rpl-ta')) document.getElementById('bk-rpl-ta').value = taSch + ' / Ganjil';
+    if (document.getElementById('bk-rpl-tempat')) document.getElementById('bk-rpl-tempat').value = kotaSch + ', November 2026';
+
+    var elKlsRpl = document.getElementById('bk-rpl-kelas');
+    if (elKlsRpl && (JENJANG_SEKOLAH_AKTIF === 'SMP' || namaSch.toUpperCase().indexOf('MTS') !== -1 || namaSch.toUpperCase().indexOf('SMP') !== -1)) {
+      elKlsRpl.value = 'Kelas VII (Fase D)';
+    }
+
+    var uInfo = pdk_getUserLogin();
+    var daftarGuru = (srcRes && srcRes.daftarGuru) || (typeof INITIAL_FAST_BUNDLE !== 'undefined' && INITIAL_FAST_BUNDLE && INITIAL_FAST_BUNDLE.daftarGuru) || [];
+    if (uInfo && uInfo.nama && uInfo.nama.indexOf('Pratinjau') === -1) {
+      if (document.getElementById('bk-rpl-guru')) document.getElementById('bk-rpl-guru').value = uInfo.nama;
+      var gMatch = daftarGuru.find(function(g) { return String(g.nama || '').trim().toLowerCase() === uInfo.nama.trim().toLowerCase(); });
+      if (gMatch && gMatch.nip && gMatch.nip !== '-' && document.getElementById('bk-rpl-nip')) {
+        document.getElementById('bk-rpl-nip').value = gMatch.nip;
+      }
+    }
+  }
+
+
+  var bk_arsipRplCache = [];
+  function bk_pilihTabRplF4(tabName) {
+    var bBuat = document.getElementById('bk-rpl-tab-BUAT');
+    var bArsip = document.getElementById('bk-rpl-tab-ARSIP');
+    if (bBuat) bBuat.className = (tabName === 'BUAT') ? 'p-2.5 rounded-2xl bg-cyan-600 text-white font-black text-left shadow' : 'p-2.5 rounded-2xl bg-cyan-50 text-cyan-950 font-black text-left';
+    if (bArsip) bArsip.className = (tabName === 'ARSIP') ? 'p-2.5 rounded-2xl bg-cyan-600 text-white font-black text-left shadow' : 'p-2.5 rounded-2xl bg-cyan-50 text-cyan-950 font-black text-left';
+    var pBuat = document.getElementById('bk-rpl-panel-buat');
+    var pArsip = document.getElementById('bk-rpl-panel-arsip');
+    if (pBuat) pBuat.classList.toggle('hidden', tabName !== 'BUAT');
+    if (pArsip) pArsip.classList.toggle('hidden', tabName !== 'ARSIP');
+    if (tabName === 'ARSIP') bk_muatArsipRplBk();
+  }
+
+  function bk_muatArsipRplBk() {
+    var tb = document.getElementById('bk-tbody-arsip-rpl');
+    if (tb) tb.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400 font-bold">Memuat daftar RPL BK...</td></tr>';
+    elrRun().withSuccessHandler(function(list) {
+      bk_arsipRplCache = (list || []).filter(function(x) {
+        var mp = String(x.mapel || '').toLowerCase();
+        return mp.indexOf('bimbingan') !== -1 || mp.indexOf('konseling') !== -1 || mp.indexOf('bk') !== -1;
+      });
+      if (!tb) return;
+      tb.innerHTML = bk_arsipRplCache.map(function(item, idx) {
+        var isSah = (item.statusTtd === 'TERVERIFIKASI_TTD_KAMAD');
+        var badgeSt = isSah
+          ? '<span class="px-2 py-0.5 bg-emerald-100 text-emerald-900 rounded font-black text-[10px]">SAH TTD &amp; STEMPEL</span>'
+          : '<span class="px-2 py-0.5 bg-amber-100 text-amber-900 rounded font-bold text-[10px]">Menunggu TTD</span>';
+        return '<tr>' +
+          '<td class="p-2 border text-center">' + (idx + 1) + '</td>' +
+          '<td class="p-2 border font-mono text-[10px]">' + item.tanggal + '</td>' +
+          '<td class="p-2 border font-bold">' + item.mapel + ' (' + item.tingkat + ')</td>' +
+          '<td class="p-2 border">' + item.namaGuru + '</td>' +
+          '<td class="p-2 border text-center">' + badgeSt + '</td>' +
+          '<td class="p-2 border text-center space-x-1">' +
+            '<button type="button" onclick="bk_bukaCetakArsipRpl(' + idx + ', \'VIEW\')" class="px-2 py-1 bg-cyan-600 text-white rounded font-bold text-[10px]">Lihat &amp; Print</button>' +
+            '<button type="button" onclick="bk_bukaCetakArsipRpl(' + idx + ', \'WORD\')" class="px-2 py-1 bg-blue-700 text-white rounded font-bold text-[10px]">Word</button>' +
+            '<button type="button" onclick="bk_bukaCetakArsipRpl(' + idx + ', \'PDF\')" class="px-2 py-1 bg-rose-600 text-white rounded font-bold text-[10px]">PDF</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada RPL BK yang tersimpan.</td></tr>';
+    }).wakaGetArsipPerangkatAjarByTingkat(GLOBAL_SCH_ID, '');
+  }
+
+  function bk_susunFallbackRplHtml_(item) {
+    var prevBidang = document.getElementById('bk-rpl-bidang');
+    var prevKelas = document.getElementById('bk-rpl-kelas');
+    var prevGuru = document.getElementById('bk-rpl-guru');
+    var oldB = prevBidang ? prevBidang.value : '';
+    var oldK = prevKelas ? prevKelas.value : '';
+    var oldG = prevGuru ? prevGuru.value : '';
+    if (prevBidang && item.mapel) {
+      var mL = String(item.mapel).toLowerCase();
+      if (mL.indexOf('sosial') !== -1) prevBidang.value = 'Sosial';
+      else if (mL.indexOf('karir') !== -1 || mL.indexOf('karier') !== -1) prevBidang.value = 'Karier';
+      else if (mL.indexOf('pribadi') !== -1) prevBidang.value = 'Pribadi';
+      else if (mL.indexOf('belajar') !== -1) prevBidang.value = 'Belajar';
+    }
+    if (prevKelas && item.tingkat) prevKelas.value = item.tingkat;
+    if (prevGuru && item.namaGuru) prevGuru.value = item.namaGuru;
+    bk_generateRplF4();
+    var outHtml = (document.getElementById('bk-rpl-hasil-f4') && document.getElementById('bk-rpl-hasil-f4').innerHTML) || '';
+    if (prevBidang && oldB) prevBidang.value = oldB;
+    if (prevKelas && oldK) prevKelas.value = oldK;
+    if (prevGuru && oldG) prevGuru.value = oldG;
+    return outHtml;
+  }
+
+  function bk_bukaCetakArsipRpl(idx, mode) {
+    var item = bk_arsipRplCache[idx];
+    if (!item) return;
+    var box = document.getElementById('bk-rpl-preview-arsip-box');
+    var tampilkan = function(htmlIsi) {
+      var finalHtml = (htmlIsi && htmlIsi.trim() && htmlIsi.indexOf('Isi dokumen kosong') === -1) ? htmlIsi : bk_susunFallbackRplHtml_(item);
+      item.kontenHtml = finalHtml;
+      if (box) {
+        box.classList.remove('hidden');
+        box.innerHTML = '<div class="flex justify-between items-center border-b pb-1.5"><b>Pratinjau RPL BK: ' + item.mapel + '</b><button type="button" onclick="cetakKartuPdf(\'bk-rpl-preview-arsip-inner\', \'RPL_BK\')" class="px-3 py-1 bg-rose-600 text-white rounded-lg font-black text-[10px]"><i class="fa-solid fa-print mr-1"></i>Print Sekarang</button></div><div id="bk-rpl-preview-arsip-inner">' + finalHtml + '</div>';
+      }
+      if (mode === 'WORD') eksporIndividualDokumen('word', 'RPL_BK', finalHtml);
+      else if (mode === 'PDF') setTimeout(function() { cetakKartuPdf('bk-rpl-preview-arsip-inner', 'RPL_BK'); }, 80);
+    };
+    if (item.kontenHtml && item.kontenHtml.trim() && item.kontenHtml.indexOf('Isi dokumen kosong') === -1) {
+      tampilkan(item.kontenHtml);
+    } else {
+      if (box) {
+        box.classList.remove('hidden');
+        box.innerHTML = '<div class="p-4 text-center text-cyan-900 font-bold">Memuat isi dokumen RPL BK...</div>';
+      }
+      elrRun().withSuccessHandler(function(htmlRes) {
+        tampilkan(htmlRes || '');
+      }).withFailureHandler(function() {
+        tampilkan('');
+      }).kamadGetKontenHtmlDokumen(GLOBAL_SCH_ID, item.idArsip);
+    }
+  }
+
+  function bk_bukaModalRplKhususBk() {
+    bk_pilihTabRplF4('BUAT');
+    bukaModalById('bk-modal-rpl-f4');
+    bk_isiOtomatisIdentitasRpl_(pkt_masterCache);
+    bk_generateRplF4();
+    pkt_muatCacheAdmin(function(res) {
+      pkt_masterCache = res;
+      bk_isiOtomatisIdentitasRpl_(res);
+      bk_generateRplF4();
+    });
+  }
+
+  function bk_getDokumenAcuanTersedia_() {
+    var list = [];
+    var checks = [
+      { id: 'bk-rpl-pdf-kma', label: 'KMA Kurikulum Madrasah' },
+      { id: 'bk-rpl-pdf-sk', label: 'SK Dirjen Pendis / Panduan BK Madrasah' },
+      { id: 'bk-rpl-pdf-permendikbud', label: 'Permendikdasmen / Permendikbudristek BK' },
+      { id: 'bk-rpl-pdf-panduan', label: 'Panduan Operasional Penyelenggaraan (POP) BK' },
+      { id: 'bk-rpl-pdf-kaldik', label: 'Kalender Pendidikan & Program BK' }
+    ];
+    checks.forEach(function(c) {
+      var el = document.getElementById(c.id);
+      if (el && el.files && el.files[0]) list.push(c.label + ' (' + el.files[0].name + ')');
+      else list.push(c.label + ' (Standar Nasional Berlaku)');
+    });
+    return list;
+  }
+
+  function bk_susunPaketBidangRpl_(bidangDipilih, kelas, ta, waktu, topikCustom, skkpdCustom, tujuanCustom, langkahCustom, evaluasiCustom, tambahPrompt) {
+    var mLow = String(bidangDipilih || '').toLowerCase();
+    var paketSosial = {
+      key: 'SOSIAL',
+      judulRpl: 'RPL BIMBINGAN DAN KONSELING - LAYANAN SOSIAL',
+      bidangLabel: 'Layanan Sosial',
+      topik: topikCustom || 'Membangun Pertemanan Sehat dan Anti Perundungan',
+      capaian: skkpdCustom || 'Kematangan Hubungan Teman Sebaya',
+      dimensi: 'Gotong Royong & Berkebinekaan Global',
+      tugasPerkembangan: 'Mengembangkan keterampilan sosial, empati, dan komunikasi asertif.',
+      tujuanPengenalan: 'Memahami ciri-ciri pertemanan yang sehat dan bahaya perundungan.',
+      tujuanAkomodasi: 'Menghargai perbedaan dan menumbuhkan rasa empati terhadap teman sebaya.',
+      tujuanTindakan: 'Menunjukkan perilaku asertif dan mendukung teman di lingkungan sekolah.',
+      tujuanUmum: 'Murid mampu membangun hubungan pertemanan yang positif, saling menghargai, dan mencegah terjadinya bullying di sekolah.',
+      materiLayanan: 'Keterampilan Sosial, Pertemanan Sehat, dan Komunikasi Asertif.',
+      aktivitas: [
+        'Guru BK menyapa dan mengondisikan kelas.',
+        'Melakukan permainan \'Jaring Laba-laba\' menggunakan gulungan benang untuk menunjukkan keterhubungan antar teman.'
+      ],
+      refleksi: [
+        'Membahas makna permainan: bagaimana satu tarikan benang memengaruhi yang lain (dampak tindakan sosial).'
+      ],
+      konsep: [
+        'Guru menjelaskan perbedaan pertemanan sehat (toxic vs healthy friendship).',
+        'Membahas bentuk-bentuk perundungan dan cara meresponnya secara asertif.',
+        'Diskusi kelompok: Siswa diberikan studi kasus konflik pertemanan dan berdiskusi mencari solusi win-win.'
+      ],
+      aplikasi: [
+        'Siswa membuat \'Kartu Apresiasi\' berisi pesan positif yang diberikan secara acak kepada teman sekelas.',
+        'Menyimpulkan pentingnya empati dan komitmen bersama untuk menciptakan kelas yang aman.'
+      ]
+    };
+
+    var paketKarir = {
+      key: 'KARIR',
+      judulRpl: 'RPL BIMBINGAN DAN KONSELING - LAYANAN KARIR',
+      bidangLabel: 'Layanan Karir',
+      topik: topikCustom || 'Eksplorasi Minat, Bakat, dan Cita-cita',
+      capaian: skkpdCustom || 'Wawasan dan Kesiapan Karir',
+      dimensi: 'Mandiri & Bernalar Kritis',
+      tugasPerkembangan: 'Mengenali potensi diri (minat, bakat, hobi) untuk perencanaan masa depan.',
+      tujuanPengenalan: 'Membedakan konsep minat, bakat, dan hobi secara jelas.',
+      tujuanAkomodasi: 'Mengidentifikasi kecenderungan minat dan bakat yang dimiliki diri sendiri.',
+      tujuanTindakan: 'Merumuskan langkah awal dalam mengembangkan potensi untuk menggapai cita-cita.',
+      tujuanUmum: 'Murid mampu mengenali potensi dirinya secara mandiri dan mulai merencanakan arah eksplorasi karir masa depan.',
+      materiLayanan: 'Eksplorasi Minat, Bakat, Hobi, dan Pemahaman Jenis Profesi.',
+      aktivitas: [
+        'Doa dan pembukaan.',
+        'Bermain \'Tebak Profesi\' menggunakan gaya bahasa tubuh (Charades).'
+      ],
+      refleksi: [
+        'Menanyakan kesulitan menebak profesi dan apa cita-cita murid saat ini.'
+      ],
+      konsep: [
+        'Penjelasan teori sederhana tentang perbedaan Bakat (bawaan), Minat (ketertarikan), dan Hobi (kegiatan luang).',
+        'Mengisi \'Inventori Mini Minat Karir\' untuk mengelompokkan siswa ke dalam tipe realistis, artistik, sosial, dll.',
+        'Siswa membuat mind mapping tentang kelebihan diri dan kegiatan yang disukai.'
+      ],
+      aplikasi: [
+        'Membuat \'Pohon Cita-cita\' (Menuliskan cita-cita di kertas berbentuk daun dan menempelkannya di poster pohon kelas).',
+        'Kesimpulan bahwa setiap profesi berharga dan butuh persiapan sejak dini.'
+      ]
+    };
+
+    var paketPribadi = {
+      key: 'PRIBADI',
+      judulRpl: 'RPL BIMBINGAN DAN KONSELING - LAYANAN PRIBADI',
+      bidangLabel: 'Layanan Pribadi',
+      topik: topikCustom || 'Regulasi Emosi Remaja (Self-Control)',
+      capaian: skkpdCustom || 'Kematangan Emosi',
+      dimensi: 'Mandiri & Beriman, Bertakwa',
+      tugasPerkembangan: 'Mengelola emosi secara positif pada masa pubertas.',
+      tujuanPengenalan: 'Mengenali berbagai jenis emosi dasar dan penyebab munculnya emosi tersebut.',
+      tujuanAkomodasi: 'Menyadari bahwa semua emosi itu wajar, namun respon/tindakannya perlu dikendalikan.',
+      tujuanTindakan: 'Mempraktikkan teknik regulasi emosi ketika menghadapi situasi menekan.',
+      tujuanUmum: 'Murid mampu meregulasi emosi negatif dan merespon permasalahan pribadi dengan lebih adaptif dan positif.',
+      materiLayanan: 'Pengenalan Emosi Dasar, Perubahan Emosi Remaja, dan Teknik STOP.',
+      aktivitas: [
+        'Pembukaan kelas yang menenangkan.',
+        'Menggunakan alat peraga \'Roda Emosi\' dan meminta siswa menunjukkan emosi mereka hari ini.'
+      ],
+      refleksi: [
+        'Berbagi pengalaman singkat: Kapan terakhir kali merasa sangat marah atau sangat sedih?'
+      ],
+      konsep: [
+        'Guru menjelaskan tentang fluktuasi hormon di masa remaja yang memengaruhi emosi.',
+        'Memperkenalkan teknik STOP (Stop, Take a breath, Observe, Proceed) untuk mengelola amarah/stres.',
+        'Latihan terbimbing: Simulasi teknik pernapasan dalam (deep breathing).'
+      ],
+      aplikasi: [
+        'Siswa merancang \'Kotak P3K Emosi\' pribadinya (daftar hal-hal/kegiatan yang bisa dilakukan saat merasa sedih/marah, misal: dengar musik, jalan kaki, minum air).',
+        'Evaluasi perasaan setelah mengikuti sesi.'
+      ]
+    };
+
+    var paketBelajar = {
+      key: 'BELAJAR',
+      judulRpl: 'RPL BIMBINGAN DAN KONSELING - LAYANAN BELAJAR',
+      bidangLabel: 'Layanan Belajar',
+      topik: topikCustom || 'Pengembangan Keterampilan Belajar',
+      capaian: skkpdCustom || 'Kematangan Intelektual',
+      dimensi: 'Penalaran Kritis',
+      tugasPerkembangan: 'Mengidentifikasi gaya belajar dan mengelola waktu belajar.',
+      tujuanPengenalan: 'Memahami pentingnya keterampilan gaya belajar.',
+      tujuanAkomodasi: 'Mengaplikasikan teknik belajar sesuai dengan gaya belajar.',
+      tujuanTindakan: 'Merefleksikan dalam jurnal belajar.',
+      tujuanUmum: 'Murid mampu mengenali teknik gaya belajar dan dapat mengaplikasikan secara tepat dalam kehidupan sehari-hari.',
+      materiLayanan: 'Pengembangan Keterampilan Belajar (Gaya Belajar Visual, Auditori, Kinestetik).',
+      aktivitas: [
+        'Guru BK membuka dengan salam dan berdoa.',
+        'Mengecek kehadiran Peserta Didik.',
+        'Mengingatkan kesepakatan kelas.',
+        'Menghadirkan Mindfullness dengan Relaksasi.',
+        'Memberikan ice breaking \'Kalau kau suka hati...\'.'
+      ],
+      refleksi: [
+        'Merefleksikan dari aktivitas yang dilakukan dengan menanyakan perasaan yang muncul.'
+      ],
+      konsep: [
+        'Guru menampilkan materi (Konsep) tentang keterampilan belajar, macam-macam gaya belajar dan teknik belajar yang efektif.',
+        'Guru meminta murid mengidentifikasi gaya belajar, siswa mengisi lembar kerja untuk menentukan gaya belajar mereka.',
+        'Guru meminta murid membuat kelompok sesuai dengan hasil gaya belajar yang didapatkan.',
+        'Siswa mencoba menerapkan teknik belajar seperti membuat peta konsep atau mencatat poin penting dari materi.'
+      ],
+      aplikasi: [
+        'Guru merangkum poin-poin utama tentang keterampilan belajar.',
+        'Siswa diminta menuliskan satu teknik belajar yang ingin mereka terapkan dalam kehidupan sehari-hari.',
+        'Guru memberikan tugas lanjutan: Siswa mencoba menerapkan teknik belajar tersebut dan mencatat hasilnya dalam seminggu ke depan.'
+      ]
+    };
+
+    if (tujuanCustom && tujuanCustom.trim()) paketBelajar.tujuanUmum = tujuanCustom.trim();
+    if (langkahCustom && langkahCustom.trim()) paketBelajar.aplikasi.push('Catatan Langkah Guru BK: ' + langkahCustom.trim());
+    if (evaluasiCustom && evaluasiCustom.trim()) paketBelajar.refleksi.push('Catatan Evaluasi Guru BK: ' + evaluasiCustom.trim());
+    if (tambahPrompt) paketBelajar.aplikasi.push('Penyesuaian Khusus: ' + tambahPrompt);
+
+    if (mLow.indexOf('sosial') !== -1) return [paketSosial];
+    if (mLow.indexOf('karir') !== -1 || mLow.indexOf('karier') !== -1) return [paketKarir];
+    if (mLow.indexOf('pribadi') !== -1) return [paketPribadi];
+    if (mLow.indexOf('belajar') !== -1) return [paketBelajar];
+    return [paketBelajar, paketSosial, paketKarir, paketPribadi];
+  }
+
+  /* ---------- Lampiran lengkap perangkat RPL BK, mengikuti 8 ceklis komponen ---------- */
+  // Tiap topik: [judul, tujuan, [tiga pokok materi: judul|uraian], kasus diskusi, latihan/aksi]
+  var BK_TOPIK_ = {
+    PRIBADI: [
+      ['Mengenal Diri: Kekuatan dan Hal yang Perlu Dikembangkan', 'mengenali kekuatan dan hal yang perlu dikembangkan pada dirinya', ['Konsep diri|Konsep diri adalah gambaran seseorang tentang dirinya, mencakup kemampuan, sifat, nilai, dan perannya. Gambaran ini dibentuk oleh pengalaman dan umpan balik, sehingga masih dapat berubah.', 'Mengenali kekuatan|Kekuatan terlihat dari kegiatan yang dikerjakan dengan tekun, hal yang cepat dipelajari, dan pujian yang berulang dari orang lain. Bukti nyata lebih berguna daripada sekadar perasaan.', 'Menyikapi kelemahan|Kelemahan diperlakukan sebagai sasaran latihan, bukan cap tentang siapa diri kita. Pilih satu hal, tentukan latihan kecil, lalu tinjau kemajuannya.'], 'Seorang murid merasa tidak punya kelebihan karena nilainya biasa saja, padahal ia sering dipercaya mengatur kegiatan kelas.', 'menuliskan tiga kekuatan beserta buktinya dan satu hal yang akan dilatih'],
+      ['Regulasi Emosi dengan Teknik STOP', 'mengelola emosi kuat sebelum bertindak', ['Mengenali emosi|Emosi dasar seperti marah, sedih, takut, dan senang muncul disertai tanda di tubuh. Menamai emosi membantu kita memberi jarak sebelum bereaksi.', 'Teknik STOP|Stop: berhenti sejenak. Take a breath: tarik napas perlahan. Observe: amati pikiran, tubuh, dan situasi. Proceed: lanjutkan dengan tindakan yang dipilih secara sadar.', 'Emosi dan perilaku|Semua emosi boleh dirasakan, tetapi perilaku tetap perlu dipertanggungjawabkan. Bedakan rasa marah dari tindakan menyakiti.'], 'Pesan di grup kelas membuat seorang murid tersinggung dan ingin segera membalas dengan kata-kata kasar.', 'mempraktikkan STOP dan menyusun daftar cara aman menenangkan diri'],
+      ['Mengelola Tekanan Menjelang Asesmen', 'memilih cara sehat menghadapi tekanan belajar', ['Tekanan dan tandanya|Tekanan dapat tampak sebagai sulit memusatkan perhatian, mudah tersinggung, atau menunda pekerjaan. Mengenali tanda sejak awal memudahkan penanganan.', 'Hal yang dapat dikendalikan|Jadwal, cara belajar, istirahat, dan meminta bantuan berada dalam kendali. Soal ujian dan penilaian orang lain tidak sepenuhnya demikian.', 'Dukungan|Teman, orang tua, wali kelas, dan Guru BK adalah sumber dukungan. Meminta bantuan adalah langkah yang wajar.'], 'Menjelang asesmen, seorang murid belajar semalaman dan keesokan harinya sulit berkonsentrasi.', 'menyusun rencana pekan asesmen yang memuat waktu belajar dan istirahat'],
+      ['Tanggung Jawab dan Kedisiplinan Diri', 'menjalankan komitmen terhadap aturan dan tugasnya', ['Disiplin dari dalam|Disiplin diri adalah melakukan hal yang disepakati walaupun tidak diawasi. Ia tumbuh dari pemahaman tentang manfaat aturan.', 'Sebab dan akibat|Setiap pilihan membawa akibat bagi diri dan orang lain. Memikirkan akibat membantu mengambil keputusan.', 'Memperbaiki kesalahan|Akui, perbaiki dampaknya, lalu buat pencegahan. Cara ini lebih berguna daripada mencari alasan.'], 'Seorang murid berulang kali terlambat karena tidur larut setelah bermain gawai.', 'membuat satu komitmen harian beserta cara memantaunya'],
+      ['Penggunaan Gawai yang Seimbang', 'mengatur pemakaian gawai agar tidak mengganggu belajar dan istirahat', ['Mencatat kebiasaan|Catatan waktu layar membantu melihat pola nyata, bukan perkiraan.', 'Pemicu|Rasa bosan, notifikasi, dan kebiasaan membuka gawai sebelum tidur sering menjadi pemicu. Kenali pemicu pribadi.', 'Mengubah lingkungan|Matikan notifikasi tertentu, letakkan gawai di luar jangkauan saat belajar, dan tetapkan waktu bebas layar.'], 'Tugas selalu selesai mendekati tenggat karena belajar diselingi video pendek.', 'mencatat pemakaian gawai sehari dan memilih dua aturan pribadi'],
+      ['Ketangguhan Menghadapi Kegagalan', 'bangkit kembali setelah mengalami kegagalan', ['Memaknai kegagalan|Satu hasil buruk menunjukkan keadaan pada satu waktu, bukan nilai diri seseorang.', 'Mencari penyebab|Pisahkan penyebab yang dapat diubah dari yang tidak. Fokuskan tenaga pada yang dapat diubah.', 'Rencana ulang|Tetapkan sasaran kecil, jadwal latihan, dan orang yang dapat memberi umpan balik.'], 'Seorang murid tidak lolos seleksi lomba dan ingin berhenti mengikuti kegiatan apa pun.', 'menulis ulang satu pengalaman gagal menjadi rencana perbaikan'],
+      ['Adab dan Nilai Diri dalam Pergaulan', 'menampilkan sikap yang selaras dengan nilai agama dan tata krama', ['Nilai pribadi|Nilai adalah hal yang dianggap penting dan menjadi pegangan saat memilih.', 'Adab berbicara|Berbicara jujur, tidak merendahkan, dan memperhatikan waktu serta tempat menjaga hubungan.', 'Konsisten|Sikap diuji ketika tidak ada pengawasan atau saat tekanan kelompok muncul.'], 'Sekelompok teman mengajak menertawakan cara bicara murid lain.', 'memilih tiga nilai pegangan dan contoh perilakunya'],
+      ['Refleksi Perkembangan Diri Akhir Semester', 'menilai perkembangan dirinya dan menyusun sasaran berikutnya', ['Melihat bukti|Bandingkan keadaan awal dan sekarang melalui catatan, tugas, dan umpan balik.', 'Menghargai proses|Kemajuan kecil yang konsisten perlu diakui agar usaha berlanjut.', 'Sasaran SMART|Sasaran yang baik jelas, terukur, mungkin dicapai, relevan, dan berbatas waktu.'], 'Seorang murid merasa tidak berubah, padahal kehadiran dan pengumpulan tugasnya membaik.', 'menuliskan satu sasaran SMART untuk semester berikutnya']
+    ],
+    SOSIAL: [
+      ['Pertemanan Sehat', 'membedakan pertemanan yang sehat dan yang merugikan', ['Ciri pertemanan sehat|Ada rasa aman, saling menghargai batas, jujur, dan memberi ruang untuk berkembang.', 'Tanda yang merugikan|Ejekan berulang, paksaan, pengucilan, dan ancaman putus pertemanan perlu diwaspadai.', 'Menjaga hubungan|Sampaikan keberatan dengan jelas, dengarkan, dan sepakati perbaikan.'], 'Seorang murid selalu diminta mengerjakan tugas temannya agar tetap dianggap sahabat.', 'menyusun daftar batas pribadi dalam pertemanan'],
+      ['Mencegah dan Menanggapi Perundungan', 'mengambil tindakan aman saat mengetahui perundungan', ['Pengertian|Perundungan adalah tindakan menyakiti yang dilakukan berulang dengan ketimpangan kekuatan, baik fisik, ucapan, sosial, maupun daring.', 'Peran saksi|Saksi dapat menemani korban, tidak ikut menyebarkan, dan melapor kepada orang dewasa tepercaya.', 'Jalur lapor|Wali kelas, Guru BK, dan pimpinan madrasah dapat dihubungi. Keselamatan didahulukan daripada menghadapi pelaku sendirian.'], 'Foto seorang murid diedit untuk bahan ejekan dan dibagikan di grup.', 'memetakan orang tepercaya dan langkah melapor'],
+      ['Komunikasi Asertif', 'menyampaikan pendapat dengan tegas dan tetap menghormati', ['Tiga gaya|Pasif memendam, agresif menyerang, asertif menyampaikan kebutuhan dengan hormat.', 'Pesan saya|Gunakan pola: saya merasa ... ketika ... karena ... saya berharap ...', 'Bahasa tubuh|Nada suara, kontak pandang yang wajar, dan sikap tenang mendukung isi pesan.'], 'Barang seorang murid sering dipakai tanpa izin dan ia takut menegur.', 'berlatih pesan saya secara berpasangan'],
+      ['Empati dan Menghargai Perbedaan', 'menunjukkan empati kepada orang yang berbeda dengannya', ['Empati|Berusaha memahami perasaan dan sudut pandang orang lain tanpa harus selalu setuju.', 'Mendengarkan aktif|Beri perhatian, jangan memotong, dan ulangi inti ucapan untuk memastikan pemahaman.', 'Keberagaman|Perbedaan daerah, kemampuan, dan kebiasaan memerlukan sikap saling menghormati.'], 'Murid pindahan jarang diajak bergabung karena logat bicaranya berbeda.', 'melakukan satu tindakan menyambut teman dan mencatat responsnya'],
+      ['Menyelesaikan Konflik', 'menyelesaikan perselisihan tanpa kekerasan', ['Sumber konflik|Salah paham, perebutan sumber daya, dan perbedaan harapan sering memicu konflik.', 'Langkah penyelesaian|Tenangkan diri, sampaikan masalah, dengarkan, cari pilihan, sepakati, lalu tinjau.', 'Mediator|Libatkan pihak netral bila pembicaraan langsung tidak aman atau menemui jalan buntu.'], 'Dua anggota kelompok berselisih karena pembagian tugas dianggap tidak adil.', 'bermain peran mediasi'],
+      ['Etika Bermedia Sosial', 'berperilaku santun dan bertanggung jawab di ruang digital', ['Jejak digital|Unggahan dapat disalin dan bertahan lama walaupun sudah dihapus.', 'Periksa sebelum membagikan|Periksa sumber, tanggal, dan dampaknya bagi orang yang disebut.', 'Privasi|Jangan menyebarkan data atau foto orang lain tanpa izin.'], 'Kabar belum jelas tentang seorang guru tersebar di grup kelas.', 'menyusun kesepakatan etika grup kelas'],
+      ['Bekerja Sama dalam Kelompok', 'berkontribusi secara adil dalam kerja kelompok', ['Peran|Pembagian peran yang jelas membuat tiap anggota tahu tanggung jawabnya.', 'Kesepakatan|Tetapkan tujuan, tenggat, cara berkomunikasi, dan penanganan kendala.', 'Umpan balik|Bahas perilaku dan hasil kerja, bukan pribadi orangnya.'], 'Satu anggota mengerjakan hampir semua tugas, sementara lainnya diam.', 'membuat kontrak kerja kelompok'],
+      ['Berani Menolak Ajakan Negatif', 'menolak tekanan teman sebaya dengan aman', ['Tekanan sebaya|Keinginan diterima dapat membuat seseorang ikut melakukan hal yang tidak disetujuinya.', 'Cara menolak|Katakan tidak dengan jelas, beri alasan singkat bila perlu, tawarkan pilihan lain, atau tinggalkan situasi.', 'Mencari bantuan|Bila ada ancaman, segera hubungi orang dewasa tepercaya.'], 'Teman mengajak membolos dan mengancam akan mengucilkan bila ditolak.', 'berlatih tiga kalimat penolakan']
+    ],
+    BELAJAR: [
+      ['Mengenali Cara Belajar yang Efektif', 'memilih strategi belajar berdasarkan hasil yang ia rasakan', ['Preferensi dan strategi|Murid boleh punya kesukaan cara belajar, tetapi hasil lebih ditentukan oleh strategi aktif. Karena itu, coba beberapa cara lalu bandingkan hasilnya.', 'Belajar aktif|Menjelaskan ulang, mengerjakan soal, dan membuat peta konsep mendorong pengolahan materi.', 'Memantau pemahaman|Uji diri tanpa melihat catatan untuk mengetahui bagian yang belum dikuasai.'], 'Seorang murid membaca ulang berkali-kali tetapi tetap sulit menjawab soal.', 'mencoba dua strategi dan membandingkan hasil kuis mandiri'],
+      ['Manajemen Waktu dan Jadwal Belajar', 'menyusun jadwal belajar yang dapat dijalankan', ['Prioritas|Urutkan tugas menurut kepentingan dan tenggat.', 'Blok waktu|Tetapkan sesi singkat dengan satu sasaran dan jeda.', 'Meninjau jadwal|Jadwal diperbaiki setiap pekan berdasarkan pelaksanaannya.'], 'Jadwal belajar dibuat sangat padat sehingga berhenti pada hari kedua.', 'menyusun jadwal satu pekan yang realistis'],
+      ['Membangun Motivasi Belajar', 'menemukan alasan pribadi untuk belajar dan menjaga usaha', ['Sumber motivasi|Rasa ingin tahu, tujuan masa depan, dan dukungan orang sekitar dapat saling menguatkan.', 'Sasaran kecil|Kemajuan yang terlihat membantu mempertahankan usaha.', 'Mengatasi hambatan|Kenali penghambat dan siapkan rencana jika-maka.'], 'Seorang murid kehilangan semangat pada mata pelajaran yang dirasa sulit.', 'menulis tujuan pribadi dan satu rencana jika-maka'],
+      ['Teknik Mencatat dan Meringkas', 'membuat catatan yang membantu mengingat dan memahami', ['Metode Cornell|Bagi halaman menjadi catatan, kata kunci, dan ringkasan.', 'Peta konsep|Hubungkan gagasan utama dan rinciannya dengan kata penghubung.', 'Meninjau ulang|Buka kembali catatan secara berkala sambil menguji diri.'], 'Catatan sangat panjang tetapi tidak pernah dibaca lagi.', 'mengubah satu catatan menjadi peta konsep'],
+      ['Mengatasi Kebiasaan Menunda', 'memulai dan menyelesaikan tugas tepat waktu', ['Alasan menunda|Tugas terasa besar, membingungkan, atau tidak menyenangkan.', 'Langkah pertama|Pecah tugas dan mulai dari bagian yang selesai dalam beberapa menit.', 'Pengingat|Tetapkan waktu mulai, bukan hanya waktu selesai.'], 'Laporan baru dikerjakan pada malam sebelum dikumpulkan.', 'memecah satu tugas menjadi langkah kecil'],
+      ['Strategi Menghadapi Asesmen', 'mempersiapkan asesmen secara bertahap dan jujur', ['Cicil materi|Latihan yang disebar beberapa hari lebih membantu daripada belajar sekaligus.', 'Latihan mengingat|Kerjakan soal tanpa melihat jawaban, lalu periksa.', 'Kejujuran|Hasil yang jujur menunjukkan bagian yang benar-benar perlu dibantu.'], 'Seorang murid tergoda menyalin karena belum siap.', 'menyusun rencana latihan tujuh hari'],
+      ['Konsentrasi dan Lingkungan Belajar', 'menata lingkungan agar perhatian terjaga', ['Pengganggu|Catat gangguan yang paling sering muncul.', 'Tempat belajar|Siapkan alat sebelum mulai dan jauhkan benda yang tidak diperlukan.', 'Jeda|Jeda singkat membantu memulihkan perhatian.'], 'Belajar dilakukan sambil menonton televisi dan membalas pesan.', 'merancang tempat dan aturan sesi belajar'],
+      ['Evaluasi Hasil Belajar dan Rencana Perbaikan', 'menggunakan hasil belajar untuk menyusun perbaikan', ['Membaca hasil|Lihat capaian per tujuan pembelajaran, bukan hanya angka akhir.', 'Pola kesalahan|Kelompokkan kesalahan: konsep, ketelitian, atau waktu.', 'Rencana|Pilih satu sampai dua perbaikan dan tentukan buktinya.'], 'Nilai turun dan murid langsung menyimpulkan dirinya tidak mampu.', 'menyusun rencana perbaikan berdasarkan pola kesalahan']
+    ],
+    KARIR: [
+      ['Mengenal Minat, Bakat, dan Nilai Kerja', 'memetakan minat, kemampuan, dan nilai kerjanya', ['Tiga hal berbeda|Minat adalah ketertarikan, bakat adalah potensi yang dapat diasah, dan nilai kerja adalah hal yang dicari dari pekerjaan.', 'Bukti|Gunakan pengalaman, hasil belajar, dan umpan balik.', 'Dapat berkembang|Peta diri ditinjau ulang seiring bertambahnya pengalaman.'], 'Pilihan jurusan ditentukan hanya karena mengikuti teman.', 'membuat peta minat, kemampuan, dan nilai'],
+      ['Eksplorasi Profesi', 'mencari informasi profesi dari sumber yang dapat diperiksa', ['Isi pekerjaan|Cari tugas harian, tempat kerja, dan keterampilan yang dibutuhkan.', 'Sumber|Gunakan situs resmi, narasumber, dan lembaga pendidikan; catat tanggal informasi.', 'Perubahan|Jenis pekerjaan dan keterampilan terus berubah.'], 'Murid memilih profesi berdasarkan satu video populer.', 'menyusun kartu informasi satu profesi'],
+      ['Pilihan Studi Lanjut', 'membandingkan pilihan pendidikan lanjutan', ['Jalur|Perguruan tinggi akademik, vokasi, pendidikan keagamaan, kursus, dan bekerja memiliki ciri berbeda.', 'Kriteria|Bandingkan program, biaya, lokasi, syarat, dan akreditasi.', 'Informasi resmi|Jadwal dan syarat harus dicek pada pengumuman resmi tahun berjalan.'], 'Pendaftaran terlewat karena mengandalkan kabar tahun lalu.', 'membuat tabel perbandingan tiga pilihan'],
+      ['Mengambil Keputusan Karir', 'mengambil keputusan dengan menimbang pilihan', ['Langkah|Rumuskan tujuan, kumpulkan informasi, timbang, pilih, dan tinjau.', 'Matriks|Beri bobot pada kriteria lalu nilai tiap pilihan.', 'Rencana cadangan|Siapkan pilihan kedua dan ketiga.'], 'Harapan orang tua berbeda dengan minat anak.', 'mengisi matriks keputusan dan menyiapkan bahan diskusi keluarga'],
+      ['Beasiswa dan Perencanaan Biaya', 'menyusun rencana mencari informasi bantuan pendidikan', ['Jenis|Bantuan dapat berasal dari pemerintah, perguruan tinggi, atau lembaga lain.', 'Berkas|Siapkan dokumen sesuai pengumuman resmi dan simpan salinannya.', 'Waspada|Curigai permintaan uang atau data rahasia dengan janji kelulusan.'], 'Pesan berantai menawarkan beasiswa dengan biaya pendaftaran ke rekening pribadi.', 'membuat daftar berkas dan sumber resmi'],
+      ['Keterampilan Masa Depan', 'merencanakan pengembangan keterampilan kerja', ['Keterampilan umum|Komunikasi, kerja sama, pemecahan masalah, dan literasi digital dipakai di banyak bidang.', 'Latihan|Organisasi, proyek, dan kegiatan sosial menjadi tempat berlatih.', 'Portofolio|Simpan bukti karya dan refleksinya.'], 'Murid berprestasi akademik tetapi ragu berbicara di depan orang.', 'memilih satu keterampilan dan rencana latihannya'],
+      ['Menyusun Portofolio dan Daftar Riwayat Hidup', 'menyusun dokumen diri yang jujur dan rapi', ['Isi|Identitas seperlunya, pendidikan, pengalaman, karya, dan keterampilan.', 'Kejujuran|Cantumkan hanya yang dapat dibuktikan.', 'Keamanan data|Jangan menyebarkan nomor identitas tanpa keperluan resmi.'], 'Seorang murid ingin menambah pengalaman yang tidak pernah diikuti.', 'membuat draf riwayat hidup satu halaman'],
+      ['Rencana Karir Pribadi', 'menyusun rencana karir bertahap', ['Tujuan bertahap|Susun sasaran satu tahun, tiga tahun, dan lima tahun.', 'Sumber daya|Catat dukungan, biaya, dan kemampuan yang perlu disiapkan.', 'Meninjau|Rencana boleh diubah ketika informasi baru diperoleh.'], 'Rencana hanya berisi cita-cita tanpa langkah.', 'menyelesaikan peta rencana karir']
+    ]
+  };
+
+  function bk_susunLampiranLengkap_(daftarPaket, o) {
+    var cek = o.cek, ada = function(awal) { return cek.some(function(c) { return c.indexOf(awal) === 0; }); };
+    function tabel(kepala, baris) {
+      return '<table style="width:100%;border-collapse:collapse;font-size:9.5pt;margin:4px 0 10px 0;">' +
+        (kepala ? '<tr style="background:#f1f5f9;">' + kepala.map(function(c) { return '<th style="border:1px solid #334155;padding:5px;">' + c + '</th>'; }).join('') + '</tr>' : '') +
+        baris.map(function(b) { return '<tr>' + b.map(function(c) { return '<td style="border:1px solid #334155;padding:5px;vertical-align:top;">' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+    }
+    function halaman(judul, isi) { return '<div style="page-break-before:always;margin-top:18px;padding-top:12px;border-top:2px dashed #94a3b8;"><h3 style="font-size:11.5pt;text-transform:uppercase;margin:0 0 8px 0;">' + judul + '</h3>' + isi + '</div>'; }
+    function sub(t) { return '<div style="font-weight:bold;margin:8px 0 3px 0;">' + t + '</div>'; }
+    function garis(n) { var s = ''; for (var i = 0; i < n; i++) s += '<div style="border-bottom:1px solid #64748b;height:22px;"></div>'; return s; }
+    function kosong(n, kolom) { var r = []; for (var i = 1; i <= n; i++) { var b = [String(i)]; for (var k = 1; k < kolom; k++) b.push('&nbsp;'); r.push(b); } return r; }
+    function ttd() { return '<table style="width:100%;margin-top:16px;font-size:10pt;page-break-inside:avoid;"><tr><td style="width:55%;vertical-align:top;">Mengetahui,<br>' + o.labelPimpinan + '<div class="slot-ttd-stempel-kamad" style="min-height:66px;margin:4px 0;"><br><br><br></div><b>' + o.namaKamad + '</b><br>NIP. ' + o.nipKamad + '</td><td style="vertical-align:top;">' + o.tempat + '<br>Guru Bimbingan dan Konseling<div style="min-height:66px;"><br><br><br></div><b>' + o.guru + '</b><br>NIP. ' + o.nip + '</td></tr></table>'; }
+    var bidang = daftarPaket.map(function(p) { return { p: p, topik: BK_TOPIK_[p.key] }; });
+    var out = '';
+
+    if (ada('Asesmen Kebutuhan')) bidang.forEach(function(b) {
+      var butir = [];
+      b.topik.forEach(function(t) { butir.push('Saya belum mampu ' + t[1] + '.'); butir.push('Saya memerlukan bantuan atau latihan tentang "' + t[0] + '".'); });
+      out += halaman('Asesmen Kebutuhan Peserta Didik (AKPD) - ' + b.p.bidangLabel, '<p>Petunjuk: beri tanda centang sesuai keadaanmu. Tidak ada jawaban benar atau salah. Jawaban dipakai untuk menyusun layanan.</p><p>Nama: .............................. Kelas: ..........</p>' +
+        tabel(['No', 'Pernyataan', 'Ya', 'Tidak'], butir.map(function(s, i) { return [String(i + 1), s, '', '']; })) +
+        sub('Rekap Analisis Kebutuhan (diisi Guru BK)') + tabel(['No', 'Topik', 'Jumlah "Ya"', 'Persentase', 'Prioritas'], b.topik.map(function(t, i) { return [String(i + 1), t[0], '', '', '']; })) +
+        '<p>Persentase = jumlah jawaban "Ya" pada dua butir topik / (2 &times; jumlah responden) &times; 100%. Prioritas layanan disesuaikan dengan hasil ini.</p>');
+    });
+
+    if (ada('Capaian Layanan')) bidang.forEach(function(b) {
+      out += halaman('Capaian dan Tujuan Layanan - ' + b.p.bidangLabel, tabel(null, [['<b>Capaian layanan</b>', b.p.capaian], ['<b>Tugas perkembangan</b>', b.p.tugasPerkembangan], ['<b>Tujuan umum</b>', b.p.tujuanUmum]]) +
+        tabel(['No', 'Topik', 'Pengenalan', 'Akomodasi', 'Tindakan'], b.topik.map(function(t, i) { return [String(i + 1), t[0], 'Memahami pokok materi ' + t[0].toLowerCase(), 'Menyadari manfaat kemampuan untuk ' + t[1], 'Mampu ' + t[1]]; })));
+    });
+
+    var bulanGanjil = ['Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'], bulanGenap = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni'];
+    // 8 topik per bidang: topik 1-4 semester Ganjil, 5-8 semester Genap
+    var posisi = [0, 1, 2, 3];
+    if (ada('Program Tahunan')) {
+      var barisProta = [];
+      bidang.forEach(function(b) { b.topik.forEach(function(t, i) { barisProta.push([String(barisProta.length + 1), b.p.bidangLabel, t[0], i < 4 ? 'Ganjil' : 'Genap', (i < 4 ? bulanGanjil : bulanGenap)[posisi[i % 4]], o.waktu]); }); });
+      out += halaman('Program Tahunan Bimbingan dan Konseling - ' + o.ta, tabel(['No', 'Bidang', 'Topik Layanan', 'Semester', 'Bulan', 'Alokasi'], barisProta) +
+        sub('Layanan sepanjang tahun') + tabel(['Layanan', 'Waktu'], [['Asesmen kebutuhan dan penyusunan program', 'Awal tahun pelajaran'], ['Konseling individual dan kelompok', 'Sesuai kebutuhan'], ['Konsultasi orang tua dan wali kelas', 'Sesuai kebutuhan'], ['Kolaborasi dan alih tangan kasus', 'Sesuai kebutuhan'], ['Evaluasi program dan pelaporan', 'Akhir tiap semester']]) + ttd());
+    }
+    if (ada('Program Semester')) [['Ganjil', bulanGanjil, 0], ['Genap', bulanGenap, 4]].forEach(function(s) {
+      var kepala = ['No', 'Bidang & Topik'].concat(s[1]), baris = [];
+      bidang.forEach(function(b) { b.topik.slice(s[2], s[2] + 4).forEach(function(t, i) { baris.push([String(baris.length + 1), '<b>' + b.p.bidangLabel + '</b><br>' + t[0]].concat(s[1].map(function(_, m) { return m === posisi[i] ? '&#10003;' : ''; }))); }); });
+      out += halaman('Program Semester ' + s[0] + ' - ' + o.ta, tabel(kepala, baris) + '<p>Tanda &#10003; menunjukkan bulan pelaksanaan. Sesuaikan dengan kalender pendidikan madrasah.</p>' + ttd());
+    });
+
+    bidang.forEach(function(b) {
+      b.topik.forEach(function(t, i) {
+        var pokok = t[2].map(function(x) { var y = x.split('|'); return { j: y[0], u: y[1] }; });
+        if (ada('RPL Bimbingan Klasikal')) {
+          out += halaman('RPL Klasikal ' + b.p.bidangLabel + ' - Pertemuan ' + (i + 1) + ': ' + t[0],
+            tabel(null, [['<b>Satuan pendidikan</b>', o.sekolah], ['<b>Kelas / Semester</b>', o.kelas + ' / ' + (i < 4 ? 'Ganjil' : 'Genap')], ['<b>Alokasi waktu</b>', o.waktu], ['<b>Komponen &amp; jenis layanan</b>', o.komponen + ' &bull; ' + o.jenis], ['<b>Metode &amp; media</b>', o.metode], ['<b>Capaian layanan</b>', b.p.capaian], ['<b>Tujuan</b>', 'Peserta didik mampu ' + t[1] + '.']]) +
+            sub('Langkah Kegiatan (sesuaikan menit dengan alokasi waktu)') + tabel(['Tahap', 'Kegiatan Guru BK', 'Kegiatan Peserta Didik', 'Porsi waktu'], [
+              ['Awal', 'Membuka dengan salam dan doa, memeriksa kesiapan, mengingatkan kesepakatan kelas, menyampaikan tujuan.', 'Menjawab salam, berdoa, menyampaikan harapan.', '&plusmn; 20%'],
+              ['Aktivitas &amp; Refleksi', 'Membacakan kasus: ' + t[3] + ' Mengajukan pertanyaan pemantik.', 'Menanggapi kasus dan mengaitkannya dengan pengalaman tanpa menyebut nama orang lain.', '&plusmn; 20%'],
+              ['Konsep', 'Menjelaskan ' + pokok.map(function(p) { return p.j.toLowerCase(); }).join(', ') + ', lalu memandu diskusi kelompok.', 'Mendiskusikan kasus, bertanya, dan menyampaikan hasil kelompok.', '&plusmn; 40%'],
+              ['Aplikasi &amp; Penutup', 'Memandu latihan, menyimpulkan, menyampaikan tindak lanjut, menutup dengan doa.', 'Berlatih ' + t[4] + ', menulis refleksi dan komitmen.', '&plusmn; 20%']]) +
+            sub('Layanan lanjutan dalam kelompok kecil') + '<p>Bagi peserta didik yang masih memerlukan pendalaman, topik ini dilanjutkan dalam bimbingan kelompok (4&ndash;8 orang): pembentukan, peralihan, kegiatan membahas kasus, dan pengakhiran dengan komitmen tiap anggota.</p>' +
+            sub('Diferensiasi') + '<p>Peserta didik yang cepat memahami diminta memberi contoh penerapan lain. Peserta didik yang memerlukan bantuan didampingi dengan pertanyaan bertahap dan contoh tambahan.</p>' + ttd());
+        }
+        if (ada('Lembar Kerja')) {
+          out += halaman('Materi Layanan ' + b.p.bidangLabel + ' ' + (i + 1) + ': ' + t[0],
+            pokok.map(function(p, n) { return sub((n + 1) + '. ' + p.j) + '<p style="text-align:justify;">' + p.u + '</p><p><i>Pertanyaan pendalaman: berikan satu contoh "' + p.j.toLowerCase() + '" yang dapat terjadi di madrasah, dan jelaskan sikap yang tepat.</i></p>' + garis(3); }).join('') +
+            sub('Rangkuman') + '<p>Setelah layanan ini peserta didik diharapkan mampu ' + t[1] + '.</p>');
+          out += halaman('LKPD ' + b.p.bidangLabel + ' ' + (i + 1) + ': ' + t[0], '<p>Nama: .............................. Kelas: .......... Tanggal: ..........</p>' +
+            sub('A. Bacalah kasus berikut') + '<p>' + t[3] + '</p>' + sub('B. Apa masalah utamanya dan siapa yang terdampak?') + garis(4) +
+            sub('C. Tuliskan dua pilihan tindakan, lalu timbang akibatnya') + tabel(['Pilihan', 'Akibat baik', 'Risiko'], kosong(2, 3)) +
+            sub('D. Latihan: ' + t[4]) + garis(6) + sub('E. Komitmen saya') + tabel(['Tindakan', 'Kapan dimulai', 'Bukti pelaksanaan'], kosong(3, 3)));
+        }
+        if (ada('Instrumen Evaluasi')) {
+          out += halaman('Evaluasi ' + b.p.bidangLabel + ' ' + (i + 1) + ': ' + t[0],
+            sub('Evaluasi Proses (diisi Guru BK, skor 1-4)') + tabel(['No', 'Aspek yang diamati', '1', '2', '3', '4'], ['Antusias mengikuti layanan', 'Aktif dalam diskusi', 'Menghargai pendapat teman', 'Menyelesaikan lembar kerja', 'Layanan berjalan sesuai rencana'].map(function(a, n) { return [String(n + 1), a, '', '', '', '']; })) +
+            sub('Evaluasi Hasil (diisi peserta didik)') + tabel(['Aspek', 'Jawaban'], [['Pemahaman baru (Understanding): apa yang kamu pahami tentang ' + t[0].toLowerCase() + '?', ''], ['Perasaan (Comfortable): bagaimana perasaanmu setelah layanan?', ''], ['Rencana aksi (Action): apa yang akan kamu lakukan?', '']]) +
+            sub('Tindak Lanjut') + tabel(['No', 'Nama peserta didik', 'Kebutuhan', 'Bentuk tindak lanjut', 'Jadwal'], kosong(5, 5)));
+        }
+      });
+      if (ada('RPL Konseling Individual')) {
+        [['Individual', ['Pembinaan hubungan: sambut, jelaskan kerahasiaan beserta batasnya.', 'Eksplorasi: minta konseli menceritakan masalah dengan bahasanya sendiri; dengarkan aktif.', 'Perumusan tujuan: sepakati perubahan yang ingin dicapai.', 'Intervensi: telaah pilihan, kekuatan, dan sumber dukungan konseli.', 'Pengakhiran: rangkum, sepakati tindakan, jadwalkan tindak lanjut.']],
+         ['Kelompok', ['Pembentukan: perkenalan, tujuan, asas kerahasiaan dan kesukarelaan.', 'Peralihan: pastikan anggota siap dan sepakati norma kelompok.', 'Kegiatan: tiap anggota menyampaikan masalah; pilih prioritas lalu bahas bersama.', 'Penyusunan rencana: anggota yang dibahas memilih tindakan.', 'Pengakhiran: kesan, komitmen, dan jadwal pertemuan lanjutan.']]].forEach(function(k) {
+          out += halaman('RPL Konseling ' + k[0] + ' - ' + b.p.bidangLabel, tabel(null, [['<b>Komponen layanan</b>', 'Layanan Responsif'], ['<b>Fungsi</b>', 'Pengentasan'], ['<b>Tujuan</b>', b.p.tujuanTindakan], ['<b>Teknik</b>', 'Mendengarkan aktif, bertanya terbuka, refleksi, klarifikasi, merangkum']]) +
+            sub('Tahapan') + tabel(['No', 'Kegiatan'], k[1].map(function(x, n) { return [String(n + 1), x]; })) +
+            sub('Batas kerahasiaan') + '<p>Informasi dijaga kerahasiaannya, kecuali bila ada risiko terhadap keselamatan konseli atau orang lain; dalam keadaan itu Guru BK melibatkan pihak yang berwenang. Kasus di luar kewenangan Guru BK dialihtangankan kepada tenaga ahli.</p>' + ttd());
+          out += halaman('Lembar Catatan Konseling ' + k[0] + ' - ' + b.p.bidangLabel, '<p>Dokumen rahasia. Disimpan oleh Guru BK.</p>' + tabel(['Uraian', 'Catatan'], ['Nama / kode konseli', 'Hari dan tanggal', 'Gambaran masalah', 'Tujuan yang disepakati', 'Proses dan temuan', 'Kesepakatan tindakan', 'Rencana tindak lanjut'].map(function(x) { return [x, '<br><br>']; })));
+        });
+      }
+    });
+
+    if (ada('Instrumen Evaluasi')) {
+      out += halaman('Laporan Pelaksanaan Program BK', tabel(['No', 'Tanggal', 'Layanan / Topik', 'Sasaran', 'Hadir', 'Hasil', 'Tindak Lanjut'], kosong(20, 7)) + ttd());
+    }
+    return out;
+  }
+
+  function bk_generateRplF4() {
+    var sekolah = (document.getElementById('bk-rpl-sekolah') && document.getElementById('bk-rpl-sekolah').value) || GLOBAL_PROFIL_SEKOLAH.namaSekolah || 'MAN 2 Padang';
+    var ta = (document.getElementById('bk-rpl-ta') && document.getElementById('bk-rpl-ta').value) || (GLOBAL_PROFIL_SEKOLAH.tahunAjaranAktif + ' / Ganjil');
+    var kelas = (document.getElementById('bk-rpl-kelas') && document.getElementById('bk-rpl-kelas').value) || 'VII / Ganjil';
+    var waktu = (document.getElementById('bk-rpl-waktu') && document.getElementById('bk-rpl-waktu').value) || '1 JP (40 Menit)';
+    var bidang = (document.getElementById('bk-rpl-bidang') && document.getElementById('bk-rpl-bidang').value) || 'Semua Bidang (Belajar, Sosial, Karir, Pribadi)';
+    var topikCustom = (document.getElementById('bk-rpl-topik') && document.getElementById('bk-rpl-topik').value.trim()) || '';
+    var skkpdCustom = (document.getElementById('bk-rpl-skkpd') && document.getElementById('bk-rpl-skkpd').value.trim()) || '';
+    var tujuanCustom = (document.getElementById('bk-rpl-tujuan') && document.getElementById('bk-rpl-tujuan').value.trim()) || '';
+    var langkahCustom = (document.getElementById('bk-rpl-langkah') && document.getElementById('bk-rpl-langkah').value.trim()) || '';
+    var evaluasiCustom = (document.getElementById('bk-rpl-evaluasi') && document.getElementById('bk-rpl-evaluasi').value.trim()) || '';
+    var guru = (document.getElementById('bk-rpl-guru') && document.getElementById('bk-rpl-guru').value) || 'Guru Bimbingan dan Konseling';
+    var nip = (document.getElementById('bk-rpl-nip') && document.getElementById('bk-rpl-nip').value) || '-';
+    var tempat = (document.getElementById('bk-rpl-tempat') && document.getElementById('bk-rpl-tempat').value) || (GLOBAL_PROFIL_SEKOLAH.kota + ', Juli 2026');
+    var tambahPrompt = (document.getElementById('bk-rpl-cek-prompt-plus') && document.getElementById('bk-rpl-cek-prompt-plus').checked && document.getElementById('bk-rpl-prompt-plus')) ? document.getElementById('bk-rpl-prompt-plus').value.trim() : '';
+
+    var isMadrasah = (sekolah.toUpperCase().indexOf('MAN') !== -1 || sekolah.toUpperCase().indexOf('MTS') !== -1 || sekolah.toUpperCase().indexOf('MI ') !== -1 || sekolah.toUpperCase().indexOf('MADRASAH') !== -1);
+    var labelPimpinan = isMadrasah ? 'Kepala Madrasah' : 'Kepala Sekolah';
+    var namaKamad = GLOBAL_PROFIL_SEKOLAH.namaKamad || '(........................................)';
+    var nipKamad = GLOBAL_PROFIL_SEKOLAH.nipKamad || '-';
+
+    var daftarPaket = bk_susunPaketBidangRpl_(bidang, kelas, ta, waktu, '', '', '', '', '', tambahPrompt);
+    // Isian guru berlaku untuk bidang yang dipilih. Teks bawaan form bertema belajar, jadi bidang lain hanya memakainya bila sudah diubah guru.
+    var diubah = function(id) { var e = document.getElementById(id); return !!e && e.value.trim() !== String(e.defaultValue || '').trim(); };
+    daftarPaket.forEach(function(p) {
+      var belajar = p.key === 'BELAJAR', pakai = function(id, nilai) { return !!nilai && (belajar || diubah(id)); };
+      if (pakai('bk-rpl-topik', topikCustom)) p.topik = topikCustom;
+      if (pakai('bk-rpl-skkpd', skkpdCustom)) p.capaian = skkpdCustom;
+      if (pakai('bk-rpl-tujuan', tujuanCustom)) p.tujuanUmum = tujuanCustom;
+      if (pakai('bk-rpl-langkah', langkahCustom)) p.aplikasi.push('Catatan Langkah Guru BK: ' + langkahCustom);
+      if (pakai('bk-rpl-evaluasi', evaluasiCustom)) p.refleksi.push('Catatan Evaluasi Guru BK: ' + evaluasiCustom);
+    });
+    var nilaiPilihan = function(id, bawaan) { var e = document.getElementById(id); return (e && e.value) || bawaan; };
+    var lampiranLengkap = bk_susunLampiranLengkap_(daftarPaket, { cek: Array.from(document.querySelectorAll('.bk-rpl-cek:checked')).map(function(c) { return c.value; }), sekolah: sekolah, ta: ta, kelas: kelas, waktu: waktu, guru: guru, nip: nip, tempat: tempat, labelPimpinan: labelPimpinan, namaKamad: namaKamad, nipKamad: nipKamad,
+      komponen: nilaiPilihan('bk-rpl-komponen', 'Layanan Dasar'), jenis: nilaiPilihan('bk-rpl-jenis', 'Bimbingan Klasikal'), metode: nilaiPilihan('bk-rpl-metode', 'Diskusi dan LKPD') });
+
+    var headerCover = '<div style="text-align:center;border-bottom:3px solid #0f172a;padding-bottom:10px;margin-bottom:14px;">' +
+      '<div style="font-weight:bold;font-size:13pt;letter-spacing:0.4px;text-transform:uppercase;">RENCANA PELAKSANAAN LAYANAN (RPL) BIMBINGAN DAN KONSELING</div>' +
+      '<div style="font-weight:bold;font-size:11.5pt;margin-top:3px;">TAHUN PELAJARAN ' + ta.toUpperCase() + '</div>' +
+      '<div style="font-weight:bold;font-size:12pt;margin-top:4px;text-transform:uppercase;">' + sekolah.toUpperCase() + '</div>' +
+      '<div style="font-size:10pt;margin-top:6px;">Disusun Oleh:<br><b>' + guru + '</b>' + (nip && nip !== '-' ? ('<br>NIP. ' + nip) : '') + '</div>' +
+    '</div>';
+
+    var renderSatuRpl = function(p, idxP) {
+      var pageBreakStyle = idxP > 0 ? 'page-break-before:always;margin-top:18px;padding-top:14px;border-top:2px dashed #94a3b8;' : '';
+      var arrTtd = '<table style="width:100%;border-collapse:collapse;margin-top:16px;font-size:10pt;page-break-inside:avoid;">' +
+        '<tr>' +
+          '<td style="width:55%;vertical-align:top;padding:6px 4px;">Mengetahui,<br>' + labelPimpinan + '<div class="slot-ttd-stempel-kamad" style="min-height:66px;margin:4px 0;"><br><br><br></div><b>' + namaKamad + '</b><br>NIP. ' + nipKamad + '</td>' +
+          '<td style="width:45%;vertical-align:top;padding:6px 4px;">' + tempat + '<br>Guru Bimbingan dan Konseling<div style="min-height:66px;margin:4px 0;"><br><br><br></div><b>' + guru + '</b><br>NIP. ' + nip + '</td>' +
+        '</tr>' +
+      '</table>';
+
+      var rubrikHtml = '<div style="margin-top:14px;page-break-inside:avoid;">' +
+        '<div style="font-weight:bold;font-size:10.5pt;margin-bottom:6px;text-transform:uppercase;">LAMPIRAN: Rubrik Penilaian</div>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:9pt;">' +
+          '<tr style="background:#f1f5f9;">' +
+            '<th style="border:1px solid #334155;padding:5px;width:20%;">Tahap &amp; Indikator</th>' +
+            '<th style="border:1px solid #334155;padding:5px;width:20%;">Sangat Baik (Skor 4)</th>' +
+            '<th style="border:1px solid #334155;padding:5px;width:20%;">Baik (Skor 3)</th>' +
+            '<th style="border:1px solid #334155;padding:5px;width:20%;">Cukup (Skor 2)</th>' +
+            '<th style="border:1px solid #334155;padding:5px;width:20%;">Kurang (Skor 1)</th>' +
+          '</tr>' +
+          '<tr>' +
+            '<td style="border:1px solid #334155;padding:5px;"><b>1. Tahap Pengenalan</b><br>(Mengenali &amp; Memahami Konsep Materi)</td>' +
+            '<td style="border:1px solid #334155;padding:5px;">Mampu mengenali, menyebutkan, dan menjelaskan konsep secara komprehensif.</td>' +
+            '<td style="border:1px solid #334155;padding:5px;">Mampu mengenali dan menyebutkan sebagian besar konsep dengan benar.</td>' +
+            '<td style="border:1px solid #334155;padding:5px;">Hanya mampu mengenali konsep tertentu dan belum memahami menyeluruh.</td>' +
+            '<td style="border:1px solid #334155;padding:5px;">Belum mampu mengenali atau menjelaskan konsep.</td>' +
+          '</tr>' +
+          '<tr>' +
+            '<td style="border:1px solid #334155;padding:5px;"><b>2. Tahap Akomodasi</b><br>(Keterlibatan dan Apresiasi)</td>' +
+            '<td style="border:1px solid #334155;padding:5px;">Sangat aktif, menunjukkan apresiasi tinggi dan bekerjasama sangat baik dalam dinamika kelompok.</td>' +
+            '<td style="border:1px solid #334155;padding:5px;">Aktif, dapat bekerjasama dengan baik dan menunjukkan apresiasi.</td>' +
+            '<td style="border:1px solid #334155;padding:5px;">Kurang aktif, perlu dorongan untuk berpartisipasi, respon sosial terbatas.</td>' +
+            '<td style="border:1px solid #334155;padding:5px;">Pasif, tidak berpartisipasi dan tidak menunjukkan apresiasi.</td>' +
+          '</tr>' +
+          '<tr>' +
+            '<td style="border:1px solid #334155;padding:5px;"><b>3. Tahap Tindakan</b><br>(Refleksi dan Aplikasi Diri)</td>' +
+            '<td style="border:1px solid #334155;padding:5px;">Mampu merefleksikan diri secara mendalam dan menyusun rencana aplikasi yang sangat jelas.</td>' +
+            '<td style="border:1px solid #334155;padding:5px;">Menuliskan refleksi dengan jelas beserta rencana aplikasinya.</td>' +
+            '<td style="border:1px solid #334155;padding:5px;">Refleksi diri masih sangat singkat, rencana aplikasi belum konkret.</td>' +
+            '<td style="border:1px solid #334155;padding:5px;">Tidak melakukan refleksi atau aplikasi yang sesuai materi.</td>' +
+          '</tr>' +
+        '</table>' +
+      '</div>';
+
+      return '<div style="' + pageBreakStyle + '">' +
+        '<h3 style="margin:0 0 6px 0;font-size:11.5pt;font-weight:bold;text-transform:uppercase;color:#0f172a;">' + p.judulRpl + '</h3>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:9.5pt;margin-bottom:8px;">' +
+          '<tr>' +
+            '<td style="border:1px solid #334155;padding:5px;width:50%;"><b>Sekolah:</b> ' + sekolah + '</td>' +
+            '<td style="border:1px solid #334155;padding:5px;width:50%;"><b>Kelas/Semester:</b> ' + kelas + ' | <b>Bidang Layanan:</b> ' + p.bidangLabel + '</td>' +
+          '</tr>' +
+          '<tr>' +
+            '<td style="border:1px solid #334155;padding:5px;"><b>Alokasi Waktu:</b> ' + waktu + '</td>' +
+            '<td style="border:1px solid #334155;padding:5px;"><b>Topik / Materi:</b> ' + p.topik + '</td>' +
+          '</tr>' +
+        '</table>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:9.3pt;">' +
+          '<tr>' +
+            '<td style="border:1px solid #334155;padding:5px;width:22%;background:#f8fafc;font-weight:bold;">Capaian Layanan</td>' +
+            '<td style="border:1px solid #334155;padding:5px;width:28%;">' + p.capaian + '</td>' +
+            '<td style="border:1px solid #334155;padding:5px;width:22%;background:#f8fafc;font-weight:bold;">Dimensi Profil Lulusan</td>' +
+            '<td style="border:1px solid #334155;padding:5px;width:28%;">' + p.dimensi + '</td>' +
+          '</tr>' +
+          '<tr>' +
+            '<td style="border:1px solid #334155;padding:5px;background:#f8fafc;font-weight:bold;">Tugas Perkembangan</td>' +
+            '<td colspan="3" style="border:1px solid #334155;padding:5px;">' + p.tugasPerkembangan + '</td>' +
+          '</tr>' +
+          '<tr>' +
+            '<td rowspan="2" style="border:1px solid #334155;padding:5px;background:#f8fafc;font-weight:bold;vertical-align:top;">Tujuan Layanan</td>' +
+            '<td style="border:1px solid #334155;padding:5px;vertical-align:top;"><b>Tujuan Tahap Pengenalan</b><br>' + p.tujuanPengenalan + '</td>' +
+            '<td style="border:1px solid #334155;padding:5px;vertical-align:top;"><b>Tujuan Tahap Akomodasi</b><br>' + p.tujuanAkomodasi + '</td>' +
+            '<td style="border:1px solid #334155;padding:5px;vertical-align:top;"><b>Tujuan Tahap Tindakan</b><br>' + p.tujuanTindakan + '</td>' +
+          '</tr>' +
+          '<tr>' +
+            '<td colspan="3" style="border:1px solid #334155;padding:5px;"><b>Tujuan Umum</b><br>' + p.tujuanUmum + '</td>' +
+          '</tr>' +
+          '<tr>' +
+            '<td style="border:1px solid #334155;padding:5px;background:#f8fafc;font-weight:bold;">Materi Layanan</td>' +
+            '<td colspan="3" style="border:1px solid #334155;padding:5px;">' + p.materiLayanan + '</td>' +
+          '</tr>' +
+          '<tr>' +
+            '<td style="border:1px solid #334155;padding:5px;background:#f8fafc;font-weight:bold;vertical-align:top;">Metode Layanan<br>(ARKA)</td>' +
+            '<td style="border:1px solid #334155;padding:5px;vertical-align:top;"><b>Langkah Pendahuluan (Aktivitas &amp; Refleksi)</b><br><b>Aktivitas:</b><br>' + p.aktivitas.map(function(a) { return '- ' + a; }).join('<br>') + '<br><b>Refleksi:</b><br>' + p.refleksi.map(function(r) { return '- ' + r; }).join('<br>') + '</td>' +
+            '<td style="border:1px solid #334155;padding:5px;vertical-align:top;"><b>Langkah Inti (Konsep)</b><br><b>Konsep:</b><br>' + p.konsep.map(function(k) { return '- ' + k; }).join('<br>') + '</td>' +
+            '<td style="border:1px solid #334155;padding:5px;vertical-align:top;"><b>Langkah Penutup (Aplikasi)</b><br><b>Aplikasi:</b><br>' + p.aplikasi.map(function(ap) { return '- ' + ap; }).join('<br>') + '</td>' +
+          '</tr>' +
+        '</table>' +
+        arrTtd +
+        rubrikHtml +
+      '</div>';
+    };
+
+    var html = '<div style="font-family:Arial,sans-serif;font-size:10pt;line-height:1.45;color:#0f172a;">' +
+      headerCover +
+      daftarPaket.map(function(p, idxP) { return renderSatuRpl(p, idxP); }).join('') +
+      lampiranLengkap +
+    '</div>';
+
+    document.getElementById('bk-rpl-hasil-f4').innerHTML = html;
+  }
+
+  function bk_ajukanTtdKamadRpl() {
+    bk_generateRplF4();
+    var htmlRpl = document.getElementById('bk-rpl-hasil-f4').innerHTML;
+    var guruBk = document.getElementById('bk-rpl-guru').value;
+    var klsBk = document.getElementById('bk-rpl-kelas').value;
+    var topikBk = document.getElementById('bk-rpl-topik').value;
+    var bidangBk = document.getElementById('bk-rpl-bidang').value;
+    elrRun().mapelSimpanPerangkatKeArsipWaka(GLOBAL_SCH_ID, {
+      tingkatKelas: klsBk,
+      mapel: 'Bimbingan & Konseling (' + bidangBk + ')',
+      namaGuru: guruBk,
+      unsurCeklis: Array.from(document.querySelectorAll('.bk-rpl-cek:checked')).map(function(c) { return c.value; }).join(', ') || 'RPL BK Lengkap',
+      statusTtd: 'MENUNGGU_TTD_KAMAD',
+      kontenHtml: htmlRpl
+    });
+    elrRun().withSuccessHandler(function(res) { alert(res.message); }).ajukanPermohonanTtdKamad(GLOBAL_SCH_ID, {
+      jenisDokumen: 'RPL Bimbingan & Konseling (F4)',
+      pemohon: guruBk,
+      mapelKelas: 'BK - ' + klsBk,
+      judulDokumen: 'RPL BK: ' + topikBk,
+      kontenHtml: htmlRpl
+    });
+  }
+
+  function bk_simpanRplKeKurikulum() {
+    bk_generateRplF4();
+    elrRun().withSuccessHandler(function(res) { alert(res.message); bk_pilihTabRplF4('ARSIP'); }).mapelSimpanPerangkatKeArsipWaka(GLOBAL_SCH_ID, {
+      tingkatKelas: document.getElementById('bk-rpl-kelas').value,
+      mapel: 'Bimbingan & Konseling (' + document.getElementById('bk-rpl-bidang').value + ')',
+      namaGuru: document.getElementById('bk-rpl-guru').value,
+      unsurCeklis: Array.from(document.querySelectorAll('.bk-rpl-cek:checked')).map(function(c) { return c.value; }).join(', ') || 'RPL BK Lengkap',
+      kontenHtml: document.getElementById('bk-rpl-hasil-f4').innerHTML
+    });
+  }
+
+  function bk_formatTanggalHariIni() {
+    var hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][new Date().getDay()];
+    return hari + ', ' + new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+  }
+</script>
