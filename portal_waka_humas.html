@@ -1,0 +1,412 @@
+<!-- ==========================================================================
+     MODUL TERISOLASI: PORTAL WAKIL HUMAS (iOS 27 CRYSTAL GLASS)
+     ========================================================================== -->
+<div id="portal-humas" class="portal-view min-h-screen bg-gradient-to-br from-slate-200 via-sky-50 to-indigo-100 p-3 sm:p-8 text-slate-800 hidden">
+  <div class="max-w-7xl mx-auto space-y-5">
+    <header class="ios-glass p-4 sm:p-5 rounded-3xl flex flex-col sm:flex-row justify-between items-center shadow-sm gap-3">
+      <div class="flex items-center space-x-3">
+        <div class="w-12 h-12 rounded-2xl bg-sky-700 text-white flex items-center justify-center text-xl font-bold shadow"><i class="fa-solid fa-bullhorn"></i></div>
+        <div>
+          <span class="px-2 py-0.5 bg-sky-100 text-sky-900 rounded-full text-[10px] font-black uppercase">Perlindungan Data Akademik Aktif &bull; Komunikasi Publik &amp; Mitra</span>
+          <h1 class="text-base sm:text-xl font-black text-slate-900">Portal Wakil Humas &bull; <span class="pdk-nama-user">Waka Humas</span></h1>
+          <p class="text-xs text-slate-600 font-semibold"><span class="pdk-lbl-nama-sekolah">MAN 2 Padang</span> &bull; T.A. <span class="pdk-lbl-ta-sekolah">2026-2027</span></p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-3 py-2 rounded-xl bg-slate-200 text-xs font-bold">Kembali</button>
+        <button type="button" onclick="kembaliKeBerandaPortal()" class="px-3.5 py-2 rounded-xl bg-sky-700 text-white text-xs font-bold">Beranda</button>
+        <button type="button" onclick="keluarKeHalamanSekolah()" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Keluar</button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-sky-300"><div><i class="fa-solid fa-chart-pie text-2xl text-sky-700 mb-2 block"></i><h3 class="font-black text-sm text-sky-950">1. Dashboard Humas</h3><p class="text-xs text-slate-500 mt-1">Pengumuman terbit/draft, agenda eksternal terdekat, konfirmasi hadir ortu, kerja sama &amp; aspirasi.</p></div><button type="button" onclick="hms_bukaModal('DASHBOARD')" class="mt-4 w-full py-2 bg-sky-700 text-white rounded-xl font-black text-xs shadow">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-indigo-300"><div><i class="fa-solid fa-tower-broadcast text-2xl text-indigo-600 mb-2 block"></i><h3 class="font-black text-sm text-indigo-950">2. Pengumuman &amp; Publikasi</h3><p class="text-xs text-slate-500 mt-1">Siaran bertarget (Semua/Guru/Siswa/Ortu/Kelas/Peran), jadwal terbit &amp; kedaluwarsa, status dibaca.</p></div><button type="button" onclick="hms_bukaModal('PENGUMUMAN')" class="mt-4 w-full py-2 bg-indigo-600 text-white rounded-xl font-black text-xs shadow">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-emerald-300"><div><i class="fa-solid fa-people-roof text-2xl text-emerald-700 mb-2 block"></i><h3 class="font-black text-sm text-emerald-950">3. Komunikasi dengan Orang Tua</h3><p class="text-xs text-slate-500 mt-1">Undangan rapat ortu, pembagian rapor &amp; parenting + konfirmasi hadir, daftar hadir &amp; notulen.</p></div><button type="button" onclick="hms_bukaModal('UNDANGAN')" class="mt-4 w-full py-2 bg-emerald-600 text-white rounded-xl font-black text-xs shadow">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-amber-300"><div><i class="fa-solid fa-calendar-days text-2xl text-amber-600 mb-2 block"></i><h3 class="font-black text-sm text-amber-950">4. Agenda &amp; Kegiatan Eksternal</h3><p class="text-xs text-slate-500 mt-1">Open house, lomba, baksos, study tour + panitia guru, masuk Kalender Master &amp; pinjam Sarpras.</p></div><button type="button" onclick="hms_bukaModal('KEGIATAN')" class="mt-4 w-full py-2 bg-amber-500 text-slate-950 rounded-xl font-black text-xs shadow">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-purple-300"><div><i class="fa-solid fa-images text-2xl text-purple-700 mb-2 block"></i><h3 class="font-black text-sm text-purple-950">5. Dokumentasi &amp; Galeri</h3><p class="text-xs text-slate-500 mt-1">Album foto/link GDrive per kegiatan dengan tingkat tampil (Internal, Orang Tua, Publik).</p></div><button type="button" onclick="hms_bukaModal('GALERI')" class="mt-4 w-full py-2 bg-purple-700 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-teal-300"><div><i class="fa-solid fa-handshake text-2xl text-teal-700 mb-2 block"></i><h3 class="font-black text-sm text-teal-950">6. Kerja Sama &amp; Mitra</h3><p class="text-xs text-slate-500 mt-1">Data MoU mitra, pengingat masa berlaku &amp; sumbangan sarana otomatis diteruskan ke Sarpras.</p></div><button type="button" onclick="hms_bukaModal('MITRA')" class="mt-4 w-full py-2 bg-teal-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-yellow-300"><div><i class="fa-solid fa-trophy text-2xl text-yellow-600 mb-2 block"></i><h3 class="font-black text-sm text-yellow-950">7. Prestasi &amp; Berita Sekolah</h3><p class="text-xs text-slate-500 mt-1">Publikasi berita sekolah &amp; prestasi siswa dari sertifikat yang sudah terverifikasi sah.</p></div><button type="button" onclick="hms_bukaModal('BERITA')" class="mt-4 w-full py-2 bg-yellow-500 text-slate-950 rounded-xl font-black text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-cyan-300"><div><i class="fa-solid fa-user-graduate text-2xl text-cyan-700 mb-2 block"></i><h3 class="font-black text-sm text-cyan-950">8. Alumni &amp; Pelacakan Lulusan</h3><p class="text-xs text-slate-500 mt-1">Data alumni dari status Lulus, pelacakan kuliah/kerja &amp; kegiatan alumni.</p></div><button type="button" onclick="hms_bukaModal('ALUMNI')" class="mt-4 w-full py-2 bg-cyan-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-pink-300"><div><i class="fa-solid fa-envelope-open-text text-2xl text-pink-600 mb-2 block"></i><h3 class="font-black text-sm text-pink-950">9. Aspirasi &amp; Survei</h3><p class="text-xs text-slate-500 mt-1">Kotak saran/aspirasi orang tua, siswa &amp; guru + tanggapan resmi dan rekap survei.</p></div><button type="button" onclick="hms_bukaModal('ASPIRASI')" class="mt-4 w-full py-2 bg-pink-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-slate-300"><div><i class="fa-solid fa-file-lines text-2xl text-slate-700 mb-2 block"></i><h3 class="font-black text-sm text-slate-900">10. Surat &amp; Template Humas</h3><p class="text-xs text-slate-500 mt-1">Surat undangan, edaran &amp; izin kegiatan dari template Admin dengan nomor surat otomatis.</p></div><button type="button" onclick="hms_bukaModal('SURAT')" class="mt-4 w-full py-2 bg-slate-700 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-orange-300"><div><i class="fa-solid fa-school-flag text-2xl text-orange-600 mb-2 block"></i><h3 class="font-black text-sm text-orange-950">11. Promosi &amp; Penerimaan Murid Baru</h3><p class="text-xs text-slate-500 mt-1">Jadwal sosialisasi sekolah asal, materi promosi &amp; rekap pendaftar PPDB/PMBM.</p></div><button type="button" onclick="hms_bukaModal('PPDB')" class="mt-4 w-full py-2 bg-orange-600 text-white rounded-xl font-bold text-xs">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-rose-300"><div><i class="fa-solid fa-file-pdf text-2xl text-rose-700 mb-2 block"></i><h3 class="font-black text-sm text-rose-950">12. Rekap &amp; Ekspor PDF Humas</h3><p class="text-xs text-slate-500 mt-1">Rekap kegiatan, kehadiran ortu, pengumuman, kerja sama, alumni &amp; aspirasi dalam PDF.</p></div><button type="button" onclick="hms_bukaModal('REKAP')" class="mt-4 w-full py-2 bg-rose-700 text-white rounded-xl font-black text-xs shadow">Selengkapnya</button></div>
+      <div class="ios-card p-5 rounded-3xl flex flex-col justify-between border-blue-300 sm:col-span-2 lg:col-span-4">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+          <div><h3 class="font-black text-sm text-blue-950"><i class="fa-solid fa-comments text-blue-600 mr-1.5"></i>13. Percakapan Antar-Guru &amp; Pengajuan Sarpras</h3><p class="text-xs text-slate-500">Koordinasi dengan seluruh guru serta pengajuan ruang/alat ke Wakil Sarpras.</p></div>
+          <div class="flex gap-2">
+            <button type="button" onclick="srp_bukaAksesLintasPeran('Waka HUMAS')" class="px-4 py-2 bg-teal-600 text-white rounded-xl font-bold text-xs">Ajukan Ruang/Alat Sarpras</button>
+            <button type="button" onclick="chat_bukaPercakapanGuru('Waka HUMAS')" class="px-4 py-2 bg-blue-600 text-white rounded-xl font-bold text-xs">Percakapan Guru</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="hms-modal-utama" class="app-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
+  <div class="bg-white rounded-3xl p-4 sm:p-5 max-w-6xl w-full h-[94vh] max-h-[94vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl my-auto">
+    <div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2 shrink-0">
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="kembaliKeHalamanSebelumnya()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-[11px]">Kembali</button>
+        <button type="button" onclick="kembaliKeBerandaPortal()" class="px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[11px]">Beranda</button>
+        <h3 id="hms-judul-modal" class="font-black text-sm text-sky-950">Modul Wakil Humas</h3>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="hms_eksporExcelModal()" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black text-[10px]"><i class="fa-solid fa-file-excel mr-1"></i>Ekspor Excel</button>
+        <button type="button" onclick="cetakKartuPdf('hms-konten-dinamis', 'Laporan_Humas_PDF')" class="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-black text-[10px]"><i class="fa-solid fa-file-pdf mr-1"></i>Ekspor PDF</button>
+        <button type="button" onclick="tutupSemuaModal()" class="text-2xl font-bold px-1">&times;</button>
+      </div>
+    </div>
+    <div id="hms-konten-dinamis" class="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3 pr-1"></div>
+  </div>
+</div>
+
+<script>
+  var hms_bundle = null, hms_tabAktif = 'DASHBOARD', hms_metodeInput = 'MANUAL', hms_fileUploadObj = null;
+  try {
+    var _hmsCache = sessionStorage.getItem('elraainy_hms_cache_v1');
+    if (_hmsCache) hms_bundle = JSON.parse(_hmsCache);
+  } catch (eHmsC) {}
+
+  function hms_initPortalHumas(uInfo) { hms_muatBundle(null, true); }
+
+  function hms_muatBundle(cb, paksaRefresh) {
+    if (hms_bundle && !paksaRefresh) {
+      if (cb) cb(hms_bundle);
+      elrRun().withSuccessHandler(function(res) {
+        if (res && res.status === 'success') {
+          hms_bundle = res;
+          try { sessionStorage.setItem('elraainy_hms_cache_v1', JSON.stringify(res)); } catch (e) {}
+        }
+      }).humasGetMasterBundle(GLOBAL_SCH_ID);
+      return;
+    }
+    elrRun().withSuccessHandler(function(res) {
+      hms_bundle = res || { pengumumans: [], undangans: [], kegiatans: [], mitras: [], aspirasis: [], alumnis: [], logUmum: [] };
+      try { sessionStorage.setItem('elraainy_hms_cache_v1', JSON.stringify(hms_bundle)); } catch (e) {}
+      if (cb) cb(hms_bundle);
+    }).humasGetMasterBundle(GLOBAL_SCH_ID);
+  }
+
+  function hms_eksporExcelModal() {
+    var box = document.getElementById('hms-konten-dinamis');
+    if (!box) return;
+    var tbls = box.querySelectorAll('table');
+    var htmlTbl = tbls.length ? Array.prototype.map.call(tbls, function(t) { return t.outerHTML; }).join('<br>') : box.innerHTML;
+    var judul = (document.getElementById('hms-judul-modal') && document.getElementById('hms-judul-modal').innerText) || 'Laporan_Humas';
+    var fullHtml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>table{border-collapse:collapse;}th,td{border:1px solid #333;padding:5px;}</style></head><body><h3>' + judul + '</h3>' + htmlTbl + '</body></html>';
+    var blob = new Blob(['\ufeff', fullHtml], { type: 'application/vnd.ms-excel' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = judul.replace(/[^a-zA-Z0-9_-]/g, '_') + '.xls';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function hms_pilihMetodeInputDok(m) {
+    hms_metodeInput = m;
+    hms_fileUploadObj = null;
+    ['MANUAL', 'WORD', 'EXCEL', 'PDF', 'GDRIVE'].forEach(function(k) {
+      var b = document.getElementById('hms-btn-imp-' + k);
+      if (b) b.className = (k === m) ? 'px-2.5 py-1 rounded-lg bg-sky-700 text-white font-black text-[10px]' : 'px-2.5 py-1 rounded-lg bg-white border text-slate-700 font-bold text-[10px]';
+    });
+    var panelImp = document.getElementById('hms-panel-import-dok');
+    var boxFile = document.getElementById('hms-box-imp-file');
+    var boxGd = document.getElementById('hms-box-imp-gd');
+    if (panelImp) panelImp.classList.toggle('hidden', m === 'MANUAL');
+    if (boxFile) boxFile.classList.toggle('hidden', !(m === 'WORD' || m === 'EXCEL' || m === 'PDF'));
+    if (boxGd) boxGd.classList.toggle('hidden', m !== 'GDRIVE');
+  }
+
+  function hms_bacaFileDokumen(inp) {
+    if (!inp.files || !inp.files[0]) return;
+    var f = inp.files[0];
+    var r = new FileReader();
+    r.onload = function(e) {
+      hms_fileUploadObj = { b64File: e.target.result, fileName: f.name, mimeType: f.type };
+      var lbl = document.getElementById('hms-lbl-imp-file');
+      if (lbl) lbl.innerText = 'Siap diimpor: ' + f.name;
+    };
+    r.readAsDataURL(f);
+  }
+
+  function hms_prosesImportDokumen(tab) {
+    var gdEl = document.getElementById('hms-in-imp-gd');
+    var gdUrl = gdEl ? gdEl.value.trim() : '';
+    if ((hms_metodeInput === 'WORD' || hms_metodeInput === 'EXCEL' || hms_metodeInput === 'PDF') && !hms_fileUploadObj) return alert('Pilih file dokumen terlebih dahulu!');
+    if (hms_metodeInput === 'GDRIVE' && !gdUrl) return alert('Tempel tautan Google Drive / Docs / Sheets terlebih dahulu!');
+    var btn = document.getElementById('hms-btn-proses-imp');
+    if (btn) btn.innerText = 'Memproses Dokumen...';
+    elrRun().withSuccessHandler(function(res) {
+      if (btn) btn.innerText = 'Proses & Simpan Data Dokumen';
+      alert(res.message);
+      if (res && res.bundle) {
+        hms_bundle = res.bundle;
+        try { sessionStorage.setItem('elraainy_hms_cache_v1', JSON.stringify(hms_bundle)); } catch (e) {}
+        hms_renderKonten(tab, hms_bundle);
+      } else {
+        hms_bukaModal(tab);
+      }
+    }).humasImportMassalDokumen(GLOBAL_SCH_ID, tab, {
+      b64File: hms_fileUploadObj ? hms_fileUploadObj.b64File : '',
+      fileName: hms_fileUploadObj ? hms_fileUploadObj.fileName : '',
+      mimeType: hms_fileUploadObj ? hms_fileUploadObj.mimeType : '',
+      gdriveUrl: gdUrl
+    });
+  }
+
+  function hms_renderToolbarSumberInput_(tab) {
+    if (tab === 'DASHBOARD' || tab === 'REKAP') return '';
+    return '<div class="p-2.5 bg-slate-100 border border-slate-300 rounded-2xl space-y-2">' +
+      '<div class="flex flex-wrap items-center justify-between gap-2">' +
+        '<span class="text-[10px] font-black text-slate-700 uppercase"><i class="fa-solid fa-file-import mr-1 text-sky-700"></i>Metode Input Data / Dokumen Isian:</span>' +
+        '<div class="flex flex-wrap gap-1">' +
+          '<button type="button" id="hms-btn-imp-MANUAL" onclick="hms_pilihMetodeInputDok(&apos;MANUAL&apos;)" class="px-2.5 py-1 rounded-lg bg-sky-700 text-white font-black text-[10px]">Manual</button>' +
+          '<button type="button" id="hms-btn-imp-WORD" onclick="hms_pilihMetodeInputDok(&apos;WORD&apos;)" class="px-2.5 py-1 rounded-lg bg-white border text-slate-700 font-bold text-[10px]">Word (.doc/.docx)</button>' +
+          '<button type="button" id="hms-btn-imp-EXCEL" onclick="hms_pilihMetodeInputDok(&apos;EXCEL&apos;)" class="px-2.5 py-1 rounded-lg bg-white border text-slate-700 font-bold text-[10px]">Excel (.xls/.xlsx/.csv)</button>' +
+          '<button type="button" id="hms-btn-imp-PDF" onclick="hms_pilihMetodeInputDok(&apos;PDF&apos;)" class="px-2.5 py-1 rounded-lg bg-white border text-slate-700 font-bold text-[10px]">PDF (.pdf)</button>' +
+          '<button type="button" id="hms-btn-imp-GDRIVE" onclick="hms_pilihMetodeInputDok(&apos;GDRIVE&apos;)" class="px-2.5 py-1 rounded-lg bg-white border text-slate-700 font-bold text-[10px]">Link GDrive</button>' +
+        '</div>' +
+      '</div>' +
+      '<div id="hms-panel-import-dok" class="hidden p-2.5 bg-white border border-sky-300 rounded-xl space-y-2">' +
+        '<div id="hms-box-imp-file" class="flex flex-wrap items-center justify-between gap-2"><input type="file" accept=".doc,.docx,.xls,.xlsx,.csv,.pdf,.txt" onchange="hms_bacaFileDokumen(this)" class="text-[11px]"><span id="hms-lbl-imp-file" class="text-[10px] font-bold text-sky-800">Pilih dokumen Word / Excel / PDF</span></div>' +
+        '<div id="hms-box-imp-gd" class="hidden"><input type="text" id="hms-in-imp-gd" placeholder="Tempel Link Google Drive / Google Docs / Google Sheets..." class="w-full p-2 border rounded-xl font-mono text-[11px]"></div>' +
+        '<button type="button" id="hms-btn-proses-imp" onclick="hms_prosesImportDokumen(&apos;' + tab + '&apos;)" class="w-full py-1.5 bg-sky-700 text-white font-black rounded-xl text-[11px]">Proses &amp; Simpan Data Dokumen</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function hms_bukaModal(tab) {
+    hms_tabAktif = tab;
+    hms_metodeInput = 'MANUAL';
+    bukaModalById('hms-modal-utama');
+    var judulMap = {
+      DASHBOARD: '1. Dashboard Wakil Humas & Perlindungan Data',
+      PENGUMUMAN: '2. Pusat Pengumuman & Publikasi Bertarget',
+      UNDANGAN: '3. Undangan Orang Tua, Konfirmasi Hadir & Notulen',
+      KEGIATAN: '4. Agenda & Kegiatan Eksternal (Sinkron Kalender & Sarpras)',
+      GALERI: '5. Dokumentasi & Galeri Kegiatan Sekolah',
+      MITRA: '6. Kerja Sama, MoU Mitra & Hibah Sarana',
+      BERITA: '7. Prestasi & Berita Sekolah (Dari Sertifikat Terverifikasi)',
+      ALUMNI: '8. Direktori Alumni & Pelacakan Lulusan',
+      ASPIRASI: '9. Kotak Aspirasi & Survei Kepuasan',
+      SURAT: '10. Surat & Template Humas (Nomor Otomatis)',
+      PPDB: '11. Promosi & Penerimaan Murid Baru (PMBM/PPDB)',
+      REKAP: '12. Rekapitulasi & Ekspor Excel / PDF Humas'
+    };
+    document.getElementById('hms-judul-modal').innerText = judulMap[tab] || 'Portal Wakil Humas';
+    if (hms_bundle) {
+      hms_renderKonten(tab, hms_bundle);
+    } else {
+      hms_renderKonten(tab, { pengumumans: [], undangans: [], kegiatans: [], mitras: [], aspirasis: [], alumnis: [], logUmum: [] });
+      hms_muatBundle(function(b) { hms_renderKonten(tab, b); }, true);
+    }
+  }
+
+  function hms_renderKonten(tab, b) {
+    var box = document.getElementById('hms-konten-dinamis');
+    var pengumumans = b.pengumumans || [], undangans = b.undangans || [], kegiatans = b.kegiatans || [], mitras = b.mitras || [], aspirasis = b.aspirasis || [], alumnis = b.alumnis || [];
+    var toolbarImp = hms_renderToolbarSumberInput_(tab);
+
+    if (tab === 'DASHBOARD') {
+      box.innerHTML =
+        '<div class="p-2.5 bg-sky-50 border border-sky-200 rounded-2xl text-sky-950 font-bold text-[11px]"><i class="fa-solid fa-shield-halved mr-1"></i>Perlindungan Data Aktif: Wakil Humas mengelola komunikasi &amp; rekap agregat tanpa membuka nilai, absensi, poin pelanggaran, atau catatan BK individu siswa.</div>' +
+        '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">' +
+          '<div class="p-4 bg-indigo-50 border border-indigo-200 rounded-2xl"><span class="text-[10px] font-bold text-indigo-800 block">Pengumuman Terbit</span><b class="text-2xl font-black text-indigo-950">' + pengumumans.length + '</b></div>' +
+          '<div class="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl"><span class="text-[10px] font-bold text-emerald-800 block">Undangan Ortu</span><b class="text-2xl font-black text-emerald-950">' + undangans.length + '</b></div>' +
+          '<div class="p-4 bg-amber-50 border border-amber-200 rounded-2xl"><span class="text-[10px] font-bold text-amber-800 block">Agenda Eksternal</span><b class="text-2xl font-black text-amber-950">' + kegiatans.length + '</b></div>' +
+          '<div class="p-4 bg-pink-50 border border-pink-200 rounded-2xl"><span class="text-[10px] font-bold text-pink-800 block">Mitra &amp; Aspirasi</span><b class="text-sm font-black text-pink-950">' + mitras.length + ' Mitra &bull; ' + aspirasis.length + ' Aspirasi</b></div>' +
+        '</div>';
+      return;
+    }
+
+    if (tab === 'PENGUMUMAN') {
+      box.innerHTML =
+        toolbarImp +
+        '<div class="p-3 bg-indigo-50 border border-indigo-200 rounded-2xl space-y-2">' +
+          '<b class="text-indigo-950 block">Buat &amp; Terbitkan Pengumuman Bertarget:</b>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' +
+            '<input type="text" id="hms-pg-judul" placeholder="Judul Pengumuman..." class="p-2 border rounded-xl bg-white font-bold">' +
+            '<select id="hms-pg-target" class="p-2 border rounded-xl bg-white font-bold"><option value="Semua Warga Sekolah & Orang Tua">Semua Warga Sekolah &amp; Orang Tua</option><option value="Seluruh Orang Tua / Wali">Seluruh Orang Tua / Wali</option><option value="Seluruh Guru & Tenaga Kependidikan">Seluruh Guru &amp; Tendik</option><option value="Seluruh Peserta Didik">Seluruh Peserta Didik</option></select>' +
+            '<select id="hms-pg-status" class="p-2 border rounded-xl bg-white font-bold"><option value="Terbit">Terbitkan Langsung</option><option value="Ditinjau">Ajukan Tinjauan Pimpinan</option><option value="Draft">Simpan Draft</option></select>' +
+          '</div>' +
+          '<textarea id="hms-pg-isi" rows="2" placeholder="Isi pengumuman resmi sekolah..." class="w-full p-2 border rounded-xl bg-white"></textarea>' +
+          '<button type="button" onclick="hms_simpanPengumuman()" class="w-full py-2 bg-indigo-600 text-white font-black rounded-xl">Simpan &amp; Siarkan Pengumuman &rarr;</button>' +
+        '</div>' +
+        '<div class="space-y-2">' + (pengumumans.map(function(p) { return '<div class="p-3 bg-white border rounded-2xl"><div class="flex justify-between"><b>' + p.judul + '</b><span class="px-2 py-0.5 bg-indigo-100 rounded font-bold text-[10px]">' + p.target + ' &bull; ' + p.status + '</span></div><p class="mt-1 text-slate-600">' + p.isi + '</p></div>'; }).join('') || '<p class="text-center text-slate-400 py-4">Belum ada pengumuman.</p>') + '</div>';
+      return;
+    }
+
+    if (tab === 'UNDANGAN') {
+      box.innerHTML =
+        toolbarImp +
+        '<div class="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl space-y-2">' +
+          '<b class="text-emerald-950 block">Buat Undangan Pertemuan Orang Tua:</b>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' +
+            '<input type="text" id="hms-ud-acara" placeholder="Nama Acara..." class="p-2 border rounded-xl bg-white font-bold">' +
+            '<input type="text" id="hms-ud-sasaran" value="Seluruh Orang Tua Kelas X, XI, XII" class="p-2 border rounded-xl bg-white font-bold">' +
+            '<input type="date" id="hms-ud-tgl" class="p-2 border rounded-xl bg-white font-bold">' +
+          '</div>' +
+          '<button type="button" onclick="hms_simpanUndangan()" class="w-full py-2 bg-emerald-600 text-white font-black rounded-xl">Kirim Undangan &rarr;</button>' +
+        '</div>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-emerald-100 font-black text-[10px]"><tr><th class="p-2 border">Tanggal</th><th class="p-2 border">Acara</th><th class="p-2 border">Sasaran</th><th class="p-2 border text-center">Konfirmasi Hadir</th><th class="p-2 border text-center">Status</th></tr></thead><tbody class="divide-y">' +
+        (undangans.map(function(u) { return '<tr><td class="p-2 border">' + u.tanggal + '</td><td class="p-2 border font-bold">' + u.acara + '</td><td class="p-2 border">' + u.sasaran + '</td><td class="p-2 border text-center font-black">' + (u.konfirmasiHadir || 0) + ' Ortu</td><td class="p-2 border text-center">' + u.status + '</td></tr>'; }).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada undangan orang tua.</td></tr>') +
+        '</tbody></table></div>';
+      return;
+    }
+
+    if (tab === 'KEGIATAN') {
+      box.innerHTML =
+        toolbarImp +
+        '<div class="p-3 bg-amber-50 border border-amber-200 rounded-2xl space-y-2">' +
+          '<b class="text-amber-950 block">Agenda &amp; Kegiatan Eksternal (Sinkron Kalender &amp; Sarpras):</b>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-4 gap-2">' +
+            '<input type="text" id="hms-kg-nama" placeholder="Nama Kegiatan..." class="p-2 border rounded-xl bg-white font-bold">' +
+            '<input type="date" id="hms-kg-tgl" class="p-2 border rounded-xl bg-white font-bold">' +
+            '<input type="text" id="hms-kg-panitia" placeholder="Koordinator Panitia..." class="p-2 border rounded-xl bg-white">' +
+            '<input type="text" id="hms-kg-sarpras" placeholder="Kebutuhan Sarpras..." class="p-2 border rounded-xl bg-white">' +
+          '</div>' +
+          '<button type="button" onclick="hms_simpanKegiatan()" class="w-full py-2 bg-amber-500 text-slate-950 font-black rounded-xl">Simpan Agenda &rarr;</button>' +
+        '</div>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-amber-100 font-black text-[10px]"><tr><th class="p-2 border">Tanggal</th><th class="p-2 border">Kegiatan</th><th class="p-2 border">Panitia</th><th class="p-2 border">Sarpras</th><th class="p-2 border text-center">Status</th></tr></thead><tbody class="divide-y">' +
+        (kegiatans.map(function(k) { return '<tr><td class="p-2 border">' + k.tanggal + '</td><td class="p-2 border font-bold">' + k.nama + '</td><td class="p-2 border">' + k.panitia + '</td><td class="p-2 border">' + k.kebutuhanSarpras + '</td><td class="p-2 border text-center font-bold">' + k.status + '</td></tr>'; }).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada agenda kegiatan.</td></tr>') +
+        '</tbody></table></div>';
+      return;
+    }
+
+    if (tab === 'MITRA') {
+      box.innerHTML =
+        toolbarImp +
+        '<div class="p-3 bg-teal-50 border border-teal-200 rounded-2xl space-y-2">' +
+          '<b class="text-teal-950 block">Kerja Sama Mitra &amp; Hibah Sarana:</b>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-4 gap-2">' +
+            '<input type="text" id="hms-mt-nama" placeholder="Nama Mitra..." class="p-2 border rounded-xl bg-white font-bold">' +
+            '<input type="text" id="hms-mt-lingkup" placeholder="Ruang Lingkup..." class="p-2 border rounded-xl bg-white">' +
+            '<input type="text" id="hms-mt-hibah" placeholder="Hibah Barang (ke Sarpras)..." class="p-2 border rounded-xl bg-white">' +
+            '<button type="button" onclick="hms_simpanMitra()" class="py-2 bg-teal-600 text-white font-black rounded-xl">Simpan Mitra</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-teal-100 font-black text-[10px]"><tr><th class="p-2 border">Mitra</th><th class="p-2 border">Lingkup</th><th class="p-2 border">Hibah Sarana</th><th class="p-2 border text-center">Status</th></tr></thead><tbody class="divide-y">' +
+        (mitras.map(function(m) { return '<tr><td class="p-2 border font-bold">' + m.namaMitra + '</td><td class="p-2 border">' + m.lingkup + '</td><td class="p-2 border">' + (m.hibahBarang || '-') + '</td><td class="p-2 border text-center font-bold">' + m.status + '</td></tr>'; }).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400">Belum ada data mitra.</td></tr>') +
+        '</tbody></table></div>';
+      return;
+    }
+
+    if (tab === 'ASPIRASI') {
+      box.innerHTML =
+        toolbarImp +
+        '<div class="p-3 bg-pink-50 border border-pink-200 rounded-2xl flex gap-2">' +
+          '<input type="text" id="hms-as-isi" placeholder="Tulis aspirasi / masukan / survei..." class="flex-1 p-2 border rounded-xl bg-white">' +
+          '<button type="button" onclick="hms_kirimAspirasi(&apos;Waka Humas&apos;)" class="px-4 py-2 bg-pink-600 text-white font-black rounded-xl">+ Catat</button>' +
+        '</div>' +
+        '<div class="space-y-2">' + (aspirasis.map(function(a) { return '<div class="p-3 bg-white border rounded-2xl flex justify-between items-center"><div><b>' + a.pengirim + '</b> <span class="text-[10px] text-slate-400">(' + a.tanggal + ')</span><p class="mt-0.5">' + a.isi + '</p></div><span class="px-2.5 py-1 bg-pink-100 text-pink-900 rounded-lg font-bold text-[10px]">' + a.status + '</span></div>'; }).join('') || '<p class="text-center text-slate-400 py-4">Belum ada aspirasi.</p>') + '</div>';
+      return;
+    }
+
+    if (tab === 'ALUMNI') {
+      box.innerHTML =
+        toolbarImp +
+        '<div class="p-2.5 bg-cyan-50 border border-cyan-200 rounded-xl font-bold text-cyan-950">Data Alumni dari Tab Siswa Lulus (' + alumnis.length + ' Alumni):</div>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-cyan-100 font-black text-[10px]"><tr><th class="p-2 border">No</th><th class="p-2 border">Nama</th><th class="p-2 border">Kelas</th><th class="p-2 border">Keterangan</th></tr></thead><tbody class="divide-y">' +
+        (alumnis.map(function(al, i) { return '<tr><td class="p-2 border text-center">' + (i + 1) + '</td><td class="p-2 border font-bold">' + al.nama + '</td><td class="p-2 border">' + al.kelas + '</td><td class="p-2 border">' + al.keterangan + '</td></tr>'; }).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400">Belum ada data alumni.</td></tr>') +
+        '</tbody></table></div>';
+
+      var logAl = (b.logUmum || []).filter(function(l) { return String(l.kategori) === 'ALUMNI'; });
+      box.innerHTML += '<div class="p-3.5 bg-slate-50 border rounded-2xl space-y-2 mt-2"><b class="text-slate-900 block">Pelacakan Alumni (catat nama, angkatan, dan kegiatan sekarang):</b><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><input type="text" id="hms-gen-judul" placeholder="Nama - Angkatan..." class="p-2 border rounded-xl bg-white font-bold"><input type="text" id="hms-gen-detail" placeholder="Kuliah/Pekerjaan/Kontak..." class="p-2 border rounded-xl bg-white"><button type="button" onclick="hms_simpanLogUmum(&apos;ALUMNI&apos;)" class="py-2 bg-sky-700 text-white font-black rounded-xl">Simpan</button></div></div>' +
+        '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-cyan-100 font-black text-[10px]"><tr><th class="p-2 border">Waktu</th><th class="p-2 border">Alumni</th><th class="p-2 border">Keterangan</th></tr></thead><tbody class="divide-y">' +
+        (logAl.map(function(l) { return '<tr><td class="p-2 border font-mono text-[10px]">' + l.waktu + '</td><td class="p-2 border font-bold">' + l.judul + '</td><td class="p-2 border">' + l.detail + '</td></tr>'; }).join('') || '<tr><td colspan="3" class="p-4 text-center text-slate-400">Belum ada catatan pelacakan alumni.</td></tr>') + '</tbody></table></div>';
+      return;
+    }
+
+    box.innerHTML =
+      toolbarImp +
+      '<div class="p-3.5 bg-slate-50 border rounded-2xl space-y-2">' +
+        '<b class="text-slate-900 block">Pencatatan ' + tab + ' Humas:</b>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' +
+          '<input type="text" id="hms-gen-judul" placeholder="Judul / Nomor Surat..." class="p-2 border rounded-xl bg-white font-bold">' +
+          '<input type="text" id="hms-gen-detail" placeholder="Isi / Link / Sasaran..." class="p-2 border rounded-xl bg-white">' +
+          '<button type="button" onclick="hms_simpanLogUmum(&apos;' + tab + '&apos;)" class="py-2 bg-sky-700 text-white font-black rounded-xl">Simpan</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-sky-100 font-black text-[10px]"><tr><th class="p-2 border">Waktu</th><th class="p-2 border">Kategori</th><th class="p-2 border">Judul</th><th class="p-2 border">Detail</th></tr></thead><tbody class="divide-y">' +
+      ((b.logUmum || []).filter(function(l) { return String(l.kategori) === String(tab); }).map(function(l) { return '<tr><td class="p-2 border font-mono text-[10px]">' + l.waktu + '</td><td class="p-2 border font-bold">' + l.kategori + '</td><td class="p-2 border font-bold">' + l.judul + '</td><td class="p-2 border">' + l.detail + '</td></tr>'; }).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400">Siap diisi dan diekspor ke PDF.</td></tr>') +
+      '</tbody></table></div>';
+  }
+
+  function hms_simpanPengumuman() {
+    var jdl = document.getElementById('hms-pg-judul').value.trim();
+    if (!jdl) return alert('Isi judul pengumuman!');
+    elrRun().withSuccessHandler(function(res) { alert(res.message); hms_bundle = null; sessionStorage.removeItem('elraainy_hms_cache_v1'); hms_bukaModal('PENGUMUMAN'); }).humasSimpanPengumuman(GLOBAL_SCH_ID, {
+      judul: jdl, target: document.getElementById('hms-pg-target').value, status: document.getElementById('hms-pg-status').value, isi: document.getElementById('hms-pg-isi').value
+    });
+  }
+
+  function hms_simpanUndangan() {
+    var ac = document.getElementById('hms-ud-acara').value.trim();
+    if (!ac) return alert('Isi nama acara!');
+    elrRun().withSuccessHandler(function(res) { alert(res.message); hms_bundle = null; sessionStorage.removeItem('elraainy_hms_cache_v1'); hms_bukaModal('UNDANGAN'); }).humasSimpanUndanganOrtu(GLOBAL_SCH_ID, {
+      acara: ac, sasaran: document.getElementById('hms-ud-sasaran').value, tanggal: document.getElementById('hms-ud-tgl').value
+    });
+  }
+
+  function hms_simpanKegiatan() {
+    var nm = document.getElementById('hms-kg-nama').value.trim();
+    if (!nm) return alert('Isi nama kegiatan!');
+    elrRun().withSuccessHandler(function(res) { alert(res.message); hms_bundle = null; sessionStorage.removeItem('elraainy_hms_cache_v1'); hms_bukaModal('KEGIATAN'); }).humasSimpanKegiatanEksternal(GLOBAL_SCH_ID, {
+      nama: nm, tanggal: document.getElementById('hms-kg-tgl').value, panitia: document.getElementById('hms-kg-panitia').value, kebutuhanSarpras: document.getElementById('hms-kg-sarpras').value
+    });
+  }
+
+  function hms_simpanMitra() {
+    var nm = document.getElementById('hms-mt-nama').value.trim();
+    if (!nm) return alert('Isi nama mitra!');
+    elrRun().withSuccessHandler(function(res) { alert(res.message); hms_bundle = null; sessionStorage.removeItem('elraainy_hms_cache_v1'); hms_bukaModal('MITRA'); }).humasSimpanMitraKerjaSama(GLOBAL_SCH_ID, {
+      namaMitra: nm, lingkup: document.getElementById('hms-mt-lingkup').value, hibahBarang: document.getElementById('hms-mt-hibah').value
+    });
+  }
+
+  function hms_kirimAspirasi(pengirimDefault) {
+    var u = pdk_getUserLogin();
+    var pengirim = (u && u.nama && u.nama.indexOf('Pratinjau') === -1) ? (u.nama + ' (' + (u.role || pengirimDefault) + ')') : pengirimDefault;
+    var isi = document.getElementById('hms-as-isi').value.trim();
+    if (!isi) return alert('Tuliskan isi aspirasi!');
+    elrRun().withSuccessHandler(function(res) { alert(res.message); hms_bundle = null; sessionStorage.removeItem('elraainy_hms_cache_v1'); hms_bukaModal('ASPIRASI'); }).humasKirimAspirasi(GLOBAL_SCH_ID, {
+      pengirim: pengirim, isi: isi
+    });
+  }
+
+  function hms_simpanLogUmum(kat) {
+    var jdl = document.getElementById('hms-gen-judul').value.trim();
+    if (!jdl) return alert('Isi judul!');
+    elrRun().withSuccessHandler(function(res) { alert(res.message); hms_bundle = null; sessionStorage.removeItem('elraainy_hms_cache_v1'); hms_bukaModal(kat); }).humasSimpanLogUmum(GLOBAL_SCH_ID, kat, jdl, document.getElementById('hms-gen-detail').value);
+  }
+
+  function hms_bukaAksesLintasPeran(peran) {
+    bukaModalById('hms-modal-utama');
+    document.getElementById('hms-judul-modal').innerText = 'Pengumuman, Undangan & Aspirasi Humas — ' + peran;
+    hms_muatBundle(function(b) {
+      var html =
+        '<div class="p-3 bg-pink-50 border border-pink-200 rounded-2xl space-y-2">' +
+          '<b class="text-pink-950 block">Kirim Aspirasi / Usulan Publikasi ke Wakil Humas:</b>' +
+          '<div class="flex gap-2"><input type="text" id="hms-as-isi" placeholder="Tulis aspirasi..." class="flex-1 p-2 border rounded-xl bg-white"><button type="button" onclick="hms_kirimAspirasi(&apos;' + peran + '&apos;)" class="px-4 py-2 bg-pink-600 text-white font-black rounded-xl">Kirim ke Humas</button></div>' +
+        '</div>' +
+        '<div class="p-3 bg-indigo-50 border border-indigo-200 rounded-2xl space-y-2">' +
+          '<b class="text-indigo-950 block">Pengumuman Resmi Terbaru dari Humas:</b>' +
+          ((b.pengumumans || []).map(function(p) { return '<div class="p-2.5 bg-white border rounded-xl"><b>' + p.judul + '</b> <span class="text-[10px] text-indigo-700">(' + p.target + ')</span><p class="mt-0.5">' + p.isi + '</p></div>'; }).join('') || '<p class="text-slate-400">Belum ada pengumuman terbit.</p>') +
+        '</div>';
+      if (peran === 'Orang Tua') {
+        html += '<div class="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl space-y-2"><b class="text-emerald-950 block">Undangan Pertemuan Orang Tua:</b>' +
+          ((b.undangans || []).map(function(u) { return '<div class="p-2.5 bg-white border rounded-xl flex justify-between items-center"><span><b>' + u.acara + '</b> (' + u.tanggal + ')</span><button type="button" onclick="hms_konfirmasiHadirOrtu(&apos;' + u.idUndangan + '&apos;)" class="px-3 py-1 bg-emerald-600 text-white rounded-lg font-black text-[10px]">Konfirmasi Hadir</button></div>'; }).join('') || '<p class="text-slate-400">Belum ada undangan pertemuan.</p>') + '</div>';
+      }
+      document.getElementById('hms-konten-dinamis').innerHTML = html;
+    });
+  }
+
+  function hms_konfirmasiHadirOrtu(idUd) {
+    elrRun().withSuccessHandler(function(res) { alert(res.message); }).humasKonfirmasiHadirOrtu(GLOBAL_SCH_ID, idUd, (typeof ort_anakAktifObj !== 'undefined' && ort_anakAktifObj && ort_anakAktifObj.nama) || '');
+  }
+</script>
