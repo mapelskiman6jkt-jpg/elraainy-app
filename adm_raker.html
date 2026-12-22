@@ -1,0 +1,40 @@
+<div id="adm-modal-raker" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5">
+  <div class="bg-white rounded-3xl p-5 max-w-5xl w-full max-h-[94vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2"><h3 class="font-black text-sm text-purple-950">7. Konfigurasi Nilai Berbasis Raker (Kesepakatan Sekolah)</h3><button type="button" onclick="adm_tutupModalId('adm-modal-raker')" class="text-2xl font-bold text-slate-400">&times;</button></div>
+    <div class="flex-1 overflow-y-auto space-y-3 pr-1">
+      <div class="p-3 bg-purple-50 border border-purple-200 rounded-2xl space-y-2">
+        <b>Tambah Aturan Penambahan / Pengurangan Nilai Hasil Raker:</b>
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+          <select id="rkr-jenis" class="p-2 border rounded-xl bg-white font-bold"><option value="PRESTASI">Bonus Sertifikat Prestasi</option><option value="TERLAMBAT">Potong Keterlambatan Piket</option><option value="PERJANJIAN">Potong Surat Perjanjian</option></select>
+          <input type="text" id="rkr-kriteria" placeholder="Kriteria (Nasional Juara 1 / Telat 30m / Tahap I)" class="sm:col-span-2 p-2 border rounded-xl bg-white">
+          <input type="number" id="rkr-nilai" placeholder="Nilai (+10 atau -5)" class="p-2 border rounded-xl bg-white text-center font-black">
+          <button type="button" onclick="adm_simpanRakerAction()" class="py-2 bg-purple-600 text-white font-black rounded-xl">+ Simpan Aturan</button>
+        </div>
+      </div>
+      <div class="border rounded-2xl overflow-auto max-h-[45vh]">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-100 font-black"><tr><th class="p-2 border">Kategori Raker</th><th class="p-2 border">Kriteria / Tahapan</th><th class="p-2 border text-center">Penyesuaian Nilai</th><th class="p-2 border text-center">Status</th></tr></thead>
+          <tbody id="adm-tbody-raker" class="divide-y"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  function adm_renderRakerTables() {
+    var list = (ADM_MASTER_BUNDLE && ADM_MASTER_BUNDLE.rakerList) || [];
+    var tb = document.getElementById('adm-tbody-raker');
+    if (!tb) return;
+    tb.innerHTML = list.map(function(r) {
+      var warna = Number(r.nilai) >= 0 ? 'text-emerald-700' : 'text-rose-700';
+      return '<tr><td class="p-2 border font-bold">' + r.jenis + '</td><td class="p-2 border">' + r.kriteria + '</td><td class="p-2 border text-center font-black ' + warna + '">' + (Number(r.nilai) > 0 ? '+' + r.nilai : r.nilai) + '</td><td class="p-2 border text-center font-bold text-emerald-700">AKTIF</td></tr>';
+    }).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400">Belum ada aturan raker tambahan.</td></tr>';
+  }
+  function adm_simpanRakerAction() {
+    var jenis = document.getElementById('rkr-jenis').value, kriteria = document.getElementById('rkr-kriteria').value.trim(), nilai = Number(document.getElementById('rkr-nilai').value || 0);
+    if (!kriteria) return alert('Isi kriteria raker!');
+    google.script.run.withSuccessHandler(function(res) {
+      if (res && res.status === 'success') { ADM_MASTER_BUNDLE = res.bundle; adm_renderRakerTables(); document.getElementById('rkr-kriteria').value = ''; }
+    }).adminSimpanAturanRaker(GLOBAL_SCH_ID, { jenis: jenis, kriteria: kriteria, nilai: nilai });
+  }
+</script>
