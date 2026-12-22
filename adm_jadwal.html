@@ -1,0 +1,65 @@
+<div id="adm-modal-jadwal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5">
+  <div class="bg-white rounded-3xl p-5 max-w-6xl w-full max-h-[94vh] flex flex-col overflow-hidden text-xs text-slate-800 space-y-3 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2"><h3 class="font-black text-sm text-emerald-950">3. Manajemen Jadwal Mengajar Guru, Tugas Piket &amp; Master Kalender</h3><button type="button" onclick="adm_tutupModalId('adm-modal-jadwal')" class="text-2xl font-bold text-slate-400">&times;</button></div>
+    <div class="flex-1 overflow-y-auto space-y-3 pr-1">
+      <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl space-y-2">
+        <b class="text-emerald-950">Plotting Jadwal KBM Harian (Tersinkron Otomatis ke Portal Guru Mapel &amp; Siswa):</b>
+        <div class="grid grid-cols-1 sm:grid-cols-6 gap-2">
+          <select id="jdw-hari" class="p-2 border rounded-xl bg-white font-bold"><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option></select>
+          <input type="text" id="jdw-jp" placeholder="Jam ke- (1-2)" class="p-2 border rounded-xl bg-white">
+          <input type="text" id="jdw-waktu" placeholder="07.00-08.30" class="p-2 border rounded-xl bg-white">
+          <input type="text" id="jdw-kelas" placeholder="Kelas (XI-A)" class="p-2 border rounded-xl bg-white font-bold">
+          <input type="text" id="jdw-mapel" placeholder="Mata Pelajaran..." class="p-2 border rounded-xl bg-white">
+          <input type="text" id="jdw-guru" placeholder="Nama Guru..." class="p-2 border rounded-xl bg-white">
+        </div>
+        <button type="button" onclick="adm_simpanJadwalAction()" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl">+ Simpan Jadwal Mengajar</button>
+      </div>
+      <div class="border rounded-2xl overflow-auto max-h-[38vh]">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-100 sticky top-0 font-black"><tr><th class="p-2 border">Hari</th><th class="p-2 border">JP</th><th class="p-2 border">Waktu</th><th class="p-2 border">Kelas</th><th class="p-2 border">Mata Pelajaran</th><th class="p-2 border">Guru Pengampu</th></tr></thead>
+          <tbody id="adm-tbody-jadwal" class="divide-y"></tbody>
+        </table>
+      </div>
+      <div class="p-3 bg-sky-50 border border-sky-200 rounded-2xl space-y-2">
+        <b class="text-sky-950">Master Kalender Akademik (Sumber Data Guru, Siswa, Walas &amp; Ortu):</b>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <input type="date" id="kal-tgl" class="p-2 border rounded-xl bg-white">
+          <input type="text" id="kal-judul" placeholder="Nama Kegiatan / Libur / ATS / ASAS..." class="sm:col-span-2 p-2 border rounded-xl bg-white">
+          <button type="button" onclick="adm_simpanKalenderAction()" class="py-2 bg-sky-600 text-white font-black rounded-xl">+ Tambah Kalender</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  function adm_renderJadwalTable() {
+    var list = (ADM_MASTER_BUNDLE && ADM_MASTER_BUNDLE.jadwalList) || [];
+    var tb = document.getElementById('adm-tbody-jadwal');
+    if (!tb) return;
+    tb.innerHTML = list.map(function(j) {
+      return '<tr><td class="p-2 border font-bold">' + j.hari + '</td><td class="p-2 border text-center">' + j.jp + '</td><td class="p-2 border font-mono">' + j.waktu + '</td><td class="p-2 border font-bold text-sky-800">' + j.kelas + '</td><td class="p-2 border">' + j.mapel + '</td><td class="p-2 border">' + j.guru + '</td></tr>';
+    }).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada jadwal KBM tersimpan.</td></tr>';
+  }
+  function adm_simpanJadwalAction() {
+    var form = {
+      hari: document.getElementById('jdw-hari').value,
+      jp: document.getElementById('jdw-jp').value.trim() || '1-2',
+      waktu: document.getElementById('jdw-waktu').value.trim() || '07.00-08.30',
+      kelas: document.getElementById('jdw-kelas').value.trim(),
+      mapel: document.getElementById('jdw-mapel').value.trim(),
+      guru: document.getElementById('jdw-guru').value.trim()
+    };
+    if (!form.kelas || !form.mapel) return alert('Kelas dan Mata Pelajaran wajib diisi!');
+    google.script.run.withSuccessHandler(function(res) {
+      if (res && res.status === 'success') { ADM_MASTER_BUNDLE = res.bundle; adm_renderJadwalTable(); alert('Jadwal KBM tersimpan!'); }
+    }).adminSimpanJadwalKbm(GLOBAL_SCH_ID, form);
+  }
+  function adm_simpanKalenderAction() {
+    var tgl = document.getElementById('kal-tgl').value, judul = document.getElementById('kal-judul').value.trim();
+    if (!tgl || !judul) return alert('Tanggal dan nama kegiatan wajib diisi!');
+    google.script.run.withSuccessHandler(function(res) {
+      alert((res && res.message) || 'Agenda Kalender Akademik ditambahkan!');
+      document.getElementById('kal-judul').value = '';
+    }).adminSimpanKalenderAkademik(GLOBAL_SCH_ID, { tanggal: tgl, judul: judul });
+  }
+</script>
