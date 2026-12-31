@@ -18,7 +18,6 @@ function elrReadOnlySchemaAudit() {
   var out = {
     audit: 'ELR_READ_ONLY_SCHEMA_AUDIT',
     generatedAt: new Date().toISOString(),
-    spreadsheetIdSuffix: String(ss.getId()).slice(-6),
     sheetCount: 0,
     sheets: []
   };
