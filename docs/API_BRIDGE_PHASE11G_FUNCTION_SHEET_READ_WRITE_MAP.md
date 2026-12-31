@@ -7,7 +7,7 @@ Status: audit statis awal; belum menyentuh spreadsheet, Firebase, atau deploymen
 
 ## 1. Hasil pemetaan
 
-Pemindaian statis menemukan **148 fungsi** yang memiliki rujukan sheet yang dapat dikenali secara langsung melalui pola `getSheetToleran`, `getSheetValuesMemo_`, `getSheetByName`, atau alias `cariSheetBerisiData_`. Fungsi-fungsi ini terhubung ke domain berikut:
+Pemindaian statis menemukan **163 fungsi** yang memiliki rujukan sheet yang dapat dikenali secara langsung melalui pola `getSheetToleran`, `getSheetValuesMemo_`, `getSheetByName`, atau alias `cariSheetBerisiData_`. Fungsi-fungsi ini terhubung ke domain berikut:
 
 | Domain | Sheet utama yang terdeteksi | Contoh fungsi |
 |---|---|---|
