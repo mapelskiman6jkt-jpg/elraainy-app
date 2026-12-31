@@ -1,58 +1,65 @@
-# EL-RAAINY — Tahap 11C: Transport Reality Check dan Batas Pilot
+# EL-RAAINY — Tahap 11C: Transport Reality Check dan Arsitektur GitHub–GAS–Firebase
 
 Tanggal: 2026-12-31
 Branch: `work/elraainy-firebase-migration-prep`
 Status: audit statis; belum ada perubahan aplikasi atau deployment.
 
-## Pemeriksaan baru
+## Keputusan arsitektur yang dikonfirmasi pengguna
+
+Arsitektur target tetap:
+
+**GitHub (frontend) → Google Apps Script/GAS (backend/API) → Firebase (database dan layanan yang direncanakan).**
+
+- Hostinger tidak digunakan.
+- Tidak membuat API proxy PHP/Node di Hostinger atau layanan hosting perantara lain.
+- Tidak menggunakan Netlify berbayar.
+- GAS tetap menjadi lapisan backend yang menjalankan autentikasi, otorisasi, aturan bisnis, dan integrasi yang memang dipertahankan.
+- Firebase menjadi bagian penyimpanan/layanan target sesuai rancangan migrasi.
+- Jangan menghapus atau mengganti data GAS/Sheets yang sedang dipakai sebelum migrasi Firebase dirancang, diuji, dan disetujui.
+- Kuota/proyek Firebase baru sebelumnya masih menunggu persetujuan Google; jangan memakai atau mengubah proyek Firebase milik SISKOR.
+
+## Pemeriksaan frontend
 
 Sumber frontend yang diperiksa: `index.html` pada branch kerja.
 Sumber GAS yang diperiksa: Library `Code(1).gs` (pengguna memastikan ini salinan/staging).
 
-### 1. Frontend masih terikat pada runtime Google Apps Script
-
 Pada `index.html`:
-- Adapter `elrRun()` langsung membuat panggilan `google.script.run`.
+- Adapter `elrRun()` langsung memanggil `google.script.run`.
 - Delapan fungsi publik dipanggil langsung melalui `google.script.run`: `userProsesLogin`, `userGantiKredensialMandiri`, `userDaftarOrangTuaMandiri`, `sekolahGetFastInitBundle`, `kirimTiketBantuan`, `userSesiPratinjau`, `userSesiExambro`, dan `userKeluarSesi`.
-- Semua fungsi lainnya diarahkan ke `panggilAman(token, nama, args)`.
-- Ada penggunaan `google.script.run` langsung di fungsi lain di luar adapter yang juga harus diinventarisasi sebelum pemindahan frontend.
+- Fungsi lain diarahkan ke `panggilAman(token, nama, args)`.
+- Ada penggunaan langsung `google.script.run` di bagian lain yang perlu diinventarisasi.
 
-**Dampak:** file ini tidak dapat sekadar di-host sebagai halaman GitHub statis lalu diharapkan tetap bekerja. Objek `google.script.run` disediakan oleh HTML Service saat halaman disajikan dari Apps Script; ia tidak tersedia pada origin GitHub Pages/hosting statis biasa.
+**Dampak:** frontend GitHub statis tidak memiliki `google.script.run`. Untuk arsitektur GitHub–GAS, transport harus ditangani dengan endpoint GAS yang dapat dipanggil secara aman dari frontend, atau pola penyajian/komunikasi lain yang tetap berada dalam batas arsitektur yang disetujui. Jangan menambahkan server perantara baru tanpa persetujuan pengguna.
 
-### 2. Pilihan transport
+## Risiko transport yang harus dibuktikan
 
-Jangan menganggap browser dapat memanggil GAS `doPost` lintas origin secara langsung. Apps Script ContentService dapat melakukan redirect dan tidak memberi kontrol header CORS seperti server biasa; JSON preflight juga dapat menghalangi request. Solusi harus dibuktikan melalui browser, bukan hanya tes server-to-server.
+Jangan menganggap browser dapat memanggil GAS `doPost` lintas origin secara langsung. Redirect ContentService, CORS, dan preflight dapat menghalangi browser membaca respons. Perlu pengujian nyata melalui browser Android terhadap URL deployment GAS staging. Jangan menyatakan transport berhasil hanya dari pemeriksaan kode atau tes server-to-server.
 
-Arsitektur yang aman untuk diuji:
-1. Frontend statis memanggil API Bridge di origin backend yang sama (misalnya PHP endpoint pada hosting yang benar-benar tersedia).
-2. Bridge meneruskan request ke GAS melalui server-to-server, tanpa mengekspos secret di JavaScript frontend.
-3. Bridge hanya meneruskan operasi allowlist; tidak ada generic function executor.
-4. Token sesi tetap di body, tidak di URL atau log.
-5. Endpoint publik dan endpoint sesi dipisahkan serta dibatasi rate/payload.
+Jika direct browser-to-GAS tidak dapat dipakai dengan aman, hentikan migrasi frontend statis dan evaluasi alternatif yang tetap sesuai target GitHub–GAS–Firebase; jangan diam-diam mengganti arsitektur dengan Hostinger, Netlify, atau proxy lain.
 
-Alternatif yang lebih sederhana untuk pilot sementara: tetap sajikan halaman melalui GAS HTML Service, sehingga `google.script.run` tetap tersedia. Ini tidak memenuhi target GitHub frontend independen, tetapi dapat dipakai untuk menguji perbaikan backend tanpa migrasi transport.
+## Penghalang keamanan sebelum pilot
 
-### 3. Penghalang keamanan yang harus ditutup sebelum pilot
+- `userDaftarOrangTuaMandiri` belum boleh diekspos sebelum pencarian siswa dibatasi tenant, input divalidasi, pendaftaran ganda/race dicegah, rate limit diterapkan, dan rancangan password diperbaiki.
+- Jangan mengubah penyimpanan password saja: proses login, pendaftaran, perubahan password, akun bawaan, serta migrasi akun lama harus dirancang konsisten.
+- `userProsesLogin` harus memvalidasi sekolah terdaftar/aktif sebelum membuat sesi, dengan jalur Super Admin eksplisit.
+- Dispatcher API harus menggunakan allowlist operasi eksplisit; tidak boleh menerima nama fungsi arbitrer.
+- Token sesi tidak boleh dikirim di URL atau ditulis ke log.
+- Cache sesi perlu diuji untuk expiry, logout, token acak, dan request paralel.
+- Tenant isolation harus diuji pada semua operasi baca/tulis sebelum pilot.
 
-- `userDaftarOrangTuaMandiri` belum boleh dimasukkan ke endpoint publik: pencarian anak tidak membatasi tenant, input belum tervalidasi memadai, dan password disimpan plaintext.
-- Jangan mengubah penyimpanan password saja: login saat ini membandingkan password plaintext pada sheet. Perubahan hash harus mencakup proses login, pendaftaran, perubahan password, akun bawaan, dan migrasi akun lama secara konsisten.
-- `userProsesLogin` perlu validasi status/identitas sekolah sebelum sesi dibuat, dengan jalur Super Admin yang eksplisit.
-- `panggilAman` masih memakai nama fungsi global setelah pengecekan `HAK_AKSES_`; dispatcher bridge harus memetakan nama operasi ke daftar eksplisit dan tidak boleh memanggil nama arbitrer.
-- Cache sesi berbasis Script Cache perlu diuji terhadap expiry, logout, dan request paralel.
+## Urutan pekerjaan berikutnya
 
-## Keputusan teknis
-
-**Tidak membuat patch `doPost(e)` yang diklaim siap pakai pada titik ini.** Tanpa uji browser dan tanpa endpoint proxy yang tersedia, menulis handler GAS saja tidak menyelesaikan masalah komunikasi. Itu berisiko memberi kesan keliru bahwa frontend GitHub sudah dapat berkomunikasi dengan backend.
-
-Tahap berikut yang benar:
-A. Pastikan lokasi hosting backend yang benar-benar akan dipakai (Hostinger shared hosting atau pilihan lain) dan kemampuan PHP/HTTPS/CORS-nya.
-B. Buat proof-of-concept API proxy minimal di branch kerja, tanpa secret, dengan health-check dan satu operasi baca non-sensitif.
-C. Uji browser Android melalui URL staging.
-D. Baru implementasikan endpoint GAS terbatas dan pilot satu operasi.
+1. Inventarisasi lengkap semua callsite `google.script.run` dan signature fungsi publik pada frontend serta GAS staging.
+2. Rancang kontrak API GitHub → GAS (envelope request/response, allowlist, autentikasi, batas ukuran, rate limit, error handling).
+3. Uji transport langsung GitHub frontend → GAS staging melalui browser Android, termasuk redirect/CORS/preflight.
+4. Jika transport lulus, buat endpoint terbatas di salinan GAS staging tanpa mengganti `doGet(e)`.
+5. Uji satu operasi baca non-sensitif, lalu login, tenant isolation, dan operasi mutasi secara bertahap.
+6. Rancang integrasi GAS → Firebase dan migrasi data secara terpisah; tunggu akses proyek Firebase yang sah. Jangan menyentuh Firebase SISKOR.
 
 ## Batas perubahan
 
+- Tidak ada kode Hostinger/proxy yang dibuat atau ditempelkan pada pekerjaan ini.
 - Tidak mengubah `doGet(e)`, `panggilAman`, login, data sheet, atau file produksi.
 - Tidak menyentuh branch utama.
-- Tidak ada endpoint atau deployment yang dinyatakan aktif.
+- Belum ada endpoint atau deployment yang dinyatakan aktif.
 - Belum ada tes browser GitHub–GAS.
