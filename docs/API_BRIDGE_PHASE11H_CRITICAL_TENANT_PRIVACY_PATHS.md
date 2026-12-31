@@ -17,7 +17,7 @@ Jenis: audit statis berbasis fungsi dan nomor baris; bukan pengujian runtime.
 ### B. Brankas BK — PIN tidak menggantikan tenant dan otorisasi peran
 
 - `bkGetDaftarBerkasPrivat`, mulai baris 3485: setelah PIN lolos, fungsi membaca seluruh `berkas_konseling_bk` dan menyusun daftar tanpa filter kolom sekolah.
-- `bkSimpanBerkasKonselingPrivat`, mulai baris 3470-an: menyimpan data privat ke sheet dengan `idSekolah` yang diterima sebagai argumen.
+- `bkSimpanBerkasKonselingPrivat`, mulai baris 3466: menyimpan data privat ke sheet dengan `idSekolah` yang diterima sebagai argumen.
 
 **Risiko:** PIN hanya membuktikan pengetahuan PIN bersama, bukan hak pengguna atas data sekolah atau siswa tertentu. Implementasi baru harus mensyaratkan role BK yang sah, tenant dari sesi, dan kebijakan akses kasus/objek.
 
