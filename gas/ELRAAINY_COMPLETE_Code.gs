@@ -1725,10 +1725,19 @@ function adminGetMasterKonfigurasiLengkap(idSekolah) {
   }
 
   var sKal = getSheetToleran('KALENDER_AKADEMIK'), dKal = sKal.getDataRange().getValues(), kalenderList = [];
+  var tenantKalAktif = String(ELR_SEKOLAH_AKTIF_ || idSekolah || '').trim().toUpperCase();
   for (var kl = 1; kl < dKal.length; kl++) {
-    var tenantKal = String(dKal[kl][1] || '').trim();
-    if (tenantKal && tenantKal !== String(ELR_SEKOLAH_AKTIF_ || idSekolah || '').trim()) continue;
-    if (dKal[kl][2]) kalenderList.push({ id: String(dKal[kl][0] || ''), rowIndex: kl + 1, judul: String(dKal[kl][2]), tahunAjaran: String(dKal[kl][3] || TAHUN_AJARAN_DEFAULT), semester: 'Setahun Penuh', sumber: String(dKal[kl][5] || 'Input Manual'), urlFile: String(dKal[kl][6] || ''), keterangan: String(dKal[kl][7] || '-') });
+    var tenantKal = String(dKal[kl][1] || '').trim().toUpperCase();
+    if (!tenantKal || tenantKal !== tenantKalAktif) continue;
+    var urlKal = String(dKal[kl][6] || '').trim();
+    if (dKal[kl][2]) kalenderList.push({
+      id: String(dKal[kl][0] || ''), rowIndex: kl + 1, judul: String(dKal[kl][2]),
+      tahunAjaran: String(dKal[kl][3] || TAHUN_AJARAN_DEFAULT),
+      semester: String(dKal[kl][4] || 'Setahun Penuh'),
+      sumber: String(dKal[kl][5] || 'Input Manual'),
+      urlFile: /^https:\/\//i.test(urlKal) ? urlKal : '',
+      keterangan: String(dKal[kl][7] || '-')
+    });
   }
 
   var sTplRapor = getSheetValuesMemo_('template_rapor'), tplRaporList = [];
@@ -2099,26 +2108,52 @@ function adminSimpanJadwalPiket(idSekolah, form) {
 function adminUnggahPdfKalender(idSekolah, payload) {
   wajibIzin_();
   payload = payload || {};
-  var nama = String(payload.fileName || 'kalender-akademik.pdf');
-  if (!/\.pdf$/i.test(nama) || String(payload.mimeType || '') !== 'application/pdf') {
+  var tenant = String((ELR_SESI_AKTIF_ || {}).idSekolah || ELR_SEKOLAH_AKTIF_ || '').trim();
+  var requested = String(idSekolah || '').trim();
+  if (!tenant || !requested || tenant.toUpperCase() !== requested.toUpperCase()) {
+    throw new Error('AKSES_DITOLAK: identitas sekolah untuk unggah PDF tidak cocok dengan sesi aktif.');
+  }
+  pakaiSekolah_(tenant);
+  var nama = String(payload.fileName || 'kalender-akademik.pdf').trim();
+  if (!/\.pdf$/i.test(nama) || String(payload.mimeType || '').toLowerCase() !== 'application/pdf') {
     return { status: 'error', message: 'Lampiran harus berupa file PDF.' };
   }
   var data = String(payload.b64File || '');
   if (!data) return { status: 'error', message: 'Data PDF kosong.' };
   var bagian = data.split(',');
-  var bytes = Utilities.base64Decode(bagian.length > 1 ? bagian[1] : bagian[0]);
+  var bytes;
+  try { bytes = Utilities.base64Decode(bagian.length > 1 ? bagian[1] : bagian[0]); }
+  catch (e) { return { status: 'error', message: 'Isi PDF tidak dapat dibaca (Base64 tidak valid).' }; }
+  if (!bytes || !bytes.length) return { status: 'error', message: 'File PDF kosong.' };
   if (bytes.length > 5 * 1024 * 1024) return { status: 'error', message: 'Ukuran PDF maksimal 5 MB.' };
-  var folderName = 'KALENDER_' + String(idSekolah || '').replace(/[^A-Za-z0-9_-]/g, '_');
+  if (Utilities.newBlob(bytes).getDataAsString().slice(0, 5) !== '%PDF-') {
+    return { status: 'error', message: 'Berkas yang dipilih bukan PDF yang valid.' };
+  }
+  var folderName = 'KALENDER_' + tenant.replace(/[^A-Za-z0-9_-]/g, '_');
   var roots = DriveApp.getFoldersByName('Elraainy_Media');
   var root = roots.hasNext() ? roots.next() : DriveApp.createFolder('Elraainy_Media');
   var folders = root.getFoldersByName(folderName);
   var folder = folders.hasNext() ? folders.next() : root.createFolder(folderName);
   var safeName = nama.replace(/[\\/:*?"<>|]/g, '_').slice(0, 120);
   var file = folder.createFile(Utilities.newBlob(bytes, 'application/pdf', safeName));
-  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  var url = file.getUrl();
-  catatAuditLog_(idSekolah, 'Admin Sekolah', 'Unggah PDF Kalender Akademik', '-', safeName);
-  return { status: 'success', url: url, fileName: safeName, message: 'PDF berhasil diunggah.' };
+  try {
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  } catch (shareErr) {
+    try { file.setTrashed(true); } catch (ignoreTrash) {}
+    throw new Error('PDF dibuat tetapi izin tautan gagal diterapkan: ' + String(shareErr.message || shareErr));
+  }
+  var verified = DriveApp.getFileById(file.getId());
+  if (!verified || verified.getSize() !== bytes.length || verified.getMimeType() !== 'application/pdf') {
+    try { file.setTrashed(true); } catch (ignoreTrash2) {}
+    throw new Error('Verifikasi file PDF di Google Drive gagal. Agenda belum disimpan.');
+  }
+  var url = verified.getUrl();
+  if (!url || !/^https:\/\//i.test(url)) {
+    try { file.setTrashed(true); } catch (ignoreTrash3) {}
+    throw new Error('Google Drive tidak mengembalikan URL PDF yang valid.');
+  }
+  catatAuditLog_(tenant, 'Admin Sekolah', 'Unggah PDF Kalender Akademik', '-', safeName + ' (' + file.getId() + ')');
+  return { status: 'success', url: url, fileId: file.getId(), fileName: safeName, size: bytes.length, verified: true, message: 'PDF berhasil diunggah dan diverifikasi di Google Drive.' };
 }
 
 function adminHapusKalenderAkademik(idSekolah, idKalender) {
@@ -2156,14 +2191,41 @@ function adminHapusKalenderAkademik(idSekolah, idKalender) {
 function adminSimpanKalenderAkademik(idSekolah, form) {
   wajibIzin_();
   form = form || {};
+  var tenant = String((ELR_SESI_AKTIF_ || {}).idSekolah || ELR_SEKOLAH_AKTIF_ || '').trim();
+  var requested = String(idSekolah || '').trim();
+  if (!tenant || !requested || tenant.toUpperCase() !== requested.toUpperCase()) {
+    throw new Error('AKSES_DITOLAK: identitas sekolah untuk penyimpanan kalender tidak cocok dengan sesi aktif.');
+  }
+  pakaiSekolah_(tenant);
+  var judul = String(form.judul || '').trim();
+  if (!judul) throw new Error('Judul kalender wajib diisi.');
+  var urlFile = String(form.urlFile || '').trim();
+  if (urlFile && !/^https:\/\//i.test(urlFile)) throw new Error('URL PDF tidak valid.');
   var s = getSheetToleran('KALENDER_AKADEMIK');
-  if (s.getLastRow() === 0) s.appendRow(['id_kalender', 'id_sekolah', 'judul', 'tahun_ajaran', 'semester', 'sumber_dokumen', 'url_file', 'keterangan']);
+  var headers = ['id_kalender', 'id_sekolah', 'judul', 'tahun_ajaran', 'semester', 'sumber_dokumen', 'url_file', 'keterangan'];
+  if (s.getLastRow() === 0) s.appendRow(headers);
   var tahun = String(form.tahunPelajaran || TAHUN_AJARAN_DEFAULT || '').trim();
   if (!/^\d{4}[\/-]\d{4}$/.test(tahun)) throw new Error('Tahun Pelajaran harus diisi dengan format contoh 2026/2027.');
-  s.appendRow(['KLD-' + new Date().getTime(), idSekolah, form.judul, tahun, 'Setahun Penuh', form.urlFile ? 'Lampiran PDF' : 'Input Manual', form.urlFile || '-', form.tanggal || '-']);
+  var id = 'KLD-' + Utilities.getUuid().replace(/-/g, '').toUpperCase();
+  var row = [id, tenant, judul, tahun, 'Setahun Penuh', urlFile ? 'Lampiran PDF' : 'Input Manual', urlFile || '-', String(form.tanggal || '-')];
+  var targetRow = s.getLastRow() + 1;
+  s.getRange(targetRow, 1, 1, headers.length).setValues([row]);
+  SpreadsheetApp.flush();
+  var saved = s.getRange(targetRow, 1, 1, headers.length).getDisplayValues()[0];
+  if (String(saved[0]) !== id || String(saved[1]).trim().toUpperCase() !== tenant.toUpperCase() ||
+      String(saved[2]).trim() !== judul || String(saved[6]).trim() !== (urlFile || '-')) {
+    throw new Error('Verifikasi penyimpanan kalender gagal. Data tidak dinyatakan berhasil.');
+  }
   bersihkanCacheServer_();
-  return { status: "success", message: "Agenda Kalender Akademik Tahun Pelajaran " + tahun + " tersimpan!", bundle: adminGetMasterKonfigurasiLengkap(idSekolah) };
+  var bundle = adminGetMasterKonfigurasiLengkap(tenant);
+  var daftar = (bundle && Array.isArray(bundle.kalenderList)) ? bundle.kalenderList : [];
+  var ditemukan = daftar.some(function(item) {
+    return String(item.id || '') === id && String(item.urlFile || '').trim() === (urlFile || '');
+  });
+  if (!ditemukan) throw new Error('Baris kalender sudah ditulis, tetapi gagal terbaca kembali pada daftar sekolah. Muat ulang sebelum mencoba unggah ulang.');
+  return { status: 'success', id: id, verified: true, message: 'Agenda Kalender Akademik tersimpan dan diverifikasi.', bundle: bundle };
 }
+
 function adminSimpanTemplateDokumen(idSekolah, form) {
   wajibIzin_();
   return adminSimpanTemplateLengkap(idSekolah, 'KLAUSUL', { namaTemplate: form.jenis, pihakPembuat: 'Admin / Lembaga', isiKlausul: form.isi });
