@@ -148,6 +148,7 @@ var HAK_AKSES_ = {
  "adminSimpanJadwalKbm": ["Admin Sekolah"],
  "adminHapusJadwalKbm": ["Admin Sekolah"],
  "adminSimpanJadwalPiket": ["Admin Sekolah"],
+ "adminUnggahPdfKalender": ["Admin Sekolah"],
  "adminSimpanKalenderAkademik": ["Admin Sekolah"],
  "adminSimpanPeriodeAkademik": ["Admin Sekolah"],
  "adminSimpanPenggunaBaru": ["Admin Sekolah"],
@@ -2090,6 +2091,31 @@ function adminSimpanJadwalPiket(idSekolah, form) {
   s.appendRow(['PKT-' + new Date().getTime(), idSekolah, form.hari, form.guru, form.pos]);
   bersihkanCacheServer_();
   return { status: "success", bundle: adminGetMasterKonfigurasiLengkap(idSekolah) };
+}
+
+function adminUnggahPdfKalender(idSekolah, payload) {
+  wajibIzin_();
+  payload = payload || {};
+  var nama = String(payload.fileName || 'kalender-akademik.pdf');
+  if (!/\.pdf$/i.test(nama) || String(payload.mimeType || '') !== 'application/pdf') {
+    return { status: 'error', message: 'Lampiran harus berupa file PDF.' };
+  }
+  var data = String(payload.b64File || '');
+  if (!data) return { status: 'error', message: 'Data PDF kosong.' };
+  var bagian = data.split(',');
+  var bytes = Utilities.base64Decode(bagian.length > 1 ? bagian[1] : bagian[0]);
+  if (bytes.length > 5 * 1024 * 1024) return { status: 'error', message: 'Ukuran PDF maksimal 5 MB.' };
+  var folderName = 'KALENDER_' + String(idSekolah || '').replace(/[^A-Za-z0-9_-]/g, '_');
+  var roots = DriveApp.getFoldersByName('Elraainy_Media');
+  var root = roots.hasNext() ? roots.next() : DriveApp.createFolder('Elraainy_Media');
+  var folders = root.getFoldersByName(folderName);
+  var folder = folders.hasNext() ? folders.next() : root.createFolder(folderName);
+  var safeName = nama.replace(/[\\/:*?"<>|]/g, '_').slice(0, 120);
+  var file = folder.createFile(Utilities.newBlob(bytes, 'application/pdf', safeName));
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  var url = file.getUrl();
+  catatAuditLog_(idSekolah, 'Admin Sekolah', 'Unggah PDF Kalender Akademik', '-', safeName);
+  return { status: 'success', url: url, fileName: safeName, message: 'PDF berhasil diunggah.' };
 }
 
 function adminSimpanKalenderAkademik(idSekolah, form) {
