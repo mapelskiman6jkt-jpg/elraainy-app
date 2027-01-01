@@ -1539,8 +1539,14 @@
     var tampilkan = function(baris) {
       q('teks').value = baris.join('\n').replace(/\n{3,}/g, '\n\n'); q('hasil').classList.remove('hidden');
       tujuan = elrIoTabelIsian_(kartu).map(function(t, i) { return { label: 'Tabel isian ' + (i + 1) + ' (dicocokkan lewat nama & judul kolom)', tabel: t }; });
+      var judulModul = (kartu.querySelector('h1,h2,h3,[id="adm-modal-judul"]') || {}).innerText || '';
+      var khususKalender = /geofencing.*kalender akademik/i.test(judulModul);
       Array.prototype.forEach.call(kartu.querySelectorAll('textarea, input[type=text], input:not([type])'), function(el) {
         if (p.contains(el) || el.closest('tbody') || el.readOnly || el.disabled || !elrIoTampak_(el)) return;
+        // Modul Geofencing & Kalender: dokumen agenda hanya boleh mengisi judul agenda,
+        // bukan koordinat GPS atau radius geofence.
+        if (khususKalender && el.id !== 'kal-judul') return;
+        if (/^(geo-lat|geo-lng|geo-rad)$/i.test(el.id || '')) return;
         var lbl = (el.labels && el.labels[0] && el.labels[0].innerText) || el.getAttribute('placeholder') || el.getAttribute('aria-label') || el.id || 'Kotak isian';
         tujuan.push({ label: 'Kotak: ' + lbl.replace(/\s+/g, ' ').slice(0, 70), el: el });
       });
@@ -1574,7 +1580,7 @@
       if (t.el.value.trim() && !confirm('Kotak ini sudah berisi. Ganti isinya?')) return;
       t.el.value = t.el.tagName === 'TEXTAREA' ? teks.trim() : teks.replace(/\s+/g, ' ').trim();
       t.el.dispatchEvent(new Event('input', { bubbles: true })); t.el.dispatchEvent(new Event('change', { bubbles: true }));
-      q('ket').textContent = 'Sudah diisikan. Periksa, lalu simpan atau kirim.';
+      q('ket').textContent = 'Sudah diisikan. Periksa, lalu tekan tombol + Agenda Kalender untuk menyimpan agenda. Tautan Drive dapat ditempel langsung pada kolom tautan kalender.';
     };
   }
   function elrPasangIo(kartu) {
