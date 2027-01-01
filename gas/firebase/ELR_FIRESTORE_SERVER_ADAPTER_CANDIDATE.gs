@@ -315,3 +315,43 @@ function elrFbRunStagingRoundTrip_() {
   result.cleanup = 'deleted';
   return result;
 }
+
+
+/**
+ * Owner-run staging test for mobile Apps Script editor workflows.
+ * Select this function in the editor and press Run; no argument is needed.
+ * It selects the first active registered school, temporarily establishes a
+ * server-only context, performs the Firestore round trip, then restores globals.
+ * Do not expose this function as a public web-app route.
+ */
+function elrFbRunStagingRoundTripFromEditor_() {
+  if (typeof wajibPemilik_ !== 'function') throw new Error('FIRESTORE_OWNER_CHECK_UNAVAILABLE');
+  wajibPemilik_();
+  var map = getSheetMap_(), sh = null;
+  ['MASTER_SEKOLAH', 'DATA_SEKOLAH', 'SEKOLAH', 'TENANT'].some(function(name) {
+    var candidate = map[String(name).trim().toUpperCase()];
+    if (candidate && candidate.getLastRow() > 1) { sh = candidate; return true; }
+    return false;
+  });
+  if (!sh) throw new Error('FIRESTORE_TENANT_REGISTRY_EMPTY');
+  var rows = sh.getDataRange().getValues(), target = '';
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][4] || '').trim().toUpperCase() === 'AKTIF' && rows[i][0]) {
+      target = String(rows[i][0]).trim();
+      break;
+    }
+  }
+  if (!target) throw new Error('FIRESTORE_NO_ACTIVE_TENANT');
+  var canonical = elrFbResolveRegisteredTenant_(target);
+  var oldSession = ELR_SESI_AKTIF_, oldTenant = ELR_SEKOLAH_AKTIF_, oldAllow = ELR_IZIN_;
+  try {
+    ELR_SESI_AKTIF_ = { idSekolah: canonical, role: 'Super Admin', username: 'staging-editor-test' };
+    ELR_SEKOLAH_AKTIF_ = canonical;
+    ELR_IZIN_ = true;
+    return elrFbRunStagingRoundTrip_();
+  } finally {
+    ELR_SESI_AKTIF_ = oldSession;
+    ELR_SEKOLAH_AKTIF_ = oldTenant;
+    ELR_IZIN_ = oldAllow;
+  }
+}
