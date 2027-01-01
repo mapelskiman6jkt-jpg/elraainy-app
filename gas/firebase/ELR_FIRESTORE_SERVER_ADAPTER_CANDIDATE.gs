@@ -233,6 +233,10 @@ function elrFbRunSerializationTests_() {
   reject('invalid field name', function() { elrFbToValue_({'bad.name': 1}, 0); });
   reject('invalid numeric value', function() { elrFbToValue_(NaN, 0); });
   reject('deep value', function() { var x = {}, p = x; for (var i = 0; i < 20; i++) { p.a = {}; p = p.a; } elrFbToValue_(x, 0); });
+  reject('path traversal rejected', function() { elrFbSafeSegment_('../other', 'collection'); });
+  reject('slash in document ID rejected', function() { elrFbDocumentUrl_('SCH-A', 'items', 'A/B'); });
+  reject('missing session rejected', function() { var old = ELR_SESI_AKTIF_; ELR_SESI_AKTIF_ = null; try { elrFbRequireSessionTenant_(); } finally { ELR_SESI_AKTIF_ = old; } });
+  reject('active tenant mismatch rejected', function() { var old = ELR_SEKOLAH_AKTIF_; ELR_SEKOLAH_AKTIF_ = 'SCH-B'; try { elrFbRequireSessionTenant_(); } finally { ELR_SEKOLAH_AKTIF_ = old; } });
   return { suite: 'ELR_FIRESTORE_SERIALIZATION', passed: passed, failed: failed.length, failures: failed };
 }
 
