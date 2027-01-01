@@ -150,7 +150,7 @@ function elrFbCreateTenantDocument_(collection, documentId, data) {
   var url = elrFbDocumentUrl_(tenant, collection, documentId);
   var r = elrFbRequest_('get', url);
   if (!r.notFound) throw new Error('FIRESTORE_DOCUMENT_ALREADY_EXISTS');
-  var created = elrFbRequest_('patch', url, { fields: fields, currentDocument: { exists: false } });
+  var created = elrFbRequest_('patch', url + '?currentDocument.exists=false', { fields: fields });
   var decoded = elrFbDecodeDocument_(created.data);
   if (!decoded || decoded.idSekolah !== tenant) throw new Error('FIRESTORE_CREATE_VERIFY_FAILED');
   return { id: String(documentId), idSekolah: tenant, created: true };
@@ -176,9 +176,9 @@ function elrFbPatchTenantDocument_(collection, documentId, patch) {
   var keys = Object.keys(fields);
   if (!keys.length) return { id: String(documentId), updated: false };
   var mask = keys.map(function(k) { return 'updateMask.fieldPaths=' + encodeURIComponent(k); }).join('&');
-  var url = elrFbDocumentUrl_(tenant, collection, documentId) + '?' + mask;
   if (!read.data.updateTime) throw new Error('FIRESTORE_UPDATE_TIME_MISSING');
-  elrFbRequest_('patch', url, { fields: fields, currentDocument: { updateTime: read.data.updateTime } });
+  var url = elrFbDocumentUrl_(tenant, collection, documentId) + '?' + mask + '&currentDocument.updateTime=' + encodeURIComponent(read.data.updateTime);
+  elrFbRequest_('patch', url, { fields: fields });
   return { id: String(documentId), updated: true };
 }
 
