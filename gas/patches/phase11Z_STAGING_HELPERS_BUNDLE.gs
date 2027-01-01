@@ -1293,3 +1293,35 @@ function elrRunPhase11ZAllSyntheticTests_() {
     ELR_IZIN_ = previousAllow;
   }
 }
+
+
+/**
+ * One-click staging validation: synthetic tests, read-only tenant audit, then
+ * temporary Firestore round trip. It never migrates or edits existing rows.
+ */
+function elrRunPhase11ZStagingValidationFromEditor_() {
+  var synthetic = elrRunPhase11ZAllSyntheticTests_();
+  var audit = elrRunPhase11ZReadOnlyTenantDataAudit_();
+  var dataBlocked = false;
+  (audit.results || []).forEach(function(x) {
+    if (x.status !== 'OK' ||
+        Number(x.blankRecordId || 0) > 0 ||
+        Number(x.duplicateRecordIdWithinTenant || 0) > 0 ||
+        Number(x.blankTenantId || 0) > 0 ||
+        Number(x.malformedTenantId || 0) > 0) dataBlocked = true;
+  });
+  var firebase;
+  try {
+    firebase = elrFbRunStagingRoundTripFromEditor_();
+  } catch (e) {
+    firebase = { status: 'BLOCKED', error: String(e && e.message || e).slice(0, 240) };
+  }
+  var firebasePassed = firebase && firebase.status === 'success' && firebase.cleanup === 'deleted';
+  return {
+    status: synthetic.status === 'PASS' && !dataBlocked && firebasePassed ? 'PASS' : 'BLOCKED',
+    synthetic: synthetic,
+    tenantDataAudit: audit,
+    firebaseRoundTrip: firebase,
+    dataAuditBlocked: dataBlocked
+  };
+}
