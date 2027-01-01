@@ -149,6 +149,7 @@ var HAK_AKSES_ = {
  "adminHapusJadwalKbm": ["Admin Sekolah"],
  "adminSimpanJadwalPiket": ["Admin Sekolah"],
  "adminUnggahPdfKalender": ["Admin Sekolah"],
+ "adminHapusKalenderAkademik": ["Admin Sekolah"],
  "adminSimpanKalenderAkademik": ["Admin Sekolah"],
  "adminSimpanPeriodeAkademik": ["Admin Sekolah"],
  "adminSimpanPenggunaBaru": ["Admin Sekolah"],
@@ -1725,7 +1726,7 @@ function adminGetMasterKonfigurasiLengkap(idSekolah) {
 
   var sKal = getSheetToleran('KALENDER_AKADEMIK'), dKal = sKal.getDataRange().getValues(), kalenderList = [];
   for (var kl = 1; kl < dKal.length; kl++) {
-    if (dKal[kl][2]) kalenderList.push({ judul: String(dKal[kl][2]), tahunAjaran: String(dKal[kl][3] || TAHUN_AJARAN_DEFAULT), semester: String(dKal[kl][4] || 'Setahun Penuh'), sumber: String(dKal[kl][5] || 'Input Manual'), urlFile: String(dKal[kl][6] || '-'), keterangan: String(dKal[kl][7] || '-') });
+    if (dKal[kl][2]) kalenderList.push({ id: String(dKal[kl][0] || ''), rowIndex: kl + 1, judul: String(dKal[kl][2]), tahunAjaran: String(dKal[kl][3] || TAHUN_AJARAN_DEFAULT), semester: 'Setahun Penuh', sumber: String(dKal[kl][5] || 'Input Manual'), urlFile: String(dKal[kl][6] || '-'), keterangan: String(dKal[kl][7] || '-') });
   }
 
   var sTplRapor = getSheetValuesMemo_('template_rapor'), tplRaporList = [];
@@ -2116,6 +2117,23 @@ function adminUnggahPdfKalender(idSekolah, payload) {
   var url = file.getUrl();
   catatAuditLog_(idSekolah, 'Admin Sekolah', 'Unggah PDF Kalender Akademik', '-', safeName);
   return { status: 'success', url: url, fileName: safeName, message: 'PDF berhasil diunggah.' };
+}
+
+function adminHapusKalenderAkademik(idSekolah, idKalender) {
+  wajibIzin_();
+  var id = String(idKalender || '').trim();
+  if (!id) throw new Error('ID agenda kalender tidak valid.');
+  var s = getSheetToleran('KALENDER_AKADEMIK');
+  var data = s.getDataRange().getValues(), ditemukan = false;
+  for (var i = data.length - 1; i >= 1; i--) {
+    if (String(data[i][0] || '') === id && String(data[i][1] || '') === String(idSekolah || '')) {
+      s.deleteRow(i + 1); ditemukan = true; break;
+    }
+  }
+  if (!ditemukan) throw new Error('Agenda tidak ditemukan pada sekolah ini atau sudah dihapus.');
+  bersihkanCacheServer_();
+  catatAuditLog_(idSekolah, 'Admin Sekolah', 'Hapus Agenda Kalender Akademik', id, '-');
+  return { status: 'success', message: 'Agenda Kalender Akademik berhasil dihapus.', bundle: adminGetMasterKonfigurasiLengkap(idSekolah) };
 }
 
 function adminSimpanKalenderAkademik(idSekolah, form) {
