@@ -39,18 +39,17 @@ C. Configure Firestore server access (no billing)
    OAuth scopes.
 
 D. Run the staging tests in this order
-1) elrSecRunPatchATests_
-2) elrSecRunPositionalTenantGuardTests_
-3) elrSecRunRowTenantOwnershipTests_
-4) elrFbRunSerializationTests_
-5) elrRunPhase11ZReadOnlyTenantDataAudit_
-6) elrFbRunStagingRoundTripFromEditor_
-
-The Firestore round-trip test selects the first active registered school,
-creates a random temporary document, verifies create/read/update/list, and
-deletes it. It reports cleanup="deleted" only after successful deletion.
-The owner-run editor function restores its temporary in-memory context.
-Do not expose it as a public web-app route.
+1) elrRunPhase11ZAllSyntheticTests_
+   This runs Patch A, the 137-method tenant guard, row ownership, and
+   Firestore serialization suites in one operation. It does not touch live data.
+2) elrRunPhase11ZReadOnlyTenantDataAudit_
+   Reads the five sensitive sheets and logs aggregate counts only.
+3) elrFbRunStagingRoundTripFromEditor_
+   Selects the first active registered school, creates a random temporary
+   Firestore document, verifies create/read/update/list, then deletes it.
+   It reports cleanup="deleted" only after successful deletion. The owner-run
+   function restores its temporary in-memory context. Do not expose it as a
+   public web-app route.
 
 E. Stop conditions
 - If any synthetic test fails, stop; do not deploy.
