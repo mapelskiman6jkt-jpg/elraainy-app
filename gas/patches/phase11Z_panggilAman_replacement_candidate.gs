@@ -46,6 +46,9 @@ function panggilAman(token, nama, args) {
       elrSecAssertRegisteredMethodTenant_(nama, daftarArg, sesi);
     }
   }
-  var hasil = globalThis[nama].apply(null, daftarArg);
+  var _elrOverrides = (typeof elrSecGetMethodOverrides_ === 'function') ? elrSecGetMethodOverrides_() : {};
+  var _elrTargetFn = Object.prototype.hasOwnProperty.call(_elrOverrides, nama) ? _elrOverrides[nama] : globalThis[nama];
+  if (typeof _elrTargetFn !== 'function') throw new Error('FUNGSI_TIDAK_DITEMUKAN: ' + nama);
+  var hasil = _elrTargetFn.apply(null, daftarArg);
   return anak ? saringDataSendiri_(sesi, nama, hasil, anak) : hasil;
 }
