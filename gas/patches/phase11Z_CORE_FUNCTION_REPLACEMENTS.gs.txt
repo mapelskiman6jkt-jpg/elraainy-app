@@ -106,3 +106,20 @@ function barisSekolahLain_(baris) {
   if (!/^SCH-[A-Z0-9_-]{1,120}$/.test(rowTenant)) return true;
   return rowTenant !== activeTenant;
 }
+
+
+/**
+ * Replace daftarArgSekolahLain_ so legacy numeric NPSN aliases cannot bypass
+ * the original top-level tenant check. Nested payloads are handled by the
+ * registered-method recursive guard in panggilAman.
+ */
+function daftarArgSekolahLain_(args, sesi) {
+  var sessionTenant = elrSecNormalizeTenantId_(sesi && sesi.idSekolah);
+  return (args || []).some(function(a) {
+    if (typeof a !== 'string') return false;
+    var raw = a.trim();
+    if (!/^SCH-/i.test(raw) && !/^[0-9]{6,10}$/.test(raw)) return false;
+    var actual = elrSecNormalizeTenantId_(raw);
+    return !actual || actual !== sessionTenant;
+  });
+}
