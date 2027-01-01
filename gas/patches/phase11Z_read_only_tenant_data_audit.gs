@@ -59,6 +59,8 @@ function elrRunPhase11ZReadOnlyTenantDataAudit_() {
       blankTenantId: 0,
       malformedTenantId: 0,
       validTenantId: 0,
+      canonicalTenantId: 0,
+      numericTenantAlias: 0,
       duplicateTenantRecordKeys: 0
     };
     var seen = Object.create(null);
@@ -75,11 +77,13 @@ function elrRunPhase11ZReadOnlyTenantDataAudit_() {
         continue;
       }
       var tenant = (typeof rawTenant === 'string' || typeof rawTenant === 'number') ? String(rawTenant).trim().toUpperCase() : '';
-      if (!tenant || /[\u0000-\u001F\u007F]/.test(tenantText) || tenantText.length > 128) {
+      if (!/^(SCH-[A-Z0-9_-]{1,120}|[0-9]{6,10})$/.test(tenant) || /[\u0000-\u001F\u007F]/.test(tenantText)) {
         counts.malformedTenantId++;
         continue;
       }
       counts.validTenantId++;
+      if (/^SCH-/.test(tenant)) counts.canonicalTenantId++;
+      else counts.numericTenantAlias++;
       if (!id) continue;
       var key = tenant + '\u001f' + id;
       if (seen[key]) {
