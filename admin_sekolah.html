@@ -1539,8 +1539,7 @@
     var tampilkan = function(baris) {
       q('teks').value = baris.join('\n').replace(/\n{3,}/g, '\n\n'); q('hasil').classList.remove('hidden');
       tujuan = elrIoTabelIsian_(kartu).map(function(t, i) { return { label: 'Tabel isian ' + (i + 1) + ' (dicocokkan lewat nama & judul kolom)', tabel: t }; });
-      var judulModul = (kartu.querySelector('h1,h2,h3,[id="adm-modal-judul"]') || {}).innerText || '';
-      var khususKalender = /geofencing.*kalender akademik/i.test(judulModul);
+      var khususKalender = !!kartu.querySelector('#kal-judul');
       Array.prototype.forEach.call(kartu.querySelectorAll('textarea, input[type=text], input:not([type])'), function(el) {
         if (p.contains(el) || el.closest('tbody') || el.readOnly || el.disabled || !elrIoTampak_(el)) return;
         // Modul Geofencing & Kalender: dokumen agenda hanya boleh mengisi judul agenda,
