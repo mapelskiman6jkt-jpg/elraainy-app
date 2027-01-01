@@ -891,8 +891,12 @@
           '<div class="p-3 bg-sky-50 border border-sky-200 rounded-2xl grid grid-cols-1 sm:grid-cols-4 gap-2">' +
             '<input type="text" id="kal-judul" placeholder="Agenda Kalender Akademik..." class="p-2 border rounded-xl bg-white font-bold">' +
             '<input type="text" id="kal-sem" value="Semester Ganjil" class="p-2 border rounded-xl bg-white">' +
-            '<input type="text" id="kal-url" placeholder="Link GDrive Kalender (Opsional)..." class="p-2 border rounded-xl bg-white">' +
-            '<button type="button" onclick="adm_simpanKalender()" class="py-2 bg-sky-600 text-white font-black rounded-xl">+ Agenda Kalender</button>' +
+            '<input type="text" id="kal-url" placeholder="Tautan PDF / Google Drive (opsional)..." class="p-2 border rounded-xl bg-white">' +
+            '<div class="sm:col-span-4 grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">' +
+              '<label class="text-xs font-bold">Lampirkan PDF kalender (maks. 5 MB)<input type="file" id="kal-pdf-file" accept="application/pdf,.pdf" class="block w-full mt-1 p-2 border rounded-xl bg-white text-xs"></label>' +
+              '<button type="button" onclick="adm_unggahPdfKalender()" class="py-2 bg-violet-700 text-white font-black rounded-xl">Unggah PDF</button>' +
+              '<button type="button" onclick="adm_simpanKalender()" class="py-2 bg-sky-600 text-white font-black rounded-xl">Simpan Agenda & PDF</button>' +
+            '</div><p id="kal-pdf-status" class="sm:col-span-4 text-xs font-bold text-slate-700">Pilih PDF lalu tekan Unggah PDF. Setelah tautan terisi, tekan Simpan Agenda & PDF.</p>' +
           '</div>' +
           '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-sky-100 font-black text-[10px]"><tr><th class="p-2 border">Agenda</th><th class="p-2 border">Semester</th><th class="p-2 border">Tautan</th></tr></thead><tbody class="divide-y">' +
             kal.map(function(k) { return '<tr><td class="p-2 border font-bold">' + k.judul + '</td><td class="p-2 border">' + k.semester + '</td><td class="p-2 border">' + k.urlFile + '</td></tr>'; }).join('') +
@@ -1349,6 +1353,30 @@
         ADM_PROFIL.latitude = lat; ADM_PROFIL.longitude = lng; ADM_PROFIL.radius = rad;
         alert(res.message);
       }).withFailureHandler(adm_tanganiSimpanGagal_).adminSimpanGeofencing(ADM_SCH_ID, { latitude: lat, longitude: lng, radius: rad });
+    }
+
+    function adm_unggahPdfKalender() {
+      var input = document.getElementById('kal-pdf-file'), file = input && input.files && input.files[0];
+      var status = document.getElementById('kal-pdf-status');
+      if (!file) return alert('Pilih file PDF kalender terlebih dahulu.');
+      if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) return alert('Lampiran harus berupa PDF.');
+      if (file.size > 5 * 1024 * 1024) return alert('Ukuran PDF maksimal 5 MB.');
+      if (status) status.textContent = 'Mengunggah PDF... jangan tutup halaman.';
+      var reader = new FileReader();
+      reader.onerror = function() { if (status) status.textContent = 'Gagal membaca file dari perangkat.'; };
+      reader.onload = function() {
+        elrRun().withSuccessHandler(function(res) {
+          if (!res || res.status !== 'success' || !res.url) {
+            if (status) status.textContent = (res && res.message) || 'PDF gagal diunggah.';
+            return;
+          }
+          document.getElementById('kal-url').value = res.url;
+          if (status) status.textContent = 'PDF berhasil diunggah. Sekarang tekan “Simpan Agenda & PDF”.';
+        }).withFailureHandler(adm_tanganiSimpanGagal_).adminUnggahPdfKalender(ADM_SCH_ID, {
+          fileName: file.name, mimeType: 'application/pdf', b64File: reader.result
+        });
+      };
+      reader.readAsDataURL(file);
     }
 
     function adm_simpanKalender() {
