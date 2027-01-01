@@ -9347,3 +9347,15 @@ function elrRunPhase11ZStagingValidationFromEditor_() {
   return { status: synthetic.status === 'PASS' && !dataBlocked && firebasePassed ? 'PASS' : 'BLOCKED',
     synthetic: synthetic, tenantDataAudit: audit, firebaseRoundTrip: firebase, dataAuditBlocked: dataBlocked };
 }
+
+
+/**
+ * PEMANGGIL VALIDASI FIRESTORE STAGING.
+ * Jalankan fungsi publik ini dari menu Apps Script.
+ * Hanya untuk proyek salinan/staging, bukan produksi.
+ */
+function JALANKAN_VALIDASI_FIREBASE_STAGING() {
+  var hasil = elrRunPhase11ZStagingValidationFromEditor_();
+  Logger.log(JSON.stringify(hasil, null, 2));
+  return hasil;
+}
