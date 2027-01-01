@@ -1726,7 +1726,9 @@ function adminGetMasterKonfigurasiLengkap(idSekolah) {
 
   var sKal = getSheetToleran('KALENDER_AKADEMIK'), dKal = sKal.getDataRange().getValues(), kalenderList = [];
   for (var kl = 1; kl < dKal.length; kl++) {
-    if (dKal[kl][2]) kalenderList.push({ id: String(dKal[kl][0] || ''), rowIndex: kl + 1, judul: String(dKal[kl][2]), tahunAjaran: String(dKal[kl][3] || TAHUN_AJARAN_DEFAULT), semester: 'Setahun Penuh', sumber: String(dKal[kl][5] || 'Input Manual'), urlFile: String(dKal[kl][6] || '-'), keterangan: String(dKal[kl][7] || '-') });
+    var tenantKal = String(dKal[kl][1] || '').trim();
+    if (tenantKal && tenantKal !== String(ELR_SEKOLAH_AKTIF_ || idSekolah || '').trim()) continue;
+    if (dKal[kl][2]) kalenderList.push({ id: String(dKal[kl][0] || ''), rowIndex: kl + 1, judul: String(dKal[kl][2]), tahunAjaran: String(dKal[kl][3] || TAHUN_AJARAN_DEFAULT), semester: 'Setahun Penuh', sumber: String(dKal[kl][5] || 'Input Manual'), urlFile: String(dKal[kl][6] || ''), keterangan: String(dKal[kl][7] || '-') });
   }
 
   var sTplRapor = getSheetValuesMemo_('template_rapor'), tplRaporList = [];
