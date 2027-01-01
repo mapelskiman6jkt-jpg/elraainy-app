@@ -38,18 +38,16 @@ C. Configure Firestore server access (no billing)
 4) Save and run any function once from the GAS editor to authorize the new
    OAuth scopes.
 
-D. Run the staging tests in this order
-1) elrRunPhase11ZAllSyntheticTests_
-   This runs Patch A, the 137-method tenant guard, row ownership, and
-   Firestore serialization suites in one operation. It does not touch live data.
-2) elrRunPhase11ZReadOnlyTenantDataAudit_
-   Reads the five sensitive sheets and logs aggregate counts only.
-3) elrFbRunStagingRoundTripFromEditor_
-   Selects the first active registered school, creates a random temporary
-   Firestore document, verifies create/read/update/list, then deletes it.
-   It reports cleanup="deleted" only after successful deletion. The owner-run
-   function restores its temporary in-memory context. Do not expose it as a
-   public web-app route.
+D. Run the single staging validation function
+1) Select and run:
+   elrRunPhase11ZStagingValidationFromEditor_
+2) It runs all synthetic suites, performs the read-only five-sheet tenant audit,
+   and then performs a temporary Firestore create/read/update/list/delete test.
+3) It returns status PASS only if all synthetic suites pass, the five sheets
+   have no blank/malformed tenant IDs or duplicate record IDs, and Firestore
+   cleanup succeeds. Otherwise it returns BLOCKED with aggregate results.
+4) Share only the returned aggregate object and sanitized error message. It
+   contains no row-level student or counseling content, and no credentials.
 
 E. Stop conditions
 - If any synthetic test fails, stop; do not deploy.
