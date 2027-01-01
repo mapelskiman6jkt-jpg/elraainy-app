@@ -1265,3 +1265,23 @@ function elrRunPhase11ZReadOnlyTenantDataAudit_() {
 
 // ===== END gas/patches/phase11Z_read_only_tenant_data_audit.gs =====
 
+
+
+/**
+ * One-click synthetic test runner. No spreadsheet rows, Drive files, Firebase,
+ * cache, or Script Properties are modified. Run from the staging GAS editor.
+ */
+function elrRunPhase11ZAllSyntheticTests_() {
+  var results = {
+    patchA: elrSecRunPatchATests_(),
+    positionalTenantGuard: elrSecRunPositionalTenantGuardTests_(),
+    rowTenantOwnership: elrSecRunRowTenantOwnershipTests_(),
+    firestoreSerialization: elrFbRunSerializationTests_()
+  };
+  var failed = 0;
+  Object.keys(results).forEach(function(k) {
+    failed += Number(results[k].failed || 0);
+  });
+  if (failed) throw new Error('PHASE11Z_SYNTHETIC_TESTS_FAILED: ' + JSON.stringify(results));
+  return { status: 'PASS', failed: 0, results: results };
+}
