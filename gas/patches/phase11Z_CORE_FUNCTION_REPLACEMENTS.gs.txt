@@ -87,3 +87,22 @@ function pasangSesi_(idSekolah, hasil) {
 }
 
 
+
+
+/**
+ * Replace the existing barisSekolahLain_ helper as well.
+ * It preserves behavior for rows whose column B is not a school ID, but now
+ * recognizes legacy numeric NPSN aliases and canonicalizes them before compare.
+ */
+function barisSekolahLain_(baris) {
+  var raw = String(baris && baris[1] !== undefined ? baris[1] : '').trim();
+  var activeRaw = String(ELR_SEKOLAH_AKTIF_ || '').trim();
+  if (!activeRaw) return false;
+  var looksLikeTenant = /^SCH-/i.test(raw) || /^[0-9]{6,10}$/.test(raw);
+  if (!looksLikeTenant) return false;
+  var rowTenant = elrSecNormalizeTenantId_(raw);
+  var activeTenant = elrSecNormalizeTenantId_(activeRaw);
+  if (!rowTenant || !activeTenant) return true;
+  if (!/^SCH-[A-Z0-9_-]{1,120}$/.test(rowTenant)) return true;
+  return rowTenant !== activeTenant;
+}
