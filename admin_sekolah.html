@@ -446,13 +446,13 @@
         if (sRes && sRes.dataByTab) ADM_DATA_SISWA = sRes;
         adm_updateStatistik();
         if (adm_modulAktif) adm_renderModul(adm_modulAktif);
-      }).adminGetSemuaDataSiswaMultiTab(ADM_SCH_ID);
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminGetSemuaDataSiswaMultiTab(ADM_SCH_ID);
 
       elrRun().withSuccessHandler(function(cRes) {
         if (cRes && cRes.status === 'success') ADM_DATA_CFG = cRes;
         adm_updateStatistik();
         if (adm_modulAktif) adm_renderModul(adm_modulAktif);
-      }).adminGetMasterKonfigurasiLengkap(ADM_SCH_ID);
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminGetMasterKonfigurasiLengkap(ADM_SCH_ID);
     }
 
     window.addEventListener('DOMContentLoaded', function() {
@@ -517,9 +517,29 @@
       }
     }
 
+
+    // Umpan balik bersama untuk semua operasi Admin Sekolah.
+    function adm_tanganiSimpanGagal_(err) {
+      var pesan = (err && err.message) ? err.message : String(err || 'Kesalahan tidak diketahui');
+      var status = document.getElementById('adm-status-simpan');
+      if (status) {
+        status.textContent = 'Gagal menyimpan/memproses: ' + pesan + '. Isian Anda tetap di layar; periksa koneksi lalu coba lagi.';
+        status.className = 'mx-3 my-2 p-3 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs font-bold';
+        status.classList.remove('hidden');
+      }
+      alert('Operasi Admin Sekolah gagal. Data belum dipastikan tersimpan.\n\n' + pesan);
+    }
+
     function adm_renderModul(mod) {
       var box = document.getElementById('adm-modal-konten');
       if (!box) return;
+      var statusLama = document.getElementById('adm-status-simpan');
+      if (statusLama) statusLama.remove();
+      var statusBar = document.createElement('div');
+      statusBar.id = 'adm-status-simpan';
+      statusBar.className = 'mx-3 my-2 p-3 rounded-xl border border-sky-200 bg-sky-50 text-sky-950 text-xs font-bold';
+      statusBar.textContent = 'Petunjuk: setelah mengisi atau mengubah data, tekan tombol Simpan / Tambah / Terapkan pada bagian formulir. Tunggu pesan berhasil sebelum berpindah menu.';
+      box.parentNode.insertBefore(statusBar, box);
 
       // MODUL 1: PROFIL SEKOLAH, FOTO GEDUNG/PIMPINAN & TAHUN AJARAN
       if (mod === 'PROFIL') {
@@ -1000,7 +1020,7 @@
       elrRun().withSuccessHandler(function(res) {
         Object.assign(ADM_PROFIL, payload);
         alert(res.message);
-      }).adminSimpanProfilSekolah(ADM_SCH_ID, payload);
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminSimpanProfilSekolah(ADM_SCH_ID, payload);
     }
 
     function adm_simpanTa() {
@@ -1008,7 +1028,7 @@
       elrRun().withSuccessHandler(function(res) {
         ADM_PROFIL.tahunAjaranAktif = ta;
         alert(res.message);
-      }).adminSimpanPeriodeAkademik(ADM_SCH_ID, { tahunAjaran: ta });
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminSimpanPeriodeAkademik(ADM_SCH_ID, { tahunAjaran: ta });
     }
 
     function adm_tambahSiswa() {
@@ -1018,7 +1038,7 @@
         ADM_DATA_SISWA = res;
         adm_updateStatistik();
         adm_renderModul('SISWA');
-      }).adminSimpanSiswaKeTab(ADM_SCH_ID, adm_tabSiswaAktif, {
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminSimpanSiswaKeTab(ADM_SCH_ID, adm_tabSiswaAktif, {
         nama: nm,
         kelas: document.getElementById('sis-in-kelas').value.trim() || 'X-1',
         nisn: document.getElementById('sis-in-nisn').value.trim() || '-',
@@ -1033,7 +1053,7 @@
         ADM_DATA_SISWA = res;
         adm_updateStatistik();
         adm_renderModul('SISWA');
-      }).adminHapusSiswaDiTab(ADM_SCH_ID, adm_tabSiswaAktif, rowIndex);
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminHapusSiswaDiTab(ADM_SCH_ID, adm_tabSiswaAktif, rowIndex);
     }
 
     function adm_naikKelas(rowIndex, nama) {
@@ -1042,7 +1062,7 @@
       elrRun().withSuccessHandler(function(res) {
         ADM_DATA_SISWA = res;
         adm_renderModul('SISWA');
-      }).adminNaikkanKelasSiswa(ADM_SCH_ID, rowIndex, klsBaru.trim());
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminNaikkanKelasSiswa(ADM_SCH_ID, rowIndex, klsBaru.trim());
     }
 
     function adm_imporSiswaGdrive() {
@@ -1054,7 +1074,7 @@
         adm_updateStatistik();
         alert('Berhasil mengimpor ' + (res.importedCount || 0) + ' siswa!');
         adm_renderModul('SISWA');
-      }).adminImportMassalSiswaKeTab(ADM_SCH_ID, adm_tabSiswaAktif, isUrl ? { gdriveUrl: val } : { rawText: val });
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminImportMassalSiswaKeTab(ADM_SCH_ID, adm_tabSiswaAktif, isUrl ? { gdriveUrl: val } : { rawText: val });
     }
 
     function adm_tampilSinkronGuru_(a, pesan) {
@@ -1075,7 +1095,7 @@
       elrRun().withSuccessHandler(function(res) {
         if (!res || res.status !== 'success') { if (box) box.textContent = (res && res.message) || 'Gagal.'; return; }
         adm_tampilSinkronGuru_(res.analisis, res.message);
-        elrRun().withSuccessHandler(function(b) { if (b && b.userList) { ADM_DATA_CFG = b; } }).adminGetMasterKonfigurasiLengkap(ADM_SCH_ID);
+        elrRun().withSuccessHandler(function(b) { if (b && b.userList) { ADM_DATA_CFG = b; } }).withFailureHandler(adm_tanganiSimpanGagal_).adminGetMasterKonfigurasiLengkap(ADM_SCH_ID);
       }).withFailureHandler(function(e) { if (box) box.textContent = 'Gagal: ' + e.message; }).adminTerapkanSinkronTugasGuru(ADM_SCH_ID);
     }
     function adm_simpanUser() {
@@ -1087,7 +1107,7 @@
         if (res && res.bundle) ADM_DATA_CFG = res.bundle;
         adm_updateStatistik();
         adm_renderModul('PENGGUNA');
-      }).adminSimpanPenggunaBaru(ADM_SCH_ID, {
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminSimpanPenggunaBaru(ADM_SCH_ID, {
         nama: nm,
         username: un,
         password: document.getElementById('usr-pass') ? document.getElementById('usr-pass').value.trim() : '',
@@ -1116,7 +1136,7 @@
     function adm_selesaiTiket(idTiket) {
       var catatan = prompt('Catatan penyelesaian:', 'Sudah ditangani');
       if (catatan === null) return;
-      elrRun().withSuccessHandler(function(res) { alert(res.message); adm_muatTiketBantuan(); }).adminSelesaikanTiketBantuan(ADM_SCH_ID, idTiket, catatan);
+      elrRun().withSuccessHandler(function(res) { alert(res.message); adm_muatTiketBantuan(); }).withFailureHandler(adm_tanganiSimpanGagal_).adminSelesaikanTiketBantuan(ADM_SCH_ID, idTiket, catatan);
     }
     function adm_simpanPinBk() {
       elrRun().withSuccessHandler(function(res) {
@@ -1132,7 +1152,7 @@
     }
 
     function adm_resetPass(uname) {
-      elrRun().withSuccessHandler(function(res) { alert(res.message); }).adminResetPasswordPengguna(ADM_SCH_ID, uname);
+      elrRun().withSuccessHandler(function(res) { alert(res.message); }).withFailureHandler(adm_tanganiSimpanGagal_).adminResetPasswordPengguna(ADM_SCH_ID, uname);
     }
 
     function adm_simpanMapel() {
@@ -1142,14 +1162,14 @@
         if (res && res.bundle) ADM_DATA_CFG = res.bundle;
         adm_updateStatistik();
         adm_renderModul('MAPEL');
-      }).adminSimpanMasterMapel(ADM_SCH_ID, nm);
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminSimpanMasterMapel(ADM_SCH_ID, nm);
     }
 
     function adm_simpanJadwal() {
       elrRun().withSuccessHandler(function(res) {
         if (res && res.bundle) ADM_DATA_CFG = res.bundle;
         adm_renderModul('JADWAL');
-      }).adminSimpanJadwalKbm(ADM_SCH_ID, {
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminSimpanJadwalKbm(ADM_SCH_ID, {
         hari: document.getElementById('jdw-hari').value,
         jp: document.getElementById('jdw-jp').value,
         waktu: document.getElementById('jdw-waktu').value,
@@ -1162,7 +1182,7 @@
       elrRun().withSuccessHandler(function(res) {
         if (res && res.bundle) ADM_DATA_CFG = res.bundle;
         adm_renderModul('JADWAL');
-      }).adminHapusJadwalKbm(ADM_SCH_ID, rowIndex);
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminHapusJadwalKbm(ADM_SCH_ID, rowIndex);
     }
 
     // AKSI TAMBAH, EDIT & HAPUS KKTP (MODUL 6)
@@ -1209,14 +1229,14 @@
           if (res && res.bundle) ADM_DATA_CFG = res.bundle;
           adm_updateStatistik();
           adm_renderModul('KKTP');
-        }).adminEditMasterKktp(ADM_SCH_ID, payload);
+        }).withFailureHandler(adm_tanganiSimpanGagal_).adminEditMasterKktp(ADM_SCH_ID, payload);
       } else {
         elrRun().withSuccessHandler(function(res) {
           alert('Pengaturan batas minimal KKTP berhasil disimpan!');
           if (res && res.bundle) ADM_DATA_CFG = res.bundle;
           adm_updateStatistik();
           adm_renderModul('KKTP');
-        }).adminSimpanMasterKktp(ADM_SCH_ID, payload);
+        }).withFailureHandler(adm_tanganiSimpanGagal_).adminSimpanMasterKktp(ADM_SCH_ID, payload);
       }
     }
 
@@ -1229,7 +1249,7 @@
         if (res && res.bundle) ADM_DATA_CFG = res.bundle;
         adm_updateStatistik();
         adm_renderModul('KKTP');
-      }).adminHapusMasterKktp(ADM_SCH_ID, item.sourceTab || 'MASTER_KURIKULUM_KKTP', item.rowIndex);
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminHapusMasterKktp(ADM_SCH_ID, item.sourceTab || 'MASTER_KURIKULUM_KKTP', item.rowIndex);
     }
 
     function adm_simpanRaker() {
@@ -1237,7 +1257,7 @@
         alert(res.message);
         if (res && res.bundle) ADM_DATA_CFG = res.bundle;
         adm_renderModul('RAKER');
-      }).adminSimpanAturanRaker(ADM_SCH_ID, {
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminSimpanAturanRaker(ADM_SCH_ID, {
         jenis: document.getElementById('rkr-jenis').value,
         kriteria: document.getElementById('rkr-kriteria').value,
         nilai: document.getElementById('rkr-nilai').value
@@ -1289,7 +1309,7 @@
       elrRun().withSuccessHandler(function(res) {
         if (res && res.bundle) ADM_DATA_CFG = res.bundle;
         adm_renderModul('RAKER');
-      }).adminHapusAturanRaker(ADM_SCH_ID, src, rowIdx);
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminHapusAturanRaker(ADM_SCH_ID, src, rowIdx);
     }
 
     function adm_simpanTemplate() {
@@ -1301,7 +1321,7 @@
         alert(res.message);
         if (res && res.bundle) ADM_DATA_CFG = res.bundle;
         adm_renderModul('TEMPLATE');
-      }).adminSimpanTemplateLengkap(ADM_SCH_ID, kat, {
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminSimpanTemplateLengkap(ADM_SCH_ID, kat, {
         jenisRapor: jdl, tahap: jdl, namaTemplate: jdl, pihakPembuat: 'Admin Sekolah',
         tingkat: 'Semua Tingkat', semester: 'Ganjil & Genap', pejabat: 'Wali Kelas / BK / Wakil',
         urlFile: url, keterangan: url, isiKlausul: url
@@ -1328,7 +1348,7 @@
       elrRun().withSuccessHandler(function(res) {
         ADM_PROFIL.latitude = lat; ADM_PROFIL.longitude = lng; ADM_PROFIL.radius = rad;
         alert(res.message);
-      }).adminSimpanGeofencing(ADM_SCH_ID, { latitude: lat, longitude: lng, radius: rad });
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminSimpanGeofencing(ADM_SCH_ID, { latitude: lat, longitude: lng, radius: rad });
     }
 
     function adm_simpanKalender() {
@@ -1338,7 +1358,7 @@
         alert(res.message);
         if (res && res.bundle) ADM_DATA_CFG = res.bundle;
         adm_renderModul('GEOFENCE');
-      }).adminSimpanKalenderAkademik(ADM_SCH_ID, {
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminSimpanKalenderAkademik(ADM_SCH_ID, {
         judul: jdl,
         semester: document.getElementById('kal-sem').value,
         urlFile: document.getElementById('kal-url').value.trim()
@@ -1352,7 +1372,7 @@
         alert(res.message);
         if (res && res.bundle) ADM_DATA_CFG = res.bundle;
         adm_renderModul('FITUR');
-      }).adminSimpanTataTertib(ADM_SCH_ID, {
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminSimpanTataTertib(ADM_SCH_ID, {
         pembuat: 'Admin Sekolah',
         perihal: pr,
         ketentuan: document.getElementById('ttb-ket').value.trim()
@@ -1365,11 +1385,11 @@
         ADM_DATA_SISWA = res;
         adm_updateStatistik();
         adm_renderModul('SISWA');
-      }).adminLuluskanSiswaKelasXii(ADM_SCH_ID, rowIndex);
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminLuluskanSiswaKelasXii(ADM_SCH_ID, rowIndex);
     }
 
     function adm_simpanRedaksiAlpa() {
-      elrRun().withSuccessHandler(function(res) { alert(res.message); }).adminSimpanRedaksiAlpa(ADM_SCH_ID, {
+      elrRun().withSuccessHandler(function(res) { alert(res.message); }).withFailureHandler(adm_tanganiSimpanGagal_).adminSimpanRedaksiAlpa(ADM_SCH_ID, {
         alpa3: document.getElementById('red-alpa-3').value,
         alpa5: document.getElementById('red-alpa-5').value,
         alpa7: document.getElementById('red-alpa-7').value,
@@ -1390,7 +1410,7 @@
         ADM_DATA_SISWA = res;
         adm_updateStatistik();
         adm_renderModul('SISWA');
-      }).adminTidakNaikkanKelasSiswa(ADM_SCH_ID, rowIndex, alasan);
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminTidakNaikkanKelasSiswa(ADM_SCH_ID, rowIndex, alasan);
     }
 
     function adm_simpanPiketHarian() {
@@ -1399,7 +1419,7 @@
       elrRun().withSuccessHandler(function(res) {
         if (res && res.bundle) ADM_DATA_CFG = res.bundle;
         adm_renderModul('JADWAL');
-      }).adminSimpanJadwalPiket(ADM_SCH_ID, {
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminSimpanJadwalPiket(ADM_SCH_ID, {
         hari: document.getElementById('pkt-in-hari').value,
         guru: guru,
         pos: document.getElementById('pkt-in-pos').value.trim() || 'Gerbang Utama & Kontrol Rombel'
@@ -1412,7 +1432,7 @@
         alert(res.message);
         if (res && res.bundle) ADM_DATA_CFG = res.bundle;
         adm_renderModul('TEMPLATE');
-      }).adminHapusTemplateDokumen(ADM_SCH_ID, srcTab, rowIdx);
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminHapusTemplateDokumen(ADM_SCH_ID, srcTab, rowIdx);
     }
 
     function adm_simpanSaklarFiturPeran() {
@@ -1424,7 +1444,7 @@
         alert(res.message);
         if (res && res.bundle) ADM_DATA_CFG = res.bundle;
         adm_renderModul('FITUR');
-      }).adminSimpanFiturPeranLengkap(ADM_SCH_ID, adm_peranSaklarAktif, obj);
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminSimpanFiturPeranLengkap(ADM_SCH_ID, adm_peranSaklarAktif, obj);
     }
 
   </script>
