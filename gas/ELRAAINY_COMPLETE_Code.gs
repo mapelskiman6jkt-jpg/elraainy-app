@@ -1729,12 +1729,41 @@ function adminGetMasterKonfigurasiLengkap(idSekolah) {
     ];
   }
 
-  var sKal = getSheetToleran('KALENDER_AKADEMIK'), dKal = sKal.getDataRange().getValues(), kalenderList = [];
+  var sKal = getSheetToleran('KALENDER_AKADEMIK');
+  var rangeKal = sKal.getDataRange();
+  var dKal = rangeKal.getValues(), kalenderList = [];
+  // Baca tautan PDF dari nilai sel, formula HYPERLINK, maupun rich-text link.
+  // Ini menjaga tautan lama yang tampil sebagai teks biru tetap terbaca.
+  var richKal = [], formulaKal = [], displayKal = [];
+  try { richKal = rangeKal.getRichTextValues(); } catch (eRichKal) {}
+  try { formulaKal = rangeKal.getFormulas(); } catch (eFormulaKal) {}
+  try { displayKal = rangeKal.getDisplayValues(); } catch (eDisplayKal) {}
+  function ambilUrlKalender_(baris, kolom) {
+    var nilai = String((dKal[baris] && dKal[baris][kolom]) || '').trim();
+    if (/^https:\/\//i.test(nilai)) return nilai;
+    var formula = String((formulaKal[baris] && formulaKal[baris][kolom]) || '').trim();
+    var mFormula = formula.match(/^=HYPERLINK\s*\(\s*["']([^"']+)["']/i);
+    if (mFormula && /^https:\/\//i.test(mFormula[1])) return mFormula[1];
+    var rich = richKal[baris] && richKal[baris][kolom];
+    if (rich) {
+      try {
+        var linkUtama = rich.getLinkUrl();
+        if (linkUtama && /^https:\/\//i.test(linkUtama)) return linkUtama;
+        var runs = rich.getRuns();
+        for (var ri = 0; runs && ri < runs.length; ri++) {
+          var linkRun = runs[ri].getLinkUrl();
+          if (linkRun && /^https:\/\//i.test(linkRun)) return linkRun;
+        }
+      } catch (eRichRead) {}
+    }
+    var tampilan = String((displayKal[baris] && displayKal[baris][kolom]) || '').trim();
+    return /^https:\/\//i.test(tampilan) ? tampilan : '';
+  }
   var tenantKalAktif = String(ELR_SEKOLAH_AKTIF_ || idSekolah || '').trim().toUpperCase();
   for (var kl = 1; kl < dKal.length; kl++) {
     var tenantKal = String(dKal[kl][1] || '').trim().toUpperCase();
     if (!tenantKal || tenantKal !== tenantKalAktif) continue;
-    var urlKal = String(dKal[kl][6] || '').trim();
+    var urlKal = ambilUrlKalender_(kl, 6);
     if (dKal[kl][2]) kalenderList.push({
       id: String(dKal[kl][0] || ''), rowIndex: kl + 1, judul: String(dKal[kl][2]),
       tahunAjaran: String(dKal[kl][3] || TAHUN_AJARAN_DEFAULT),
