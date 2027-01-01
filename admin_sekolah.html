@@ -894,9 +894,8 @@
             '<input type="text" id="kal-url" placeholder="Tautan PDF / Google Drive (opsional)..." class="p-2 border rounded-xl bg-white">' +
             '<div class="sm:col-span-4 grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">' +
               '<label class="text-xs font-bold">Lampirkan PDF kalender (maks. 5 MB)<input type="file" id="kal-pdf-file" accept="application/pdf,.pdf" class="block w-full mt-1 p-2 border rounded-xl bg-white text-xs"></label>' +
-              '<button type="button" onclick="adm_unggahPdfKalender()" class="py-2 bg-violet-700 text-white font-black rounded-xl">Unggah PDF</button>' +
-              '<button type="button" onclick="adm_simpanKalender()" class="py-2 bg-sky-600 text-white font-black rounded-xl">Simpan Agenda & PDF</button>' +
-            '</div><p id="kal-pdf-status" class="sm:col-span-4 text-xs font-bold text-slate-700">Pilih PDF lalu tekan Unggah PDF. Setelah tautan terisi, tekan Simpan Agenda & PDF.</p>' +
+              '<button type="button" id="kal-simpan-btn" onclick="adm_simpanKalender()" class="py-3 bg-sky-700 text-white font-black rounded-xl">Unggah & Simpan Kalender PDF</button>' +
+            '</div><p id="kal-pdf-status" class="sm:col-span-4 text-xs font-bold text-slate-700">Pilih PDF lalu tekan sekali tombol Unggah & Simpan. Proses unggah dan pencatatan berjalan otomatis.</p>' +
           '</div>' +
           '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-sky-100 font-black text-[10px]"><tr><th class="p-2 border">Agenda</th><th class="p-2 border">Tahun Pelajaran</th><th class="p-2 border">Dokumen PDF</th><th class="p-2 border">Aksi</th></tr></thead><tbody class="divide-y">' +
             kal.map(function(k) { var url = String(k.urlFile || '').trim(); var tautan = /^https:\/\//i.test(url) ? '<a href="' + adm_amanTeks(url) + '" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-lg bg-violet-700 text-white font-bold">Buka / Unduh PDF</a>' : '-'; return '<tr><td class="p-2 border font-bold">' + adm_amanTeks(k.judul) + '</td><td class="p-2 border">' + adm_amanTeks(k.tahunAjaran || k.tahun_ajaran || ADM_DATA_CFG.tahunAjaran || '-') + '</td><td class="p-2 border">' + tautan + '</td><td class="p-2 border text-center"><button type="button" onclick="adm_hapusKalender(\'' + adm_amanTeks(k.id) + '\')" class="px-3 py-1.5 rounded-lg bg-rose-700 text-white font-bold">Hapus</button></td></tr>'; }).join('') +
@@ -1391,18 +1390,51 @@
     }
 
     function adm_simpanKalender() {
-      var jdl = document.getElementById('kal-judul').value.trim();
-      if (!jdl) return alert('Isi judul agenda kalender!');
-      elrRun().withSuccessHandler(function(res) {
-        alert(res.message);
-        if (res && res.bundle) ADM_DATA_CFG = res.bundle;
-        adm_renderModul('GEOFENCE');
-      }).withFailureHandler(adm_tanganiSimpanGagal_).adminSimpanKalenderAkademik(ADM_SCH_ID, {
-        judul: jdl,
-        tahunPelajaran: document.getElementById('kal-ta').value.trim(),
-        semester: 'Setahun Penuh',
-        urlFile: document.getElementById('kal-url').value.trim()
-      });
+      var tombol = document.getElementById('kal-simpan-btn');
+      var status = document.getElementById('kal-pdf-status');
+      var judul = document.getElementById('kal-judul').value.trim();
+      var tahun = document.getElementById('kal-ta').value.trim();
+      var fileInput = document.getElementById('kal-pdf-file');
+      var file = fileInput && fileInput.files && fileInput.files[0];
+      var linkManual = document.getElementById('kal-url').value.trim();
+      if (!judul) return alert('Isi judul Kalender Akademik.');
+      if (!/^\d{4}[\/-]\d{4}$/.test(tahun)) return alert('Isi Tahun Pelajaran, contoh 2026/2027.');
+      if (file && file.size > 5 * 1024 * 1024) return alert('Ukuran PDF maksimal 5 MB.');
+      if (file && file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) return alert('Lampiran harus berupa PDF.');
+      if (!file && !/^https:\/\//i.test(linkManual)) return alert('Pilih PDF atau masukkan tautan Google Drive PDF terlebih dahulu.');
+      if (tombol) { tombol.disabled = true; tombol.textContent = 'Sedang memproses...'; }
+      function selesaiGagal(pesan) {
+        if (status) status.textContent = pesan;
+        if (tombol) { tombol.disabled = false; tombol.textContent = 'Unggah & Simpan Kalender PDF'; }
+        alert(pesan);
+      }
+      function simpanAgenda(urlPdf) {
+        if (status) status.textContent = 'PDF siap. Menyimpan agenda dan tautan PDF...';
+        elrRun().withSuccessHandler(function(res) {
+          if (!res || res.status !== 'success' || !res.bundle) return selesaiGagal((res && res.message) || 'Agenda gagal disimpan.');
+          ADM_DATA_CFG = res.bundle;
+          if (status) status.textContent = 'Berhasil: agenda dan tautan PDF sudah tersimpan. Periksa tombol Buka / Unduh PDF pada daftar.';
+          adm_renderModul('GEOFENCE');
+          alert('Kalender Akademik Tahun Pelajaran ' + tahun + ' berhasil disimpan beserta tautan PDF.');
+        }).withFailureHandler(function(err) { selesaiGagal('Gagal menyimpan agenda: ' + ((err && err.message) || err)); }).adminSimpanKalenderAkademik(ADM_SCH_ID, {
+          judul: judul, tahunPelajaran: tahun, semester: 'Setahun Penuh', urlFile: urlPdf
+        });
+      }
+      if (!file) return simpanAgenda(linkManual);
+      if (status) status.textContent = 'Tahap 1/2: membaca PDF dari perangkat...';
+      var reader = new FileReader();
+      reader.onerror = function() { selesaiGagal('File PDF gagal dibaca dari perangkat.'); };
+      reader.onload = function() {
+        if (status) status.textContent = 'Tahap 1/2: mengunggah PDF ke Google Drive. Mohon tunggu...';
+        elrRun().withSuccessHandler(function(res) {
+          if (!res || res.status !== 'success' || !res.url) return selesaiGagal((res && res.message) || 'PDF gagal diunggah; agenda belum disimpan.');
+          document.getElementById('kal-url').value = res.url;
+          simpanAgenda(res.url);
+        }).withFailureHandler(function(err) { selesaiGagal('Unggah PDF gagal: ' + ((err && err.message) || err)); }).adminUnggahPdfKalender(ADM_SCH_ID, {
+          fileName: file.name, mimeType: 'application/pdf', b64File: reader.result
+        });
+      };
+      reader.readAsDataURL(file);
     }
 
     function adm_simpanTatib() {
