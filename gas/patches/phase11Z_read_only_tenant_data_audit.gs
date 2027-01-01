@@ -74,7 +74,7 @@ function elrRunPhase11ZReadOnlyTenantDataAudit_() {
         counts.blankTenantId++;
         continue;
       }
-      var tenant = elrSecNormalizeTenantId_(rawTenant);
+      var tenant = (typeof rawTenant === 'string' || typeof rawTenant === 'number') ? String(rawTenant).trim().toUpperCase() : '';
       if (!tenant || /[\u0000-\u001F\u007F]/.test(tenantText) || tenantText.length > 128) {
         counts.malformedTenantId++;
         continue;
