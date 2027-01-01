@@ -11,7 +11,7 @@ A. Install the helper bundle
    the Firestore REST adapter, synthetic test functions, and the read-only
    tenant data audit. It does not redefine existing application function names.
 
-B. Replace two existing functions in Code.gs
+B. Replace three existing functions in Code.gs
 1) Open:
    gas/patches/phase11Z_CORE_FUNCTION_REPLACEMENTS.gs.txt
 2) Replace the existing complete panggilAman function with the panggilAman
