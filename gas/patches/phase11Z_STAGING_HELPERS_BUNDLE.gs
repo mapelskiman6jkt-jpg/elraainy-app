@@ -1270,3 +1270,42 @@ function elrRunPhase11ZReadOnlyTenantDataAudit_() {
 
 // ===== END gas/patches/phase11Z_read_only_tenant_data_audit.gs =====
 
+
+
+/** One-click synthetic test runner; does not touch live data. */
+function elrRunPhase11ZAllSyntheticTests_() {
+  var previousAllow = ELR_IZIN_;
+  try {
+    ELR_IZIN_ = true;
+    var results = {
+      patchA: elrSecRunPatchATests_(),
+      positionalTenantGuard: elrSecRunPositionalTenantGuardTests_(),
+      rowTenantOwnership: elrSecRunRowTenantOwnershipTests_(),
+      firestoreSerialization: elrFbRunSerializationTests_()
+    };
+    var failed = 0;
+    Object.keys(results).forEach(function(k) { failed += Number(results[k].failed || 0); });
+    if (failed) throw new Error('PHASE11Z_SYNTHETIC_TESTS_FAILED: ' + JSON.stringify(results));
+    return { status: 'PASS', failed: 0, results: results };
+  } finally {
+    ELR_IZIN_ = previousAllow;
+  }
+}
+
+/** One-click staging validation: synthetic tests, read-only audit, Firestore round trip. */
+function elrRunPhase11ZStagingValidationFromEditor_() {
+  var synthetic = elrRunPhase11ZAllSyntheticTests_();
+  var audit = elrRunPhase11ZReadOnlyTenantDataAudit_();
+  var dataBlocked = false;
+  (audit.results || []).forEach(function(x) {
+    if (x.status !== 'OK' || Number(x.blankRecordId || 0) > 0 ||
+        Number(x.duplicateRecordIdWithinTenant || 0) > 0 ||
+        Number(x.blankTenantId || 0) > 0 || Number(x.malformedTenantId || 0) > 0) dataBlocked = true;
+  });
+  var firebase;
+  try { firebase = elrFbRunStagingRoundTripFromEditor_(); }
+  catch (e) { firebase = { status: 'BLOCKED', error: String(e && e.message || e).slice(0, 240) }; }
+  var firebasePassed = firebase && firebase.status === 'success' && firebase.cleanup === 'deleted';
+  return { status: synthetic.status === 'PASS' && !dataBlocked && firebasePassed ? 'PASS' : 'BLOCKED',
+    synthetic: synthetic, tenantDataAudit: audit, firebaseRoundTrip: firebase, dataAuditBlocked: dataBlocked };
+}
