@@ -1,0 +1,18 @@
+EL-RAAINY — STAGING FIRESTORE ADAPTER SETUP
+
+Only apply to the GAS staging/copy project. Do not change production.
+
+1) Add the contents of APPSSCRIPT_OAUTH_SCOPES_REQUIRED.json to the existing appsscript.json "oauthScopes" array. Merge with existing scopes; do not replace the manifest.
+2) In Google Cloud Console for project el-raainy, grant the Google account that owns/deploys the GAS web app the IAM role roles/datastore.user. Do not create a service-account key. Do not enable billing.
+3) Copy ELR_FIRESTORE_SERVER_ADAPTER_CANDIDATE.gs into a new .gs file in the staging GAS project.
+4) Add this property inside the existing HAK_AKSES_ object:
+   "elrFbRunStagingRoundTrip_": ["Super Admin", "Admin Sekolah"],
+   Preserve valid commas and all existing entries.
+5) Save. Run any function from the editor once to authorize the new scopes. Then access the staging app, log in as Admin Sekolah or Super Admin, and invoke the temporary route through the authenticated panggilAman gateway. The function performs create/read/update/list/delete against a random temporary document under the active registered tenant, and reports cleanup="deleted" only after cleanup succeeds.
+6) Remove the temporary HAK_AKSES_ route after the test. Keep the adapter helpers only if the staging test passes.
+
+Important:
+- The tenant ID is resolved read-only against the existing school master sheet. Numeric NPSN aliases resolve to the canonical SCH-... ID. Missing, ambiguous, or inactive school registry entries fail closed.
+- Firestore Security Rules stay deny-all. The adapter uses the GAS execution identity's OAuth token and Google Cloud IAM; no Firebase client API key or service-account private key is stored.
+- The test creates one random temporary Firestore document and deletes it in a finally cleanup. If cleanup fails, the function throws FIRESTORE_STAGE_CLEANUP_FAILED; check the Firestore console and remove only the exact temporary probe document.
+- No Cloud Storage bucket, billing activation, or migration of existing spreadsheet records is part of this setup.
