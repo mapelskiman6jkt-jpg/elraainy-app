@@ -235,3 +235,50 @@ function elrFbRunSerializationTests_() {
   reject('deep value', function() { var x = {}, p = x; for (var i = 0; i < 20; i++) { p.a = {}; p = p.a; } elrFbToValue_(x, 0); });
   return { suite: 'ELR_FIRESTORE_SERIALIZATION', passed: passed, failed: failed.length, failures: failed };
 }
+
+
+/** Delete one tenant-owned document with an update-time precondition. */
+function elrFbDeleteTenantDocument_(collection, documentId) {
+  var tenant = elrFbRequireSessionTenant_();
+  var url = elrFbDocumentUrl_(tenant, collection, documentId);
+  var read = elrFbRequest_('get', url);
+  if (read.notFound) return { deleted: false, notFound: true };
+  var doc = elrFbDecodeDocument_(read.data);
+  if (!doc || String(doc.idSekolah || '').toUpperCase() !== tenant) throw new Error('FIRESTORE_DOCUMENT_TENANT_MISMATCH');
+  if (!read.data.updateTime) throw new Error('FIRESTORE_UPDATE_TIME_MISSING');
+  var delUrl = url + '?currentDocument.updateTime=' + encodeURIComponent(read.data.updateTime);
+  elrFbRequest_('delete', delUrl);
+  return { deleted: true };
+}
+
+/**
+ * Explicit staging-only round trip. Creates a short-lived probe document,
+ * reads, updates, lists, and deletes it. Invoke only after OAuth scope and IAM
+ * are configured in the GAS staging copy. Requires an authenticated session
+ * because every operation derives tenant from ELR_SESI_AKTIF_.
+ */
+function elrFbRunStagingRoundTrip_() {
+  var tenant = elrFbRequireSessionTenant_();
+  var id = 'probe_' + Utilities.getUuid().replace(/-/g, '');
+  var collection = '__elr_staging_probe__';
+  var created = false, cleaned = false;
+  try {
+    elrFbCreateTenantDocument_(collection, id, { purpose: 'staging-connectivity-test', status: 'created' });
+    created = true;
+    var first = elrFbGetTenantDocument_(collection, id);
+    if (!first || first.idSekolah !== tenant || first.status !== 'created') throw new Error('FIRESTORE_STAGE_READ_VERIFY_FAILED');
+    elrFbPatchTenantDocument_(collection, id, { status: 'patched' });
+    var second = elrFbGetTenantDocument_(collection, id);
+    if (!second || second.status !== 'patched' || second.idSekolah !== tenant) throw new Error('FIRESTORE_STAGE_UPDATE_VERIFY_FAILED');
+    var listed = elrFbListTenantDocuments_(collection, 50);
+    if (!listed.some(function(x) { return x.id === id && x.data.idSekolah === tenant; })) throw new Error('FIRESTORE_STAGE_LIST_VERIFY_FAILED');
+    return { status: 'success', projectId: ELR_FB_CONFIG_.projectId, tenant: tenant, create: true, read: true, update: true, list: true, cleanup: 'pending' };
+  } finally {
+    if (created) {
+      var d = elrFbDeleteTenantDocument_(collection, id);
+      cleaned = !!d.deleted || !!d.notFound;
+    }
+    // A cleanup failure is surfaced in logs without document content or tokens.
+    if (created && !cleaned) throw new Error('FIRESTORE_STAGE_CLEANUP_FAILED');
+  }
+}
