@@ -898,8 +898,8 @@
               '<button type="button" onclick="adm_simpanKalender()" class="py-2 bg-sky-600 text-white font-black rounded-xl">Simpan Agenda & PDF</button>' +
             '</div><p id="kal-pdf-status" class="sm:col-span-4 text-xs font-bold text-slate-700">Pilih PDF lalu tekan Unggah PDF. Setelah tautan terisi, tekan Simpan Agenda & PDF.</p>' +
           '</div>' +
-          '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-sky-100 font-black text-[10px]"><tr><th class="p-2 border">Agenda</th><th class="p-2 border">Tahun Pelajaran</th><th class="p-2 border">Tautan</th></tr></thead><tbody class="divide-y">' +
-            kal.map(function(k) { var url = String(k.urlFile || '').trim(); var tautan = /^https:\/\//i.test(url) ? '<a href="' + adm_amanTeks(url) + '" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-lg bg-violet-700 text-white font-bold">Buka / Unduh PDF</a>' : '-'; return '<tr><td class="p-2 border font-bold">' + adm_amanTeks(k.judul) + '</td><td class="p-2 border">' + adm_amanTeks(k.tahunPelajaran || k.tahun_ajaran || ADM_DATA_CFG.tahunAjaran || '-') + '</td><td class="p-2 border">' + tautan + '</td></tr>'; }).join('') +
+          '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-sky-100 font-black text-[10px]"><tr><th class="p-2 border">Agenda</th><th class="p-2 border">Tahun Pelajaran</th><th class="p-2 border">Dokumen PDF</th><th class="p-2 border">Aksi</th></tr></thead><tbody class="divide-y">' +
+            kal.map(function(k) { var url = String(k.urlFile || '').trim(); var tautan = /^https:\/\//i.test(url) ? '<a href="' + adm_amanTeks(url) + '" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-lg bg-violet-700 text-white font-bold">Buka / Unduh PDF</a>' : '-'; return '<tr><td class="p-2 border font-bold">' + adm_amanTeks(k.judul) + '</td><td class="p-2 border">' + adm_amanTeks(k.tahunAjaran || k.tahun_ajaran || ADM_DATA_CFG.tahunAjaran || '-') + '</td><td class="p-2 border">' + tautan + '</td><td class="p-2 border text-center"><button type="button" onclick="adm_hapusKalender(\'' + adm_amanTeks(k.id) + '\')" class="px-3 py-1.5 rounded-lg bg-rose-700 text-white font-bold">Hapus</button></td></tr>'; }).join('') +
           '</tbody></table></div>' +
           '<div class="p-3 border rounded-2xl space-y-2"><div class="flex justify-between items-center"><b>Presensi GPS &amp; Selfie Guru (100 terbaru)</b><button type="button" onclick="adm_muatPresensiGuru()" class="px-3 py-1 bg-lime-700 text-white rounded-xl font-bold text-[10px]">Muat Ulang</button></div><div id="adm-presensi-list" class="overflow-auto max-h-64"></div></div>';
         adm_muatPresensiGuru();
@@ -1379,6 +1379,17 @@
       reader.readAsDataURL(file);
     }
 
+    function adm_hapusKalender(id) {
+      if (!id) return alert('ID agenda tidak tersedia; muat ulang data terlebih dahulu.');
+      if (!confirm('Hapus agenda kalender ini beserta tautannya dari daftar sekolah? File PDF di Google Drive tidak ikut dihapus.')) return;
+      elrRun().withSuccessHandler(function(res) {
+        if (!res || res.status !== 'success') return alert((res && res.message) || 'Agenda gagal dihapus.');
+        if (res.bundle) ADM_DATA_CFG = res.bundle;
+        alert(res.message || 'Agenda berhasil dihapus.');
+        adm_renderModul('GEOFENCE');
+      }).withFailureHandler(adm_tanganiSimpanGagal_).adminHapusKalenderAkademik(ADM_SCH_ID, id);
+    }
+
     function adm_simpanKalender() {
       var jdl = document.getElementById('kal-judul').value.trim();
       if (!jdl) return alert('Isi judul agenda kalender!');
@@ -1388,7 +1399,8 @@
         adm_renderModul('GEOFENCE');
       }).withFailureHandler(adm_tanganiSimpanGagal_).adminSimpanKalenderAkademik(ADM_SCH_ID, {
         judul: jdl,
-        semester: document.getElementById('kal-sem').value,
+        tahunPelajaran: document.getElementById('kal-ta').value.trim(),
+        semester: 'Setahun Penuh',
         urlFile: document.getElementById('kal-url').value.trim()
       });
     }
