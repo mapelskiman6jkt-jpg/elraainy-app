@@ -33,6 +33,12 @@ The isolated candidate `gas/patches/phase11Z_positional_tenant_guard_candidate.g
 3. Add synthetic negative tests for foreign-school row IDs and mixed-school result sets.
 4. Only after schema and runtime tests pass, prepare a small gateway integration patch for staging review.
 
+## Validation performed
+
+- Compared all 24 registered method names against the staged GAS source snapshot: 24 found, 0 missing; all 24 have `idSekolah` as their first declared parameter.
+- Ran the isolated Patch A + positional-guard synthetic JavaScript suite from the branch source: 11 passed, 0 failed.
+- These are local source/synthetic checks only. The suite was not executed inside Google Apps Script.
+
 ## Test boundary
 
-This checkpoint is a static source review. It is not a live GAS test, exploit test, migration, deployment, or proof of tenant isolation.
+This checkpoint is a static source review plus local synthetic validation. It is not a live GAS test, exploit test, migration, deployment, or proof of tenant isolation.
