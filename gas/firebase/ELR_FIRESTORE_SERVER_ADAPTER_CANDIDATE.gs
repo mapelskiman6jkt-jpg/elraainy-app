@@ -18,14 +18,35 @@ var ELR_FB_CONFIG_ = Object.freeze({
   maxDocumentBytes: 850000
 });
 
+function elrFbResolveRegisteredTenant_(rawTenant) {
+  var raw = String(rawTenant == null ? '' : rawTenant).trim().toUpperCase();
+  if (!raw || !/^(SCH-[A-Z0-9_-]{1,120}|[0-9]{6,10})$/.test(raw)) throw new Error('FIRESTORE_TENANT_INVALID');
+  if (typeof cariSheetBerisiData_ !== 'function') throw new Error('FIRESTORE_TENANT_REGISTRY_UNAVAILABLE');
+  var sh = cariSheetBerisiData_(['MASTER_SEKOLAH', 'DATA_SEKOLAH', 'SEKOLAH', 'TENANT'], 'MASTER_SEKOLAH');
+  if (!sh || sh.getLastRow() <= 1) throw new Error('FIRESTORE_TENANT_REGISTRY_EMPTY');
+  var rows = sh.getDataRange().getValues(), match = null;
+  for (var i = 1; i < rows.length; i++) {
+    var id = String(rows[i][0] || '').trim().toUpperCase();
+    var npsn = String(rows[i][1] || '').trim();
+    if (id === raw || npsn === raw) {
+      if (match) throw new Error('FIRESTORE_TENANT_REGISTRY_AMBIGUOUS');
+      match = rows[i];
+    }
+  }
+  if (!match) throw new Error('FIRESTORE_TENANT_NOT_REGISTERED');
+  if (String(match[4] || '').trim().toUpperCase() !== 'AKTIF') throw new Error('FIRESTORE_TENANT_INACTIVE');
+  var canonical = String(match[0] || '').trim().toUpperCase();
+  if (!/^SCH-[A-Z0-9_-]{1,120}$/.test(canonical)) throw new Error('FIRESTORE_TENANT_CANONICAL_ID_INVALID');
+  return canonical;
+}
+
 function elrFbRequireSessionTenant_() {
   var s = (typeof ELR_SESI_AKTIF_ !== 'undefined') ? ELR_SESI_AKTIF_ : null;
   if (!s || typeof s !== 'object') throw new Error('FIRESTORE_SESSION_REQUIRED');
-  var tenant = String(s.idSekolah || '').trim().toUpperCase();
-  if (!/^SCH-[A-Z0-9_-]{1,120}$/.test(tenant)) throw new Error('FIRESTORE_TENANT_INVALID');
-  if (typeof ELR_SEKOLAH_AKTIF_ !== 'undefined' &&
-      String(ELR_SEKOLAH_AKTIF_ || '').trim().toUpperCase() !== tenant) {
-    throw new Error('FIRESTORE_TENANT_CONTEXT_MISMATCH');
+  var tenant = elrFbResolveRegisteredTenant_(s.idSekolah);
+  if (typeof ELR_SEKOLAH_AKTIF_ !== 'undefined') {
+    var activeTenant = elrFbResolveRegisteredTenant_(ELR_SEKOLAH_AKTIF_);
+    if (activeTenant !== tenant) throw new Error('FIRESTORE_TENANT_CONTEXT_MISMATCH');
   }
   return tenant;
 }
