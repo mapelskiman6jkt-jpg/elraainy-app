@@ -187,17 +187,22 @@ function elrFbListTenantDocuments_(collection, pageSize) {
   var tenant = elrFbRequireSessionTenant_();
   var col = elrFbSafeSegment_(collection, 'collection');
   var limit = Math.max(1, Math.min(Number(pageSize || 100), 500));
-  var url = elrFbRootUrl_() + '/tenants/' + encodeURIComponent(tenant) + '/' + encodeURIComponent(col) + '?pageSize=' + limit;
-  var r = elrFbRequest_('get', url);
-  if (r.notFound) return [];
-  var docs = r.data.documents || [];
-  var out = [];
-  docs.forEach(function(doc) {
-    var decoded = elrFbDecodeDocument_(doc);
-    if (decoded && String(decoded.idSekolah || '').toUpperCase() === tenant) {
-      out.push({ id: String(doc.name || '').split('/').pop(), data: decoded });
-    }
-  });
+  var out = [], token = '', pages = 0;
+  do {
+    var url = elrFbRootUrl_() + '/tenants/' + encodeURIComponent(tenant) + '/' + encodeURIComponent(col) + '?pageSize=' + limit;
+    if (token) url += '&pageToken=' + encodeURIComponent(token);
+    var r = elrFbRequest_('get', url);
+    if (r.notFound) return out;
+    (r.data.documents || []).forEach(function(doc) {
+      var decoded = elrFbDecodeDocument_(doc);
+      if (decoded && String(decoded.idSekolah || '').toUpperCase() === tenant) {
+        out.push({ id: String(doc.name || '').split('/').pop(), data: decoded });
+      }
+    });
+    token = String(r.data.nextPageToken || '');
+    pages++;
+  } while (token && pages < 20);
+  if (token) throw new Error('FIRESTORE_LIST_PAGE_LIMIT_REACHED');
   return out;
 }
 
