@@ -262,6 +262,7 @@ function elrFbRunStagingRoundTrip_() {
   var id = 'probe_' + Utilities.getUuid().replace(/-/g, '');
   var collection = '__elr_staging_probe__';
   var created = false, cleaned = false;
+  var result = null;
   try {
     elrFbCreateTenantDocument_(collection, id, { purpose: 'staging-connectivity-test', status: 'created' });
     created = true;
@@ -272,13 +273,14 @@ function elrFbRunStagingRoundTrip_() {
     if (!second || second.status !== 'patched' || second.idSekolah !== tenant) throw new Error('FIRESTORE_STAGE_UPDATE_VERIFY_FAILED');
     var listed = elrFbListTenantDocuments_(collection, 50);
     if (!listed.some(function(x) { return x.id === id && x.data.idSekolah === tenant; })) throw new Error('FIRESTORE_STAGE_LIST_VERIFY_FAILED');
-    return { status: 'success', projectId: ELR_FB_CONFIG_.projectId, tenant: tenant, create: true, read: true, update: true, list: true, cleanup: 'pending' };
+    result = { status: 'success', projectId: ELR_FB_CONFIG_.projectId, tenant: tenant, create: true, read: true, update: true, list: true };
   } finally {
     if (created) {
       var d = elrFbDeleteTenantDocument_(collection, id);
       cleaned = !!d.deleted || !!d.notFound;
     }
-    // A cleanup failure is surfaced in logs without document content or tokens.
     if (created && !cleaned) throw new Error('FIRESTORE_STAGE_CLEANUP_FAILED');
   }
+  result.cleanup = 'deleted';
+  return result;
 }
