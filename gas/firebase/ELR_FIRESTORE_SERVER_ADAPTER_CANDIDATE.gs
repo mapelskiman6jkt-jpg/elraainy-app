@@ -46,6 +46,7 @@ function elrFbResolveRegisteredTenant_(rawTenant) {
 }
 
 function elrFbRequireSessionTenant_() {
+  if (typeof wajibIzin_ === 'function') wajibIzin_();
   var s = (typeof ELR_SESI_AKTIF_ !== 'undefined') ? ELR_SESI_AKTIF_ : null;
   if (!s || typeof s !== 'object') throw new Error('FIRESTORE_SESSION_REQUIRED');
   var tenant = elrFbResolveRegisteredTenant_(s.idSekolah);
