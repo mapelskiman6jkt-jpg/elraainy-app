@@ -116,11 +116,23 @@ function mapelSimpanReviewNilaiEsai(idSekolah, payload) {
     message: 'Nilai ' + nilaiFinal + ' (' + String(asal[5] || '-') + ' - ' + namaTarget + ') disimpan dan dikirim ke Rapor.' };
 }
 
+/**
+ * Refuses the legacy hard-coded BK PIN fallback. The existing verifier remains
+ * responsible for comparison and throttling only when a Script Property exists.
+ */
+function elrSecCheckBkPinConfigured_(pin) {
+  var configured = PropertiesService.getScriptProperties().getProperty('PIN_BRANKAS_BK');
+  if (!configured || !String(configured).trim()) {
+    return 'PIN Brankas BK belum dikonfigurasi oleh administrator. Akses privat ditutup sementara.';
+  }
+  return periksaPinBrankasBk_(pin);
+}
+
 /** Replacement for bkGetDaftarBerkasPrivat. */
 function bkGetDaftarBerkasPrivat(idSekolah, pin) {
   wajibIzin_();
   var tenant = elrSecRequireActiveTenantForPatchB_(idSekolah);
-  var tolak = periksaPinBrankasBk_(pin);
+  var tolak = elrSecCheckBkPinConfigured_(pin);
   if (tolak) return { status: 'error', message: tolak };
   var s = getSheetToleran('berkas_konseling_bk'), d = s.getDataRange().getValues(), list = [];
   for (var i = 1; i < d.length; i++) if (d[i][0] && elrSecRowMatchesTenantPatchB_(d[i], tenant, 1)) {
