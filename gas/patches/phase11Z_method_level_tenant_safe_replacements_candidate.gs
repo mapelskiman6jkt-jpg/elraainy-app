@@ -30,8 +30,8 @@ function elrSecRowMatchesTenantPatchB_(row, tenant, tenantColumnIndex) {
   catch (e) { return false; }
 }
 
-/** Replacement for mapelGetJawabanEsaiUntukReview. */
-function mapelGetJawabanEsaiUntukReview(idSekolah, filterKelas, filterKategori, semester) {
+/** Replacement for elrSecOverrideMapelGetJawabanEsaiUntukReview_. */
+function elrSecOverrideMapelGetJawabanEsaiUntukReview_(idSekolah, filterKelas, filterKategori, semester) {
   wajibIzin_();
   var tenant = elrSecRequireActiveTenantForPatchB_(idSekolah);
   var sJwb = getSheetToleran('jawaban_ujian_siswa');
@@ -70,8 +70,8 @@ function mapelGetJawabanEsaiUntukReview(idSekolah, filterKelas, filterKategori, 
   return out;
 }
 
-/** Replacement for mapelSimpanReviewNilaiEsai. */
-function mapelSimpanReviewNilaiEsai(idSekolah, payload) {
+/** Replacement for elrSecOverrideMapelSimpanReviewNilaiEsai_. */
+function elrSecOverrideMapelSimpanReviewNilaiEsai_(idSekolah, payload) {
   wajibIzin_();
   var tenant = elrSecRequireActiveTenantForPatchB_(idSekolah);
   payload = payload && typeof payload === 'object' ? payload : {};
@@ -128,8 +128,8 @@ function elrSecCheckBkPinConfigured_(pin) {
   return periksaPinBrankasBk_(pin);
 }
 
-/** Replacement for bkGetDaftarBerkasPrivat. */
-function bkGetDaftarBerkasPrivat(idSekolah, pin) {
+/** Replacement for elrSecOverrideBkGetDaftarBerkasPrivat_. */
+function elrSecOverrideBkGetDaftarBerkasPrivat_(idSekolah, pin) {
   wajibIzin_();
   var tenant = elrSecRequireActiveTenantForPatchB_(idSekolah);
   var tolak = elrSecCheckBkPinConfigured_(pin);
@@ -141,8 +141,8 @@ function bkGetDaftarBerkasPrivat(idSekolah, pin) {
   return { status: 'success', list: list };
 }
 
-/** Replacement for getLaporanKonselingLintasRole. */
-function getLaporanKonselingLintasRole(idSekolah) {
+/** Replacement for elrSecOverrideGetLaporanKonselingLintasRole_. */
+function elrSecOverrideGetLaporanKonselingLintasRole_(idSekolah) {
   wajibIzin_();
   var tenant = elrSecRequireActiveTenantForPatchB_(idSekolah);
   var s = getSheetToleran('laporan_konseling_lintas_role'), d = s.getDataRange().getValues(), list = [];
@@ -152,8 +152,8 @@ function getLaporanKonselingLintasRole(idSekolah) {
   return list;
 }
 
-/** Replacement for piketGetDaftarKeterlambatan. */
-function piketGetDaftarKeterlambatan(idSekolah) {
+/** Replacement for elrSecOverridePiketGetDaftarKeterlambatan_. */
+function elrSecOverridePiketGetDaftarKeterlambatan_(idSekolah) {
   wajibIzin_();
   var tenant = elrSecRequireActiveTenantForPatchB_(idSekolah);
   var sTelat = getSheetToleran('catatan_keterlambatan_piket'), d = sTelat.getDataRange().getValues(), list = [];
@@ -164,8 +164,8 @@ function piketGetDaftarKeterlambatan(idSekolah) {
   return list;
 }
 
-/** Replacement for piketSetujuiDispensasiSiswa. */
-function piketSetujuiDispensasiSiswa(idSekolah, idDisp, namaSiswa, kelas, kegiatan) {
+/** Replacement for elrSecOverridePiketSetujuiDispensasiSiswa_. */
+function elrSecOverridePiketSetujuiDispensasiSiswa_(idSekolah, idDisp, namaSiswa, kelas, kegiatan) {
   wajibIzin_();
   var tenant = elrSecRequireActiveTenantForPatchB_(idSekolah);
   var sDisp = getSheetToleran('surat_dispensasi_kegiatan'), d = sDisp.getDataRange().getValues();
@@ -186,8 +186,8 @@ function piketSetujuiDispensasiSiswa(idSekolah, idDisp, namaSiswa, kelas, kegiat
   return { status: 'success', message: 'Dispensasi disetujui! Status [I] + keterangan otomatis tercentang di seluruh Guru Mapel hari ini.' };
 }
 
-/** Replacement for universalSimpanDokumenPeran. */
-function universalSimpanDokumenPeran(idSekolah, payload) {
+/** Replacement for elrSecOverrideUniversalSimpanDokumenPeran_. */
+function elrSecOverrideUniversalSimpanDokumenPeran_(idSekolah, payload) {
   wajibIzin_();
   var tenant = elrSecRequireActiveTenantForPatchB_(idSekolah);
   payload = payload && typeof payload === 'object' ? payload : {};
@@ -212,8 +212,8 @@ function universalSimpanDokumenPeran(idSekolah, payload) {
     message: 'Dokumen berhasil diimpor & disimpan (' + lines.length + ' baris terbaca)!' };
 }
 
-/** Replacement for universalBacaDokumenPeran. */
-function universalBacaDokumenPeran(idSekolah, peran) {
+/** Replacement for elrSecOverrideUniversalBacaDokumenPeran_. */
+function elrSecOverrideUniversalBacaDokumenPeran_(idSekolah, peran) {
   wajibIzin_();
   var tenant = elrSecRequireActiveTenantForPatchB_(idSekolah);
   var sDoc = getSheetToleran('ARSIP_DOKUMEN_LINTAS_PERAN');
@@ -227,4 +227,18 @@ function universalBacaDokumenPeran(idSekolah, peran) {
     }
   }
   return out;
+}
+
+/** Map only the eight reviewed overrides; all other methods keep original behavior. */
+function elrSecGetMethodOverrides_() {
+  return {
+    mapelGetJawabanEsaiUntukReview: elrSecOverrideMapelGetJawabanEsaiUntukReview_,
+    mapelSimpanReviewNilaiEsai: elrSecOverrideMapelSimpanReviewNilaiEsai_,
+    bkGetDaftarBerkasPrivat: elrSecOverrideBkGetDaftarBerkasPrivat_,
+    getLaporanKonselingLintasRole: elrSecOverrideGetLaporanKonselingLintasRole_,
+    piketGetDaftarKeterlambatan: elrSecOverridePiketGetDaftarKeterlambatan_,
+    piketSetujuiDispensasiSiswa: elrSecOverridePiketSetujuiDispensasiSiswa_,
+    universalSimpanDokumenPeran: elrSecOverrideUniversalSimpanDokumenPeran_,
+    universalBacaDokumenPeran: elrSecOverrideUniversalBacaDokumenPeran_
+  };
 }
