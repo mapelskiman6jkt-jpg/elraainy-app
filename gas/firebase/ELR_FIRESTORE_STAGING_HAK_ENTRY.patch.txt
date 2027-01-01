@@ -1,0 +1,6 @@
+// Add this one property inside the existing HAK_AKSES_ object in GAS STAGING only:
+"elrFbRunStagingRoundTrip_": ["Super Admin", "Admin Sekolah"],
+
+// Keep the surrounding commas valid. Do not replace the whole HAK_AKSES_ map.
+// This temporary route must be removed after the staging round-trip test passes.
+// Invoke it only through panggilAman with an authenticated staging session.
