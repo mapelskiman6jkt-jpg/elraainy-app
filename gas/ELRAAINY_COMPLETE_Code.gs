@@ -2135,7 +2135,7 @@ function adminHapusKalenderAkademik(idSekolah, idKalender) {
   // Hapus PDF hanya bila file berada di folder khusus milik aplikasi untuk sekolah ini.
   // Tautan Drive eksternal/manual tidak disentuh.
   var pdfDihapus = false;
-  var m = urlFile.match(/\\/d\\/([A-Za-z0-9_-]+)/) || urlFile.match(/[?&]id=([A-Za-z0-9_-]+)/);
+  var m = urlFile.match(/\/d\/([A-Za-z0-9_-]+)/) || urlFile.match(/[?&]id=([A-Za-z0-9_-]+)/);
   if (m && m[1]) {
     try {
       var file = DriveApp.getFileById(m[1]);
