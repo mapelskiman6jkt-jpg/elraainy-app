@@ -12,10 +12,10 @@ Target: GAS STAGING/COPY ONLY. Never use this procedure on production.
 
 2. FIRESTORE OAUTH AND IAM (NO BILLING)
 - In the GAS staging project's Project Settings, show appsscript.json.
-- Merge these two scopes into the existing oauthScopes array; keep every existing scope:
-  https://www.googleapis.com/auth/script.external_request
-  https://www.googleapis.com/auth/datastore
-- Save appsscript.json. Do not replace it with the two-scope snippet.
+- The complete staging manifest, preserving the current timezone, Drive advanced service, runtime, and web-app settings while declaring the scopes used by the complete Code.gs, is provided at:
+  gas/firebase/STAGING_APPS_SCRIPT_MANIFEST.json
+- Compare it with the staging project's current appsscript.json. Replace the manifest contents only in the staging copy, and do not change the production project. The declared scopes are Drive, Sheets, Docs, Forms, external requests, Apps Script triggers, active-user email, and Firestore datastore.
+- Save appsscript.json. If additional scopes were already present in the user's staging manifest, retain them too; do not remove any scope needed by local additions.
 - In Google Cloud project el-raainy, grant the Google account that owns/runs the staging GAS project roles/datastore.user.
 - Do not create a service-account key, Cloud Storage bucket, or enable billing.
 - Run a function once from the GAS editor and approve the requested scopes.
