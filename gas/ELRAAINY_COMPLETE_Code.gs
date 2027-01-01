@@ -9125,7 +9125,7 @@ function elrFbDeleteTenantDocument_(collection, documentId) {
 function elrFbRunStagingRoundTrip_() {
   var tenant = elrFbRequireSessionTenant_();
   var id = 'probe_' + Utilities.getUuid().replace(/-/g, '');
-  var collection = '__elr_staging_probe__';
+  var collection = 'elr_staging_probe';
   var created = false, cleaned = false;
   var result = null;
   try {
@@ -9225,7 +9225,7 @@ function elrRunPhase11ZReadOnlyTenantDataAudit_() {
     var lastRow = sh.getLastRow();
     var lastCol = sh.getLastColumn();
     if (lastRow < 1 || lastCol < 1) {
-      results.push({ sheet: spec.sheet, status: 'EMPTY_NO_HEADER', dataRows: 0 });
+      results.push({ sheet: spec.sheet, status: 'EMPTY_NO_DATA', dataRows: 0, note: 'Sheet kosong; tidak ada baris untuk diaudit.' });
       return;
     }
     var values = sh.getRange(1, 1, lastRow, lastCol).getValues();
@@ -9336,7 +9336,7 @@ function elrRunPhase11ZStagingValidationFromEditor_() {
   var audit = elrRunPhase11ZReadOnlyTenantDataAudit_();
   var dataBlocked = false;
   (audit.results || []).forEach(function(x) {
-    if (x.status !== 'OK' || Number(x.blankRecordId || 0) > 0 ||
+    if ((x.status !== 'OK' && !(x.status === 'EMPTY_NO_DATA' && Number(x.dataRows || 0) === 0)) || Number(x.blankRecordId || 0) > 0 ||
         Number(x.duplicateRecordIdWithinTenant || 0) > 0 ||
         Number(x.blankTenantId || 0) > 0 || Number(x.malformedTenantId || 0) > 0) dataBlocked = true;
   });
