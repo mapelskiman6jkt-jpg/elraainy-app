@@ -890,7 +890,7 @@
           '</div>' +
           '<div class="p-3 bg-sky-50 border border-sky-200 rounded-2xl grid grid-cols-1 sm:grid-cols-4 gap-2">' +
             '<input type="text" id="kal-judul" placeholder="Agenda Kalender Akademik..." class="p-2 border rounded-xl bg-white font-bold">' +
-            '<input type="text" id="kal-sem" value="Semester Ganjil" class="p-2 border rounded-xl bg-white">' +
+            '<input type="text" id="kal-ta" value="' + adm_amanTeks((ADM_DATA_CFG && ADM_DATA_CFG.tahunAjaran) || '2026/2027') + '" placeholder="Tahun Pelajaran (contoh 2026/2027)" class="p-2 border rounded-xl bg-white font-bold">' +
             '<input type="text" id="kal-url" placeholder="Tautan PDF / Google Drive (opsional)..." class="p-2 border rounded-xl bg-white">' +
             '<div class="sm:col-span-4 grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">' +
               '<label class="text-xs font-bold">Lampirkan PDF kalender (maks. 5 MB)<input type="file" id="kal-pdf-file" accept="application/pdf,.pdf" class="block w-full mt-1 p-2 border rounded-xl bg-white text-xs"></label>' +
@@ -898,8 +898,8 @@
               '<button type="button" onclick="adm_simpanKalender()" class="py-2 bg-sky-600 text-white font-black rounded-xl">Simpan Agenda & PDF</button>' +
             '</div><p id="kal-pdf-status" class="sm:col-span-4 text-xs font-bold text-slate-700">Pilih PDF lalu tekan Unggah PDF. Setelah tautan terisi, tekan Simpan Agenda & PDF.</p>' +
           '</div>' +
-          '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-sky-100 font-black text-[10px]"><tr><th class="p-2 border">Agenda</th><th class="p-2 border">Semester</th><th class="p-2 border">Tautan</th></tr></thead><tbody class="divide-y">' +
-            kal.map(function(k) { var url = String(k.urlFile || '').trim(); var tautan = /^https:\/\//i.test(url) ? '<a href="' + adm_amanTeks(url) + '" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-lg bg-violet-700 text-white font-bold">Buka / Unduh PDF</a>' : '-'; return '<tr><td class="p-2 border font-bold">' + adm_amanTeks(k.judul) + '</td><td class="p-2 border">' + adm_amanTeks(k.semester) + '</td><td class="p-2 border">' + tautan + '</td></tr>'; }).join('') +
+          '<div class="border rounded-2xl overflow-auto"><table class="w-full text-left border-collapse"><thead class="bg-sky-100 font-black text-[10px]"><tr><th class="p-2 border">Agenda</th><th class="p-2 border">Tahun Pelajaran</th><th class="p-2 border">Tautan</th></tr></thead><tbody class="divide-y">' +
+            kal.map(function(k) { var url = String(k.urlFile || '').trim(); var tautan = /^https:\/\//i.test(url) ? '<a href="' + adm_amanTeks(url) + '" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-lg bg-violet-700 text-white font-bold">Buka / Unduh PDF</a>' : '-'; return '<tr><td class="p-2 border font-bold">' + adm_amanTeks(k.judul) + '</td><td class="p-2 border">' + adm_amanTeks(k.tahunPelajaran || k.tahun_ajaran || ADM_DATA_CFG.tahunAjaran || '-') + '</td><td class="p-2 border">' + tautan + '</td></tr>'; }).join('') +
           '</tbody></table></div>' +
           '<div class="p-3 border rounded-2xl space-y-2"><div class="flex justify-between items-center"><b>Presensi GPS &amp; Selfie Guru (100 terbaru)</b><button type="button" onclick="adm_muatPresensiGuru()" class="px-3 py-1 bg-lime-700 text-white rounded-xl font-bold text-[10px]">Muat Ulang</button></div><div id="adm-presensi-list" class="overflow-auto max-h-64"></div></div>';
         adm_muatPresensiGuru();
