@@ -18,7 +18,11 @@ B. Replace four existing functions in Code.gs
    function in that file.
 3) Replace the existing complete pasangSesi_ function with the pasangSesi_
    function in that file.
-4) Do not paste duplicate definitions alongside the originals. Preserve all
+4) Replace the existing complete barisSekolahLain_ helper with the version
+   in that file. It recognizes numeric NPSN aliases as well as SCH- IDs.
+5) Replace the existing complete daftarArgSekolahLain_ helper with the version
+   in that file. It prevents numeric NPSN aliases from bypassing the gateway.
+6) Do not paste duplicate definitions alongside the originals. Preserve all
    other Code.gs functions and all existing HAK_AKSES_ entries.
 
 The new panggilAman preserves existing role checks, student/parent argument
