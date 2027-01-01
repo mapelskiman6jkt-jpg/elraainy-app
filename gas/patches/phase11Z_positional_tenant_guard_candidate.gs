@@ -208,6 +208,9 @@ function elrSecRunPositionalTenantGuardTests_() {
   check('registered first argument accepted', function() {
     elrSecAssertRegisteredMethodTenant_('piketGetMasterKelasSiswaGuru', ['sch-a'], sesiA);
   });
+  check('numeric NPSN alias matches canonical tenant', function() {
+    elrSecAssertRegisteredMethodTenant_('piketGetMasterKelasSiswaGuru', ['10304050'], { idSekolah: 'SCH-10304050', role: 'Guru Piket' });
+  });
   check('registered Humas positional tenant accepted', function() {
     elrSecAssertRegisteredMethodTenant_('humasSimpanPengumuman', ['SCH-A', { judul: 'Uji' }], sesiA);
   });
@@ -219,6 +222,9 @@ function elrSecRunPositionalTenantGuardTests_() {
   });
   check('cross-role document read tenant precondition accepted', function() {
     elrSecAssertRegisteredMethodTenant_('universalBacaDokumenPeran', ['SCH-A', 'Guru'], sesiA);
+  });
+  check('nested numeric NPSN alias matches canonical tenant', function() {
+    elrSecAssertRegisteredMethodTenant_('siswaKirimJawabanUjianDanRemedial', ['SCH-10304050', { data: { idSekolah: '10304050' } }], { idSekolah: 'SCH-10304050', role: 'Siswa' });
   });
   check('registered student payload same tenant accepted', function() {
     elrSecAssertRegisteredMethodTenant_('siswaKirimJawabanUjianDanRemedial', ['SCH-A', { data: { idSekolah: 'SCH-A' } }], { idSekolah: 'SCH-A', role: 'Siswa' });
