@@ -1412,10 +1412,21 @@
         if (status) status.textContent = 'PDF siap. Menyimpan agenda dan tautan PDF...';
         elrRun().withSuccessHandler(function(res) {
           if (!res || res.status !== 'success' || !res.bundle) return selesaiGagal((res && res.message) || 'Agenda gagal disimpan.');
+          // Jangan tampilkan sukses hanya karena server mengembalikan status success.
+          // Pastikan bundle hasil baca ulang benar-benar memuat agenda dan URL PDF yang baru disimpan.
+          var daftarTersimpan = Array.isArray(res.bundle.kalenderList) ? res.bundle.kalenderList : [];
+          var cocokTersimpan = daftarTersimpan.some(function(item) {
+            return String(item.judul || '').trim() === judul &&
+              String(item.tahunAjaran || item.tahun_ajaran || '').replace(/-/g, '/') === tahun.replace(/-/g, '/') &&
+              String(item.urlFile || '').trim() === String(urlPdf || '').trim();
+          });
+          if (!cocokTersimpan) {
+            return selesaiGagal('Server mengaku menyimpan agenda, tetapi pemeriksaan ulang belum menemukan tautan PDF pada daftar kalender. Jangan unggah ulang dulu; muat ulang data dan periksa Drive.');
+          }
           ADM_DATA_CFG = res.bundle;
-          if (status) status.textContent = 'Berhasil: agenda dan tautan PDF sudah tersimpan. Periksa tombol Buka / Unduh PDF pada daftar.';
+          if (status) status.textContent = 'Terverifikasi: agenda dan tautan PDF tersimpan. Tombol Buka / Unduh PDF tersedia pada daftar.';
           adm_renderModul('GEOFENCE');
-          alert('Kalender Akademik Tahun Pelajaran ' + tahun + ' berhasil disimpan beserta tautan PDF.');
+          alert('Berhasil dan terverifikasi: agenda serta tautan PDF sudah tersimpan.');
         }).withFailureHandler(function(err) { selesaiGagal('Gagal menyimpan agenda: ' + ((err && err.message) || err)); }).adminSimpanKalenderAkademik(ADM_SCH_ID, {
           judul: judul, tahunPelajaran: tahun, semester: 'Setahun Penuh', urlFile: urlPdf
         });
