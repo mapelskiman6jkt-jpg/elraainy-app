@@ -1,0 +1,15 @@
+/*
+ * EL-RAAINY Phase 11Z — immutable account ID enrichment.
+ *
+ * In pasangSesi_(idSekolah, hasil), preserve the existing session fields and
+ * add userId only when verifikasiLogin_ returned a stable idUser:
+ *
+ *   userId: u.idUser ? String(u.idUser).trim() : '',
+ *
+ * Do not synthesize userId from username, display name, class, or row index.
+ * Built-in bootstrap accounts without idUser keep an empty userId.
+ * Preview and Exambro sessions are created elsewhere and remain unverified.
+ *
+ * This is additive to the server-side Cache session. Do not send userId as a
+ * client-controlled argument and do not change the login response shape.
+ */
