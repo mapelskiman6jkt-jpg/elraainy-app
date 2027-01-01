@@ -1484,7 +1484,7 @@
   }
   // Baris teks dari file HTML (hasil ekspor aplikasi ini) atau CSV/TXT: dibaca langsung di perangkat.
   function elrIoBarisDariTeks_(teks) {
-    if (/^?\s*</.test(teks)) {
+    if (/^\s*</.test(teks)) {
       var d = new DOMParser().parseFromString(teks, 'text/html'), out = [], tr = d.querySelectorAll('tr');
       Array.prototype.forEach.call(tr, function(r) { out.push(Array.prototype.map.call(r.cells, function(c) { return c.textContent.replace(/\s+/g, ' ').trim(); }).join('\t')); });
       return out.length ? out : (d.body.textContent || '').split(/\n+/);
@@ -1560,7 +1560,7 @@
       var awal = new FileReader();
       awal.onload = function() {
         var kepalaTeks = String(awal.result);
-        if (/\.(csv|txt)$/i.test(f.name) || /^?\s*<(html|!doctype|table)/i.test(kepalaTeks)) {
+        if (/\.(csv|txt)$/i.test(f.name) || /^\s*<(html|!doctype|table)/i.test(kepalaTeks)) {
           var penuh = new FileReader(); penuh.onload = function() { tampilkan(elrIoBarisDariTeks_(String(penuh.result))); }; penuh.readAsText(f); return;
         }
         var biner = new FileReader(); biner.onload = function() { keServer({ b64File: biner.result, fileName: f.name, mimeType: f.type }); }; biner.readAsDataURL(f);
