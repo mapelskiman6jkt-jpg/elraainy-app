@@ -223,6 +223,9 @@ function elrSecRunPositionalTenantGuardTests_() {
   check('registered student payload same tenant accepted', function() {
     elrSecAssertRegisteredMethodTenant_('siswaKirimJawabanUjianDanRemedial', ['SCH-A', { data: { idSekolah: 'SCH-A' } }], { idSekolah: 'SCH-A', role: 'Siswa' });
   });
+  reject('Super Admin cross-tenant is denied by default', function() {
+    elrSecAssertRegisteredMethodTenant_('universalBacaDokumenPeran', ['SCH-B', 'Semua'], { idSekolah: 'SCH-A', role: 'Super Admin' });
+  });
   reject('foreign positional tenant rejected', function() {
     elrSecAssertRegisteredMethodTenant_('piketGetMasterKelasSiswaGuru', ['SCH-B'], sesiA);
   });
