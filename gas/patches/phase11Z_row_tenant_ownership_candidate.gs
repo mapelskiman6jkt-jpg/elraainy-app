@@ -94,6 +94,11 @@ function elrSecRunRowTenantOwnershipTests_() {
     var got = elrSecFilterRowsByTenant_(rows, 'SCH-B', 'id_sekolah');
     if (got.length !== 1 || got[0].row[0] !== 'J-2') throw new Error('baris asing/legacy lolos');
   });
+  check('numeric NPSN alias resolves to canonical tenant', function() {
+    var numericRows = [['id', 'id_sekolah'], ['N1', '10304050'], ['N2', '22222222']];
+    var got = elrSecFilterRowsByTenant_(numericRows, 'SCH-10304050', 'id_sekolah');
+    if (got.length !== 1 || got[0].row[0] !== 'N1') throw new Error('alias tenant row tidak cocok');
+  });
   check('unique same-tenant record resolved', function() {
     var got = elrSecFindUniqueTenantRow_(rows, 'id_jawaban', 'J-1', 'SCH-A');
     if (!got || got.sheetRow !== 2) throw new Error('baris tidak ditemukan');
