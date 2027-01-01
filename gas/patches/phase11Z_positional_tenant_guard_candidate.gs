@@ -201,6 +201,10 @@ function elrSecRunPositionalTenantGuardTests_() {
   check('complete HAK idSekolah registry has 137 methods', function() {
     if (Object.keys(elrSecTenantArgRegistry_()).length !== 137) throw new Error('registry count mismatch');
   });
+  check('all registered tenant positions are argument zero', function() {
+    var r = elrSecTenantArgRegistry_();
+    Object.keys(r).forEach(function(k) { if (r[k] !== 0) throw new Error('tenant index mismatch: ' + k); });
+  });
   check('registered first argument accepted', function() {
     elrSecAssertRegisteredMethodTenant_('piketGetMasterKelasSiswaGuru', ['sch-a'], sesiA);
   });
