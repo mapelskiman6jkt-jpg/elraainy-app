@@ -2,15 +2,13 @@
  * EL-RAAINY Phase 11Z — single-file staging helper bundle.
  *
  * Add this as ONE new .gs file to the GAS staging/copy project.
- * It contains only additive helper functions and uniquely named method
- * overrides; it does not redefine existing application function names.
+ * It contains additive helpers, the full 137-method tenant registry, eight
+ * uniquely named row-safe overrides, Firestore server adapter, and read-only
+ * data audit. It does not redefine existing application function names.
  *
- * Still required separately:
- * - Replace panggilAman with phase11Z_panggilAman_replacement_candidate.gs
- * - Replace pasangSesi_ with phase11Z_pasangSesi_user_id_replacement_candidate.gs
- *
- * Do not install in production. Firestore round-trip test is explicit and
- * owner-run; it writes one temporary document and deletes it.
+ * Separately replace the existing panggilAman, pasangSesi_, and
+ * barisSekolahLain_ definitions using phase11Z_CORE_FUNCTION_REPLACEMENTS.gs.txt.
+ * Do not install in production before all staging tests pass.
  */
 
 // ===== BEGIN gas/patches/phase11Z_identity_tenant_helpers.gs =====
@@ -1152,7 +1150,7 @@ function elrFbRunStagingRoundTripFromEditor_() {
 // ===== END gas/firebase/ELR_FIRESTORE_SERVER_ADAPTER_CANDIDATE.gs =====
 
 
-// ===== BEGIN read-only staging data audit =====
+// ===== BEGIN gas/patches/phase11Z_read_only_tenant_data_audit.gs =====
 /**
  * EL-RAAINY Phase 11Z — READ-ONLY staging data audit.
  *
@@ -1265,4 +1263,5 @@ function elrRunPhase11ZReadOnlyTenantDataAudit_() {
   return report;
 }
 
-// ===== END read-only staging data audit =====
+// ===== END gas/patches/phase11Z_read_only_tenant_data_audit.gs =====
+
