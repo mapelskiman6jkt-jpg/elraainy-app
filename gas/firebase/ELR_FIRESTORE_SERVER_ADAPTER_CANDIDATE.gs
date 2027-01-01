@@ -150,7 +150,7 @@ function elrFbCreateTenantDocument_(collection, documentId, data) {
   var url = elrFbDocumentUrl_(tenant, collection, documentId);
   var r = elrFbRequest_('get', url);
   if (!r.notFound) throw new Error('FIRESTORE_DOCUMENT_ALREADY_EXISTS');
-  var created = elrFbRequest_('patch', url, { fields: fields });
+  var created = elrFbRequest_('patch', url, { fields: fields, currentDocument: { exists: false } });
   var decoded = elrFbDecodeDocument_(created.data);
   if (!decoded || decoded.idSekolah !== tenant) throw new Error('FIRESTORE_CREATE_VERIFY_FAILED');
   return { id: String(documentId), idSekolah: tenant, created: true };
@@ -162,8 +162,10 @@ function elrFbPatchTenantDocument_(collection, documentId, patch) {
   if (!patch || typeof patch !== 'object' || Array.isArray(patch)) throw new Error('FIRESTORE_PATCH_INVALID');
   if (Object.prototype.hasOwnProperty.call(patch, 'idSekolah') &&
       String(patch.idSekolah || '').trim().toUpperCase() !== tenant) throw new Error('FIRESTORE_PAYLOAD_TENANT_MISMATCH');
-  var current = elrFbGetTenantDocument_(collection, documentId);
-  if (!current) throw new Error('FIRESTORE_DOCUMENT_NOT_FOUND');
+  var read = elrFbRequest_('get', elrFbDocumentUrl_(tenant, collection, documentId));
+  if (read.notFound) throw new Error('FIRESTORE_DOCUMENT_NOT_FOUND');
+  var current = elrFbDecodeDocument_(read.data);
+  if (!current || String(current.idSekolah || '').toUpperCase() !== tenant) throw new Error('FIRESTORE_DOCUMENT_TENANT_MISMATCH');
   var safe = {};
   Object.keys(patch).forEach(function(k) {
     if (k === 'idSekolah' || k === 'createdAt') return;
@@ -175,7 +177,8 @@ function elrFbPatchTenantDocument_(collection, documentId, patch) {
   if (!keys.length) return { id: String(documentId), updated: false };
   var mask = keys.map(function(k) { return 'updateMask.fieldPaths=' + encodeURIComponent(k); }).join('&');
   var url = elrFbDocumentUrl_(tenant, collection, documentId) + '?' + mask;
-  elrFbRequest_('patch', url, { fields: fields });
+  if (!read.data.updateTime) throw new Error('FIRESTORE_UPDATE_TIME_MISSING');
+  elrFbRequest_('patch', url, { fields: fields, currentDocument: { updateTime: read.data.updateTime } });
   return { id: String(documentId), updated: true };
 }
 
