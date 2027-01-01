@@ -21,9 +21,14 @@ var ELR_FB_CONFIG_ = Object.freeze({
 function elrFbResolveRegisteredTenant_(rawTenant) {
   var raw = String(rawTenant == null ? '' : rawTenant).trim().toUpperCase();
   if (!raw || !/^(SCH-[A-Z0-9_-]{1,120}|[0-9]{6,10})$/.test(raw)) throw new Error('FIRESTORE_TENANT_INVALID');
-  if (typeof cariSheetBerisiData_ !== 'function') throw new Error('FIRESTORE_TENANT_REGISTRY_UNAVAILABLE');
-  var sh = cariSheetBerisiData_(['MASTER_SEKOLAH', 'DATA_SEKOLAH', 'SEKOLAH', 'TENANT'], 'MASTER_SEKOLAH');
-  if (!sh || sh.getLastRow() <= 1) throw new Error('FIRESTORE_TENANT_REGISTRY_EMPTY');
+  if (typeof getSheetMap_ !== 'function') throw new Error('FIRESTORE_TENANT_REGISTRY_UNAVAILABLE');
+  var map = getSheetMap_(), sh = null;
+  ['MASTER_SEKOLAH', 'DATA_SEKOLAH', 'SEKOLAH', 'TENANT'].some(function(name) {
+    var candidate = map[String(name).trim().toUpperCase()];
+    if (candidate && candidate.getLastRow() > 1) { sh = candidate; return true; }
+    return false;
+  });
+  if (!sh) throw new Error('FIRESTORE_TENANT_REGISTRY_EMPTY');
   var rows = sh.getDataRange().getValues(), match = null;
   for (var i = 1; i < rows.length; i++) {
     var id = String(rows[i][0] || '').trim().toUpperCase();
