@@ -2120,13 +2120,15 @@ function adminUnggahPdfKalender(idSekolah, payload) {
 
 function adminSimpanKalenderAkademik(idSekolah, form) {
   wajibIzin_();
+  form = form || {};
   var s = getSheetToleran('KALENDER_AKADEMIK');
   if (s.getLastRow() === 0) s.appendRow(['id_kalender', 'id_sekolah', 'judul', 'tahun_ajaran', 'semester', 'sumber_dokumen', 'url_file', 'keterangan']);
-  s.appendRow(['KLD-' + new Date().getTime(), idSekolah, form.judul, TAHUN_AJARAN_DEFAULT, form.semester || 'Setahun Penuh', form.urlFile ? 'Link GDrive' : 'Input Manual', form.urlFile || '-', form.tanggal || '-']);
+  var tahun = String(form.tahunPelajaran || TAHUN_AJARAN_DEFAULT || '').trim();
+  if (!/^\d{4}[\/-]\d{4}$/.test(tahun)) throw new Error('Tahun Pelajaran harus diisi dengan format contoh 2026/2027.');
+  s.appendRow(['KLD-' + new Date().getTime(), idSekolah, form.judul, tahun, 'Setahun Penuh', form.urlFile ? 'Lampiran PDF' : 'Input Manual', form.urlFile || '-', form.tanggal || '-']);
   bersihkanCacheServer_();
-  return { status: "success", message: "Agenda Kalender Akademik tersimpan!", bundle: adminGetMasterKonfigurasiLengkap(idSekolah) };
+  return { status: "success", message: "Agenda Kalender Akademik Tahun Pelajaran " + tahun + " tersimpan!", bundle: adminGetMasterKonfigurasiLengkap(idSekolah) };
 }
-
 function adminSimpanTemplateDokumen(idSekolah, form) {
   wajibIzin_();
   return adminSimpanTemplateLengkap(idSekolah, 'KLAUSUL', { namaTemplate: form.jenis, pihakPembuat: 'Admin / Lembaga', isiKlausul: form.isi });
