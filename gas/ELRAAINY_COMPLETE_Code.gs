@@ -1391,7 +1391,7 @@ function verifikasiLogin_(idSekolah, username, password, roleKategori) {
   try {
     var u = String(username || '').trim().toLowerCase(), p = String(password || '').trim(), profilSekolah = adminGetProfilLengkap(idSekolah);
     var sekolahAsal = String(idSekolah || '').toUpperCase() === idSekolahAwal_();
-    var kodeSuper = bacaKredBawaan_('SUPER') ? kredSama_(bacaKredBawaan_('SUPER'), u, p) : (u === 'superadmin' && p === 'Super#2026');
+    var kodeSuper = !!bacaKredBawaan_('SUPER') && kredSama_(bacaKredBawaan_('SUPER'), u, p);
     if (!kodeSuper) {
       var st = statusSekolah_(idSekolah);
       if (st === null) return { status: "error", message: "Sekolah tidak terdaftar." };
