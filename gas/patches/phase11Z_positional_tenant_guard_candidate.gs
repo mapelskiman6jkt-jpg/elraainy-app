@@ -36,7 +36,7 @@ function elrSecTenantArgRegistry_() {
     adminSimpanMasterKktp: 0,
     adminNaikkanKelasSiswa: 0,
     adminLuluskanSiswaKelasXii: 0,
-    adminTidakNaikKelasSiswa: 0,
+    adminTidakNaikkanKelasSiswa: 0,
     adminHapusTemplateDokumen: 0,
     piketGetMasterKelasSiswaGuru: 0,
     walasGetLegerLengkap: 0,
