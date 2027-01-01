@@ -111,7 +111,7 @@ function susunBundelSekolah_(idSekolah) {
 // ==================== KEAMANAN: SESI LOGIN & HAK AKSES PERAN ====================
 // Tombol pratinjau (masuk tanpa login) aktif selama nilai ini true.
 // Setelah semua pipeline dinyatakan berhasil, ubah menjadi false agar server menolak sesi pratinjau.
-var PRATINJAU_AKTIF_ = false;
+var PRATINJAU_AKTIF_ = true;
 var ELR_IZIN_ = false; // hanya dapat diubah oleh kode server, tidak dari browser
 var UMUR_SESI_DETIK_ = 21600;
 
