@@ -123,6 +123,11 @@ function barisContoh_(baris) {
 }
 
 var HAK_AKSES_ = {
+  // Hak akses eksplisit untuk modul Multi API Key; tetap melewati panggilAman().
+  "elrAiKeyTambah": ["Super Admin"],
+  "elrAiKeyStatus": ["Super Admin"],
+  "elrAiKeyUbahStatus": ["Super Admin"],
+  "elrAiKeyTesKoneksi": ["Super Admin"],
  "superAdminGetMasterBundle": ["Super Admin"],
  "superAdminTambahSekolah": ["Super Admin"],
  "superAdminToggleStatusSekolah": ["Super Admin"],
