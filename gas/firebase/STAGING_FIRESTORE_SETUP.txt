@@ -1,66 +1,41 @@
-EL-RAAINY — PHASE 11 STAGING INSTALL / FIRESTORE CHECK
+EL-RAAINY — STAGING INSTALL / FIRESTORE VALIDATION (SINGLE-FILE CODE.GS)
+Target: GAS STAGING/COPY ONLY. Never use this procedure on production.
 
-Apply only to the GAS staging/copy project. Do not change production.
+1. INSTALL ONE COMPLETE FILE
+- Open the GAS staging/copy project.
+- Back up the current Code.gs before changing it.
+- Open the complete file:
+  gas/ELRAAINY_COMPLETE_Code.gs
+- Replace the entire content of the existing main Code.gs with that complete file.
+- Do not add the file as a second .gs file and do not paste helper fragments.
+- Save. Do not deploy yet.
 
-A. Install the helper bundle
-1) Add ONE new .gs file in the staging GAS project.
-2) Copy the complete contents of:
-   gas/patches/phase11Z_STAGING_HELPERS_BUNDLE.gs
-3) Save. This bundle contains Patch A, the complete 137-method tenant registry,
-   row ownership helpers, eight uniquely named tenant-safe method overrides,
-   the Firestore REST adapter, synthetic test functions, and the read-only
-   tenant data audit. It does not redefine existing application function names.
+2. FIRESTORE OAUTH AND IAM (NO BILLING)
+- In the GAS staging project's Project Settings, show appsscript.json.
+- Merge these two scopes into the existing oauthScopes array; keep every existing scope:
+  https://www.googleapis.com/auth/script.external_request
+  https://www.googleapis.com/auth/datastore
+- Save appsscript.json. Do not replace it with the two-scope snippet.
+- In Google Cloud project el-raainy, grant the Google account that owns/runs the staging GAS project roles/datastore.user.
+- Do not create a service-account key, Cloud Storage bucket, or enable billing.
+- Run a function once from the GAS editor and approve the requested scopes.
 
-B. Replace four existing functions in Code.gs
-1) Open:
-   gas/patches/phase11Z_CORE_FUNCTION_REPLACEMENTS.gs.txt
-2) Replace the existing complete panggilAman function with the panggilAman
-   function in that file.
-3) Replace the existing complete pasangSesi_ function with the pasangSesi_
-   function in that file.
-4) Replace the existing complete barisSekolahLain_ helper with the version
-   in that file. It recognizes numeric NPSN aliases as well as SCH- IDs.
-5) Replace the existing complete daftarArgSekolahLain_ helper with the version
-   in that file. It prevents numeric NPSN aliases from bypassing the gateway.
-6) Do not paste duplicate definitions alongside the originals. Preserve all
-   other Code.gs functions and all existing HAK_AKSES_ entries.
+3. RUN EDITOR VALIDATION — NO WEB-APP DEPLOY REQUIRED
+- From the Apps Script editor, select and run:
+  elrRunPhase11ZStagingValidationFromEditor_
+- This runs the synthetic security tests, a read-only aggregate audit of five sensitive sheets, and a temporary Firestore create/read/update/list/delete round trip. It attempts cleanup of the temporary document.
+- Share only the returned aggregate result and sanitized error. Never share tokens, passwords, keys, student data, or counseling content.
+- Required result: status = PASS.
+- If BLOCKED, stop. Do not deploy, migrate data, or change Firestore rules. Do not automatically assign missing tenant IDs.
 
-The new panggilAman preserves existing role checks, student/parent argument
-locking, and output filtering. It enforces the explicit tenant argument schema
-for all 137 HAK methods whose first server parameter is idSekolah. It also
-routes eight reviewed data-access methods to uniquely named tenant-safe
-overrides. The original implementations remain present but are not selected
-for those eight calls through panggilAman.
+4. WHEN IS DEPLOY REQUIRED?
+- Not for saving Code.gs, configuring scopes, or running the editor validation above.
+- After editor validation returns PASS, a NEW VERSION deployment to the GAS STAGING web app is required to test the actual frontend-to-backend integration.
+- Do not update an existing production deployment or publish a public student link at this point.
+- Main-branch merge and production deployment require a separate explicit approval after staging tests pass.
 
-C. Configure Firestore server access (no billing)
-1) Merge the contents of APPSSCRIPT_OAUTH_SCOPES_REQUIRED.json into the existing
-   appsscript.json oauthScopes array. Do not replace the manifest or remove
-   existing scopes.
-2) In Google Cloud Console for project el-raainy, grant the Google account that
-   owns/deploys the GAS web app the IAM role roles/datastore.user.
-3) Do not create a service-account key, Cloud Storage bucket, or enable billing.
-4) Save and run any function once from the GAS editor to authorize the new
-   OAuth scopes.
-
-D. Run the single staging validation function
-1) Select and run:
-   elrRunPhase11ZStagingValidationFromEditor_
-2) It runs all synthetic suites, performs the read-only five-sheet tenant audit,
-   and then performs a temporary Firestore create/read/update/list/delete test.
-3) It returns status PASS only if all synthetic suites pass, the five sheets
-   have no blank/malformed tenant IDs or duplicate record IDs, and Firestore
-   cleanup succeeds. Otherwise it returns BLOCKED with aggregate results.
-4) Share only the returned aggregate object and sanitized error message. It
-   contains no row-level student or counseling content, and no credentials.
-
-E. Stop conditions
-- If any synthetic test fails, stop; do not deploy.
-- If the read-only audit reports blank/malformed/duplicate tenant IDs, do not
-  assign those rows automatically. Review the actual aggregate output first.
-- If the Firestore round-trip fails, keep Firestore rules deny-all and do not
-  switch application writes to Firestore.
-- If the Apps Script editor cannot authorize the scopes or IAM denies access,
-  share only the sanitized error message. Never share OAuth tokens or secrets.
-
-No production deployment, main-branch merge, Cloud Storage bucket, billing
-activation, or data migration is part of this staging procedure.
+5. SAFETY / COST
+- This procedure uses Firestore with the existing project and does not create Cloud Storage buckets.
+- Do not enable billing or paid services.
+- Keep Firestore security rules deny-all until the separate application security/rules review is complete.
+- No production deployment or data migration is included.
