@@ -1272,16 +1272,24 @@ function elrRunPhase11ZReadOnlyTenantDataAudit_() {
  * cache, or Script Properties are modified. Run from the staging GAS editor.
  */
 function elrRunPhase11ZAllSyntheticTests_() {
-  var results = {
-    patchA: elrSecRunPatchATests_(),
-    positionalTenantGuard: elrSecRunPositionalTenantGuardTests_(),
-    rowTenantOwnership: elrSecRunRowTenantOwnershipTests_(),
-    firestoreSerialization: elrFbRunSerializationTests_()
-  };
-  var failed = 0;
-  Object.keys(results).forEach(function(k) {
-    failed += Number(results[k].failed || 0);
-  });
-  if (failed) throw new Error('PHASE11Z_SYNTHETIC_TESTS_FAILED: ' + JSON.stringify(results));
-  return { status: 'PASS', failed: 0, results: results };
+  var previousAllow = ELR_IZIN_;
+  try {
+    // The synthetic suite must test its own session checks, not fail early
+    // merely because the editor-run global gateway flag is normally false.
+    ELR_IZIN_ = true;
+    var results = {
+      patchA: elrSecRunPatchATests_(),
+      positionalTenantGuard: elrSecRunPositionalTenantGuardTests_(),
+      rowTenantOwnership: elrSecRunRowTenantOwnershipTests_(),
+      firestoreSerialization: elrFbRunSerializationTests_()
+    };
+    var failed = 0;
+    Object.keys(results).forEach(function(k) {
+      failed += Number(results[k].failed || 0);
+    });
+    if (failed) throw new Error('PHASE11Z_SYNTHETIC_TESTS_FAILED: ' + JSON.stringify(results));
+    return { status: 'PASS', failed: 0, results: results };
+  } finally {
+    ELR_IZIN_ = previousAllow;
+  }
 }
