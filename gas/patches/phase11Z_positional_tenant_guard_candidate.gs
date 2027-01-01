@@ -25,7 +25,14 @@ function elrSecTenantArgRegistry_() {
     sarprasAjukanPeminjaman: 0,
     sarprasAjukanPengadaan: 0,
     sarprasSimpanHibah: 0,
-    sarprasUbahStatusAlur: 0
+    sarprasUbahStatusAlur: 0,
+    mapelGetJawabanEsaiUntukReview: 0,
+    mapelSimpanReviewNilaiEsai: 0,
+    bkGetDaftarBerkasPrivat: 0,
+    getLaporanKonselingLintasRole: 0,
+    piketGetDaftarKeterlambatan: 0,
+    universalSimpanDokumenPeran: 0,
+    universalBacaDokumenPeran: 0
   };
 }
 
@@ -83,6 +90,15 @@ function elrSecRunPositionalTenantGuardTests_() {
   });
   check('registered Humas positional tenant accepted', function() {
     elrSecAssertRegisteredMethodTenant_('humasSimpanPengumuman', ['SCH-A', { judul: 'Uji' }], sesiA);
+  });
+  check('sensitive review read tenant precondition accepted', function() {
+    elrSecAssertRegisteredMethodTenant_('mapelGetJawabanEsaiUntukReview', ['SCH-A', 'X-A', 'PH', 'Ganjil'], sesiA);
+  });
+  check('sensitive BK read tenant precondition accepted', function() {
+    elrSecAssertRegisteredMethodTenant_('bkGetDaftarBerkasPrivat', ['SCH-A', 'pin-placeholder'], sesiA);
+  });
+  check('cross-role document read tenant precondition accepted', function() {
+    elrSecAssertRegisteredMethodTenant_('universalBacaDokumenPeran', ['SCH-A', 'Guru'], sesiA);
   });
   check('registered student payload same tenant accepted', function() {
     elrSecAssertRegisteredMethodTenant_('siswaKirimJawabanUjianDanRemedial', ['SCH-A', { data: { idSekolah: 'SCH-A' } }], { idSekolah: 'SCH-A', role: 'Siswa' });
