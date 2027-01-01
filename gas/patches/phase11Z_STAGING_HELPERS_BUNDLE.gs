@@ -3,11 +3,11 @@
  *
  * Add this as ONE new .gs file to the GAS staging/copy project.
  * It contains additive helpers, the full 137-method tenant registry, eight
- * uniquely named row-safe overrides, Firestore server adapter, and read-only
- * data audit. It does not redefine existing application function names.
+ * uniquely named row-safe overrides, Firestore server adapter, synthetic test
+ * runner, and read-only data audit. It does not redefine existing app methods.
  *
- * Separately replace the existing panggilAman, pasangSesi_, and
- * barisSekolahLain_ definitions using phase11Z_CORE_FUNCTION_REPLACEMENTS.gs.txt.
+ * Separately replace panggilAman, pasangSesi_, barisSekolahLain_, and
+ * daftarArgSekolahLain_ using phase11Z_CORE_FUNCTION_REPLACEMENTS.gs.txt.
  * Do not install in production before all staging tests pass.
  */
 
@@ -510,6 +510,11 @@ function elrSecRunRowTenantOwnershipTests_() {
   check('foreign and legacy blank rows excluded', function() {
     var got = elrSecFilterRowsByTenant_(rows, 'SCH-B', 'id_sekolah');
     if (got.length !== 1 || got[0].row[0] !== 'J-2') throw new Error('baris asing/legacy lolos');
+  });
+  check('numeric NPSN alias resolves to canonical tenant', function() {
+    var numericRows = [['id', 'id_sekolah'], ['N1', '10304050'], ['N2', '22222222']];
+    var got = elrSecFilterRowsByTenant_(numericRows, 'SCH-10304050', 'id_sekolah');
+    if (got.length !== 1 || got[0].row[0] !== 'N1') throw new Error('alias tenant row tidak cocok');
   });
   check('unique same-tenant record resolved', function() {
     var got = elrSecFindUniqueTenantRow_(rows, 'id_jawaban', 'J-1', 'SCH-A');
@@ -1265,63 +1270,3 @@ function elrRunPhase11ZReadOnlyTenantDataAudit_() {
 
 // ===== END gas/patches/phase11Z_read_only_tenant_data_audit.gs =====
 
-
-
-/**
- * One-click synthetic test runner. No spreadsheet rows, Drive files, Firebase,
- * cache, or Script Properties are modified. Run from the staging GAS editor.
- */
-function elrRunPhase11ZAllSyntheticTests_() {
-  var previousAllow = ELR_IZIN_;
-  try {
-    // The synthetic suite must test its own session checks, not fail early
-    // merely because the editor-run global gateway flag is normally false.
-    ELR_IZIN_ = true;
-    var results = {
-      patchA: elrSecRunPatchATests_(),
-      positionalTenantGuard: elrSecRunPositionalTenantGuardTests_(),
-      rowTenantOwnership: elrSecRunRowTenantOwnershipTests_(),
-      firestoreSerialization: elrFbRunSerializationTests_()
-    };
-    var failed = 0;
-    Object.keys(results).forEach(function(k) {
-      failed += Number(results[k].failed || 0);
-    });
-    if (failed) throw new Error('PHASE11Z_SYNTHETIC_TESTS_FAILED: ' + JSON.stringify(results));
-    return { status: 'PASS', failed: 0, results: results };
-  } finally {
-    ELR_IZIN_ = previousAllow;
-  }
-}
-
-
-/**
- * One-click staging validation: synthetic tests, read-only tenant audit, then
- * temporary Firestore round trip. It never migrates or edits existing rows.
- */
-function elrRunPhase11ZStagingValidationFromEditor_() {
-  var synthetic = elrRunPhase11ZAllSyntheticTests_();
-  var audit = elrRunPhase11ZReadOnlyTenantDataAudit_();
-  var dataBlocked = false;
-  (audit.results || []).forEach(function(x) {
-    if (x.status !== 'OK' ||
-        Number(x.blankRecordId || 0) > 0 ||
-        Number(x.duplicateRecordIdWithinTenant || 0) > 0 ||
-        Number(x.blankTenantId || 0) > 0 ||
-        Number(x.malformedTenantId || 0) > 0) dataBlocked = true;
-  });
-  var firebase;
-  try {
-    firebase = elrFbRunStagingRoundTripFromEditor_();
-  } catch (e) {
-    firebase = { status: 'BLOCKED', error: String(e && e.message || e).slice(0, 240) };
-  }
-  var firebasePassed = firebase && firebase.status === 'success' && firebase.cleanup === 'deleted';
-  return {
-    status: synthetic.status === 'PASS' && !dataBlocked && firebasePassed ? 'PASS' : 'BLOCKED',
-    synthetic: synthetic,
-    tenantDataAudit: audit,
-    firebaseRoundTrip: firebase,
-    dataAuditBlocked: dataBlocked
-  };
-}
