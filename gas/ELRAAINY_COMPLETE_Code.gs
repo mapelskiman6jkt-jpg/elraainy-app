@@ -2124,16 +2124,31 @@ function adminHapusKalenderAkademik(idSekolah, idKalender) {
   var id = String(idKalender || '').trim();
   if (!id) throw new Error('ID agenda kalender tidak valid.');
   var s = getSheetToleran('KALENDER_AKADEMIK');
-  var data = s.getDataRange().getValues(), ditemukan = false;
+  var data = s.getDataRange().getValues(), ditemukan = false, urlFile = '';
   for (var i = data.length - 1; i >= 1; i--) {
     if (String(data[i][0] || '') === id && String(data[i][1] || '') === String(idSekolah || '')) {
+      urlFile = String(data[i][6] || '');
       s.deleteRow(i + 1); ditemukan = true; break;
     }
   }
   if (!ditemukan) throw new Error('Agenda tidak ditemukan pada sekolah ini atau sudah dihapus.');
+  // Hapus PDF hanya bila file berada di folder khusus milik aplikasi untuk sekolah ini.
+  // Tautan Drive eksternal/manual tidak disentuh.
+  var pdfDihapus = false;
+  var m = urlFile.match(/\\/d\\/([A-Za-z0-9_-]+)/) || urlFile.match(/[?&]id=([A-Za-z0-9_-]+)/);
+  if (m && m[1]) {
+    try {
+      var file = DriveApp.getFileById(m[1]);
+      var folderName = 'KALENDER_' + String(idSekolah || '').replace(/[^A-Za-z0-9_-]/g, '_');
+      var parents = file.getParents();
+      while (parents.hasNext()) {
+        if (parents.next().getName() === folderName) { file.setTrashed(true); pdfDihapus = true; break; }
+      }
+    } catch (e) {}
+  }
   bersihkanCacheServer_();
-  catatAuditLog_(idSekolah, 'Admin Sekolah', 'Hapus Agenda Kalender Akademik', id, '-');
-  return { status: 'success', message: 'Agenda Kalender Akademik berhasil dihapus.', bundle: adminGetMasterKonfigurasiLengkap(idSekolah) };
+  catatAuditLog_(idSekolah, 'Admin Sekolah', 'Hapus Agenda Kalender Akademik', id, pdfDihapus ? 'Agenda dan PDF aplikasi dihapus' : 'Agenda dihapus; file eksternal tidak disentuh');
+  return { status: 'success', message: pdfDihapus ? 'Agenda dan PDF yang diunggah melalui aplikasi berhasil dihapus.' : 'Agenda berhasil dihapus. File Drive eksternal tidak dihapus.', bundle: adminGetMasterKonfigurasiLengkap(idSekolah) };
 }
 
 function adminSimpanKalenderAkademik(idSekolah, form) {
